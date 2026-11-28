@@ -36,8 +36,13 @@
    v15 (Nov 28, 2026): cache bumped in the same commit as the phone
    Menu button correction — the standard three-line hamburger icon
    replaces the word "Menu" (the owner's correction); the button's
-   aria-label, behavior and desktop presentation are unchanged. */
-var CACHE = "gkn-march-v17";
+   aria-label, behavior and desktop presentation are unchanged.
+   v18 (Nov 28, 2026): cache bumped in the same commit as the Grok
+   batch — WHY sentence, About framing, Invited Guests rename,
+   Register / Claim Your Free Ticket wording, the Toni Green page
+   (TikTok link out, From Memphis block, Song Download Help form),
+   Merchandise and Donate updates, and the revised privacy notice. */
+var CACHE = "gkn-march-v18";
 var CORE = [
   "./",
   "./index.html",
