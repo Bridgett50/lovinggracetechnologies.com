@@ -48,8 +48,12 @@
    v20 (Nov 28, 2026): cache bumped in the same commit as the Donate
    refund block (owner policy: no refunds), the Schedule page Register
    button, the Attend meta description opening, and the restored About
-   participation paragraph. */
-var CACHE = "gkn-march-v20";
+   participation paragraph.
+   v21 (Nov 28, 2026): cache bumped in the same commit as the Song
+   Download Help autoresponse wording — the owner's decision: the
+   confirmation says the message has been received for review, with
+   no promise that the team will reply. */
+var CACHE = "gkn-march-v21";
 var CORE = [
   "./",
   "./index.html",
