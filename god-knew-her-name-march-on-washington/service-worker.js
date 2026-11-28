@@ -52,8 +52,12 @@
    v21 (Nov 28, 2026): cache bumped in the same commit as the Song
    Download Help autoresponse wording — the owner's decision: the
    confirmation says the message has been received for review, with
-   no promise that the team will reply. */
-var CACHE = "gkn-march-v21";
+   no promise that the team will reply.
+   v22 (Nov 28, 2026): cache bumped in the same commit as the privacy
+   notice move — off every form and into the site footer as fine
+   print (wording unchanged) — and the footer organizer lines gaining
+   "Event Organizer: Green Bridge" beside the organizing entity. */
+var CACHE = "gkn-march-v22";
 var CORE = [
   "./",
   "./index.html",

@@ -264,13 +264,6 @@ dl.facts dd { margin: 2px 0 0; }
 .faq-item h3 { margin-top: 0; }
 
 /* Forms: porcelain page, clearly defined white form, black-and-gold submit */
-.privacy-note {
-  background: var(--gkn-white); border: 1px solid var(--gkn-border);
-  border-radius: var(--gkn-radius-card); padding: var(--gkn-space-lg);
-  margin: 0 0 var(--gkn-space-lg);
-}
-.privacy-note h2 { font-size: 22px; }
-.privacy-note p { margin-bottom: 0; }
 .sent-note {
   background: var(--gkn-petal-veil); border: 1px solid var(--gkn-gold);
   border-radius: var(--gkn-radius-card); padding: var(--gkn-space-md) var(--gkn-space-lg);
@@ -307,6 +300,12 @@ dl.facts dd { margin: 2px 0 0; }
 .site-footer .footer-name { font-family: var(--gkn-display); font-size: 26px; color: var(--gkn-foliage-light); }
 .site-footer .footer-name a { color: var(--gkn-foliage-light); }
 .site-footer p { margin-bottom: var(--gkn-space-sm); }
+/* Privacy fine print (owner direction Nov 28, 2026): standard footer
+   fine print — clearly smaller than body text, muted on the dark band. */
+.site-footer .footer-privacy {
+  font-size: 13px; line-height: 1.55; color: var(--gkn-quiet-sable);
+  margin-top: var(--gkn-space-md); margin-bottom: 0;
+}
 
 /* Phone view (rebuilt Nov 27, 2026 per the organizer; navigation rebuilt
    Nov 28, 2026): compact banner, dropdown groups instead of any long
