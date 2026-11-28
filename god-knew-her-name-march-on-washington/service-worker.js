@@ -44,8 +44,12 @@
    Merchandise and Donate updates, and the revised privacy notice.
    v19 (Nov 28, 2026): cache bumped in the same commit as the Donate
    tax sentence narrowing (owner decision: "not tax-deductible as
-   charitable contributions"). */
-var CACHE = "gkn-march-v19";
+   charitable contributions").
+   v20 (Nov 28, 2026): cache bumped in the same commit as the Donate
+   refund block (owner policy: no refunds), the Schedule page Register
+   button, the Attend meta description opening, and the restored About
+   participation paragraph. */
+var CACHE = "gkn-march-v20";
 var CORE = [
   "./",
   "./index.html",
