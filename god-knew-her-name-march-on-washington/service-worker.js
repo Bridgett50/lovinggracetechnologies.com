@@ -37,7 +37,7 @@
    Menu button correction — the standard three-line hamburger icon
    replaces the word "Menu" (the owner's correction); the button's
    aria-label, behavior and desktop presentation are unchanged. */
-var CACHE = "gkn-march-v16";
+var CACHE = "gkn-march-v17";
 var CORE = [
   "./",
   "./index.html",

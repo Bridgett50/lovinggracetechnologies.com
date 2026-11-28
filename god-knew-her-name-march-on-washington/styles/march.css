@@ -40,7 +40,11 @@ select:focus-visible, textarea:focus-visible {
   background: var(--gkn-cinematic-black); color: var(--gkn-background);
   border-bottom: 1px solid var(--gkn-branch-gold);
 }
-.header-in { padding-top: var(--gkn-space-md); padding-bottom: var(--gkn-space-md); }
+.header-in {
+  padding-top: var(--gkn-space-md); padding-bottom: var(--gkn-space-md);
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--gkn-space-md);
+}
 .brand {
   display: inline-flex; align-items: center; gap: var(--gkn-space-md);
   color: var(--gkn-foliage-light); text-decoration: none; max-width: 100%;
@@ -84,15 +88,17 @@ select:focus-visible, textarea:focus-visible {
 }
 /* Mobile Menu button (Nov 28, 2026): hidden unless JavaScript runs on a
    phone viewport (the .js gate below keeps the no-JS fallback clean);
-   the phone media query gives it its visible form. */
-.site-nav .nav-menu-button {
+   the phone media query gives it its visible form. Placement (owner
+   correction, Nov 28, 2026, later): the button lives in the banner row
+   itself, at its right end — not on a bar of its own under the banner. */
+.site-header .nav-menu-button {
   display: none; background: none; border: 0; cursor: pointer;
   color: var(--gkn-background); font-family: var(--gkn-label);
   font-weight: 600; font-size: 15px;
   align-items: center; gap: 6px;
   min-height: 28px; padding: 6px 4px; text-align: left;
 }
-.site-nav .nav-menu-button:hover { color: var(--gkn-illuminated-gold); }
+.site-header .nav-menu-button:hover { color: var(--gkn-illuminated-gold); }
 /* Hamburger icon (Nov 28, 2026, owner correction): the standard three
    lines replace the word "Menu" on the button; the accessible name
    stays "Menu" via the button's aria-label. The bars take the banner's
@@ -309,13 +315,22 @@ dl.facts dd { margin: 2px 0 0; }
    under its trigger. */
 @media (max-width: 640px) {
   body { font-size: 16px; }
-  .header-in { padding-top: var(--gkn-space-sm); padding-bottom: var(--gkn-space-sm); }
-  .brand { gap: var(--gkn-space-sm); }
+  .header-in { padding-top: var(--gkn-space-sm); padding-bottom: var(--gkn-space-sm); gap: var(--gkn-space-sm); }
+  .brand { gap: var(--gkn-space-sm); min-width: 0; }
+  /* With the menu button sharing the banner row, the date line (the
+     widest of the three wordmark lines) sizes a step smaller on the
+     phone so brand, gap and button seat inside the row at 320px. */
+  .wm-3 { font-size: clamp(9.5px, 3vw, 13px); }
   .brand .brand-tree { width: clamp(38px, 11vw, 48px); }
-  .site-nav.js .nav-menu-button {
-    display: flex; width: 100%; box-sizing: border-box;
-    min-height: 44px; padding: 10px 4px; justify-content: center;
+  .site-header.js .nav-menu-button {
+    display: flex; flex: none; box-sizing: border-box;
+    min-width: 44px; min-height: 44px; padding: 10px 9px;
+    align-items: center; justify-content: center;
   }
+  /* No menu bar of its own on the phone: with the button in the banner
+     row, the nav strip carries only the list, and while the list is
+     tucked away the strip takes no space at all. */
+  .site-nav { border-top: 0; }
   .site-nav.js ul.nav-list[hidden] { display: none; }
   .site-nav ul.nav-list {
     flex-direction: column; flex-wrap: nowrap; align-items: stretch;
