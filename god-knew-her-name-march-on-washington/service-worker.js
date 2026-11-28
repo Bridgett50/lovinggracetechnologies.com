@@ -41,8 +41,11 @@
    batch — WHY sentence, About framing, Invited Guests rename,
    Register / Claim Your Free Ticket wording, the Toni Green page
    (TikTok link out, From Memphis block, Song Download Help form),
-   Merchandise and Donate updates, and the revised privacy notice. */
-var CACHE = "gkn-march-v18";
+   Merchandise and Donate updates, and the revised privacy notice.
+   v19 (Nov 28, 2026): cache bumped in the same commit as the Donate
+   tax sentence narrowing (owner decision: "not tax-deductible as
+   charitable contributions"). */
+var CACHE = "gkn-march-v19";
 var CORE = [
   "./",
   "./index.html",
