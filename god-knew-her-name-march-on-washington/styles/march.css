@@ -163,6 +163,7 @@ select:focus-visible, textarea:focus-visible {
   font-size: clamp(25px, 4.2vw, 46px); letter-spacing: .14em; text-transform: uppercase;
   color: var(--gkn-illuminated-gold); margin-top: var(--gkn-space-md);
 }
+.hero .perspective { max-width: 46em; margin: var(--gkn-space-lg) auto 0; font-size: 17px; }
 .hero .dates { font-family: var(--gkn-heading); font-weight: 600; font-size: 20px; margin: var(--gkn-space-lg) 0 0; }
 .hero .place { margin: var(--gkn-space-xs) 0 0; }
 .gold-rule { border: 0; border-top: 1px solid var(--gkn-cornerstone-gold); width: 120px; margin: var(--gkn-space-lg) auto; }
