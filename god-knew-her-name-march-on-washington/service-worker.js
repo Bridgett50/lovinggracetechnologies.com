@@ -57,7 +57,12 @@
    notice move — off every form and into the site footer as fine
    print (wording unchanged) — and the footer organizer lines gaining
    "Event Organizer: Green Bridge" beside the organizing entity. */
-var CACHE = "gkn-march-v24";
+/* v25 (Nov 29, 2026): cache bumped in the same commit as build-out
+   Package D — new Hotels and Speakers pages, the Sponsorship Levels
+   section on the Sponsors page, and the March Store preview on the
+   Merchandise page (ChatGPT check READY WITH REVISIONS, corrections
+   applied; every placeholder states possibilities, not commitments). */
+var CACHE = "gkn-march-v27";
 var CORE = [
   "./",
   "./index.html",
@@ -68,6 +73,7 @@ var CORE = [
   "./assets/phoenix-tree.png",
   "./about/",
   "./toni-green/",
+  "./speakers/",
   "./for-artists/",
   "./schedule/",
   "./special-events/",
@@ -76,6 +82,7 @@ var CORE = [
   "./organizations/",
   "./states/",
   "./transportation/",
+  "./hotels/",
   "./volunteer/",
   "./marshals/",
   "./donate/",
@@ -87,7 +94,11 @@ var CORE = [
   "./updates/",
   "./faq/",
   "./contact/",
-  "./merchandise/"
+  "./merchandise/",
+  "./stories/",
+  "./resources/",
+  "./watch/",
+  "./prepare/"
 ];
 
 self.addEventListener("install", function (event) {

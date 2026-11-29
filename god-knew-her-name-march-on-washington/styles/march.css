@@ -289,6 +289,24 @@ p { margin: 0 0 var(--gkn-space-md); }
   }
   .participation-link { min-height: 104px; }
 }
+/* Homepage countdown (Nov 29, 2026, build-out Package C; ChatGPT check
+   READY): static date line always visible; the live numbers appear only
+   with JavaScript and only until the target moment passes. */
+.countdown { text-align: center; }
+.countdown-numbers {
+  display: flex; justify-content: center; gap: var(--gkn-space-md);
+  flex-wrap: wrap; margin-top: var(--gkn-space-md);
+}
+.countdown-unit { min-width: 72px; }
+.countdown-value {
+  display: block; font-family: var(--gkn-display); font-size: 40px;
+  line-height: 1.1; color: var(--gkn-wing-bronze);
+}
+.countdown-label {
+  display: block; font-family: var(--gkn-heading); font-weight: 600;
+  font-size: 13px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--gkn-ink); margin-top: 4px;
+}
 dl.facts { margin: 0 0 var(--gkn-space-lg); }
 dl.facts dt { font-family: var(--gkn-label); font-weight: 600; font-size: 14px; color: var(--gkn-cinematic-black); margin-top: var(--gkn-space-md); }
 dl.facts dd { margin: 2px 0 0; }
