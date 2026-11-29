@@ -57,7 +57,7 @@
    notice move — off every form and into the site footer as fine
    print (wording unchanged) — and the footer organizer lines gaining
    "Event Organizer: Green Bridge" beside the organizing entity. */
-var CACHE = "gkn-march-v23";
+var CACHE = "gkn-march-v24";
 var CORE = [
   "./",
   "./index.html",
@@ -81,6 +81,8 @@ var CORE = [
   "./donate/",
   "./sponsors/",
   "./media/",
+  "./media-kit/",
+  "./privacy/",
   "./accessibility/",
   "./updates/",
   "./faq/",
