@@ -62,7 +62,12 @@
    section on the Sponsors page, and the March Store preview on the
    Merchandise page (ChatGPT check READY WITH REVISIONS, corrections
    applied; every placeholder states possibilities, not commitments). */
-var CACHE = "gkn-march-v33";
+/* v34 (Nov 29, 2026): cache bumped in the same commit as the One
+   Human Family gatherings package (Release 1) — new One Human
+   Family, Host a Gathering and Find a Gathering pages, a homepage
+   participation bar, and the Watch and Gather cross-pointer
+   (ChatGPT check READY WITH REVISIONS, corrections adopted). */
+var CACHE = "gkn-march-v34";
 var CORE = [
   "./",
   "./index.html",
@@ -82,6 +87,9 @@ var CORE = [
   "./schedule/",
   "./special-events/",
   "./attend/",
+  "./one-human-family/",
+  "./host-a-gathering/",
+  "./find-a-gathering/",
   "./churches/",
   "./organizations/",
   "./states/",
