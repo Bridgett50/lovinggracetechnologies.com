@@ -21,7 +21,7 @@
   --gkn-ink: #26201B;
 
   /* Typography */
-  --gkn-display: "Bodoni Moda", "Iowan Old Style", Georgia, serif;
+  --gkn-display: "Merriweather", Georgia, "Times New Roman", serif;
   --gkn-heading: "DM Sans", system-ui, sans-serif;
   --gkn-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --gkn-label: "DM Sans", system-ui, sans-serif;
