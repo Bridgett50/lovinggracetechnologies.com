@@ -5,8 +5,8 @@
   "start_url": "/god-knew-her-name-march-on-washington/",
   "scope": "/god-knew-her-name-march-on-washington/",
   "display": "standalone",
-  "background_color": "#FAF7F2",
-  "theme_color": "#1A0E02",
+  "background_color": "#FCFBF8",
+  "theme_color": "#FCFBF8",
   "icons": [
     {
       "src": "assets/phoenix-tree.png",

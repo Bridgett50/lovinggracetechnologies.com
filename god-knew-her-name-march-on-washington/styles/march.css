@@ -69,19 +69,20 @@
 /* God Knew Her Name March on Washington — march stylesheet.
    Scoped to the march directory; uses the kit design tokens plus the
    Phoenix Tree cinematic palette (visual elevation, Nov 27, 2026).
-   Grounds (Nov 29, 2026 whole-site restyle, owner direction): Deep Bronze
-   Black throughout, Phoenix Bronze bands and cards; ALL letters porcelain
-   #FAF7F2 (secondary text muted porcelain #D9D3C3); gold reserved for
-   titles, headings, rules and buttons.
+   Grounds: BRIGHT warm cream #FCFBF8 site-wide, warm charcoal letters,
+   white cards, gold primary #B67F20 - modeled on the Toni Green Lovable
+   site at the owner's direction (Nov 29, 2026: "bright like the lovable
+   site"; "I hate the brown period"). No brown or bronze grounds anywhere:
+   header, hero, bands, page-title band and footer are all bright.
    Purple removed entirely Nov 27, 2026 (organizer's direction): the former mulberry
    roles now use Deep Bronze Black; primary and submit buttons are
    black with Illuminated Gold text. */
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; color-scheme: dark; }
+html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
-  background: var(--gkn-cinematic-black);
-  color: #FAF7F2;
+  background: var(--gkn-background);
+  color: var(--gkn-ink);
   font-family: var(--gkn-body);
   font-size: 17px;
   line-height: 1.65;
@@ -94,16 +95,20 @@ body {
   padding: var(--gkn-space-sm) var(--gkn-space-md); z-index: 10;
 }
 .skip:focus { left: 0; }
-a { color: #FAF7F2; text-decoration-color: var(--gkn-cornerstone-gold); }
-a:hover { color: var(--gkn-illuminated-gold); }
+a { color: var(--gkn-cinematic-black); }
 a:focus-visible, button:focus-visible, input:focus-visible,
 select:focus-visible, textarea:focus-visible {
-  outline: 2px solid var(--gkn-illuminated-gold); outline-offset: 2px;
+  outline: 2px solid var(--gkn-cinematic-black); outline-offset: 2px;
+}
+.site-header :focus-visible, .site-footer :focus-visible,
+.hero :focus-visible, .page-head :focus-visible,
+.band-bronze :focus-visible, .band-black :focus-visible {
+  outline-color: var(--gkn-gold-primary);
 }
 
-/* Header — Band 1: Deep Bronze Black, thin gold divider */
+/* Header — Band 1: bright cream, thin gold divider */
 .site-header {
-  background: var(--gkn-cinematic-black); color: var(--gkn-background);
+  background: var(--gkn-background); color: var(--gkn-ink);
   border-bottom: 1px solid var(--gkn-branch-gold);
 }
 .header-in {
@@ -113,7 +118,7 @@ select:focus-visible, textarea:focus-visible {
 }
 .brand {
   display: inline-flex; align-items: center; gap: var(--gkn-space-md);
-  color: var(--gkn-foliage-light); text-decoration: none; max-width: 100%;
+  color: var(--gkn-ink); text-decoration: none; max-width: 100%;
 }
 /* Banner (Nov 28, 2026): the Phoenix Tree, the owner's approved artwork
    byte-identical and never altered, CSS-sized small at the left of the
@@ -129,13 +134,13 @@ select:focus-visible, textarea:focus-visible {
 .wm-2 {
   font-family: var(--gkn-label); font-weight: 500;
   font-size: clamp(10px, 3.3vw, 13px);
-  letter-spacing: .3em; text-transform: uppercase; color: var(--gkn-illuminated-gold);
+  letter-spacing: .3em; text-transform: uppercase; color: var(--gkn-gold-primary);
   white-space: nowrap;
 }
 .wm-3 {
   font-family: var(--gkn-label); font-weight: 500;
   font-size: clamp(10px, 3.2vw, 13px); letter-spacing: .06em;
-  color: var(--gkn-gold-light); white-space: nowrap; margin-top: 2px;
+  color: var(--gkn-gold-dark); white-space: nowrap; margin-top: 2px;
 }
 .site-nav { border-top: 1px solid var(--gkn-wing-bronze); }
 .site-nav ul.nav-list {
@@ -144,7 +149,7 @@ select:focus-visible, textarea:focus-visible {
 }
 .site-nav .nav-item { position: relative; }
 .site-nav a, .site-nav .nav-trigger {
-  color: var(--gkn-background); text-decoration: none;
+  color: var(--gkn-ink); text-decoration: none;
   font-family: var(--gkn-label); font-weight: 600; font-size: 15px;
   display: inline-flex; align-items: center; gap: 6px;
   min-height: 28px; padding: 6px 4px;
@@ -159,26 +164,26 @@ select:focus-visible, textarea:focus-visible {
    itself, at its right end — not on a bar of its own under the banner. */
 .site-header .nav-menu-button {
   display: none; background: none; border: 0; cursor: pointer;
-  color: var(--gkn-background); font-family: var(--gkn-label);
+  color: var(--gkn-ink); font-family: var(--gkn-label);
   font-weight: 600; font-size: 15px;
   align-items: center; gap: 6px;
   min-height: 28px; padding: 6px 4px; text-align: left;
 }
-.site-header .nav-menu-button:hover { color: var(--gkn-illuminated-gold); }
+.site-header .nav-menu-button:hover { color: var(--gkn-gold-primary); }
 /* Hamburger icon (Nov 28, 2026, owner correction): the standard three
    lines replace the word "Menu" on the button; the accessible name
    stays "Menu" via the button's aria-label. The bars take the banner's
    illuminated gold, the color the retired caret used. */
-.nav-burger { display: block; color: var(--gkn-illuminated-gold); }
+.nav-burger { display: block; color: var(--gkn-gold-primary); }
 .nav-caret {
   width: 0; height: 0; flex: none;
   border-left: 5px solid transparent; border-right: 5px solid transparent;
-  border-top: 6px solid var(--gkn-illuminated-gold);
+  border-top: 6px solid var(--gkn-gold-primary);
 }
 .nav-trigger[aria-expanded="true"] .nav-caret { transform: rotate(180deg); }
-.site-nav a:hover, .site-nav .nav-trigger:hover { color: var(--gkn-illuminated-gold); }
+.site-nav a:hover, .site-nav .nav-trigger:hover { color: var(--gkn-gold-primary); }
 .site-nav a[aria-current="page"] {
-  color: var(--gkn-background);
+  color: var(--gkn-gold-primary);
   text-decoration: underline;
   text-decoration-color: var(--gkn-cornerstone-gold);
   text-decoration-thickness: 2px; text-underline-offset: 4px;
@@ -191,10 +196,10 @@ select:focus-visible, textarea:focus-visible {
 }
 .site-nav.js .nav-menu {
   position: absolute; top: 100%; left: 0; z-index: 30; min-width: 230px;
-  background: var(--gkn-cinematic-bronze);
+  background: var(--gkn-white);
   border: 1px solid var(--gkn-branch-gold); border-radius: var(--gkn-radius-card);
   padding: var(--gkn-space-sm);
-  box-shadow: 0 12px 28px rgba(26, 14, 2, .45);
+  box-shadow: 0 12px 28px rgba(38, 32, 27, .18);
 }
 .site-nav.js .nav-menu[hidden] { display: none; }
 .site-nav .nav-menu li { display: block; }
@@ -202,12 +207,12 @@ select:focus-visible, textarea:focus-visible {
   display: flex; width: 100%; box-sizing: border-box;
   min-height: 32px; padding: 8px 10px; border-radius: var(--gkn-radius-button);
 }
-.site-nav .nav-menu a:hover { background: rgba(240, 196, 121, .12); }
+.site-nav .nav-menu a:hover { background: rgba(182, 127, 32, .10); }
 
 /* Hero — Band 2: radial amber light on the container, artwork untouched */
 .hero {
   background: var(--gkn-hero-ground);
-  color: var(--gkn-background);
+  color: var(--gkn-ink);
   text-align: center; padding: 64px 0 72px;
 }
 .phoenix-artwork {
@@ -221,23 +226,23 @@ select:focus-visible, textarea:focus-visible {
 .hero h1 {
   font-family: var(--gkn-display); font-weight: 500;
   line-height: 1.08; margin: var(--gkn-space-xl) 0 var(--gkn-space-xs);
-  color: var(--gkn-foliage-light);
+  color: var(--gkn-ink);
 }
 .hero h1 .hero-name { display: block; font-size: clamp(44px, 9vw, 96px); }
 .hero h1 .hero-sub {
   display: block; font-family: var(--gkn-display); font-weight: 500;
   font-size: clamp(25px, 4.2vw, 46px); letter-spacing: .14em; text-transform: uppercase;
-  color: var(--gkn-illuminated-gold); margin-top: var(--gkn-space-md);
+  color: var(--gkn-gold-primary); margin-top: var(--gkn-space-md);
 }
 .hero .perspective {
   font-family: var(--gkn-display); font-style: italic; font-weight: 500;
   font-size: clamp(20px, 2.8vw, 27px); line-height: 1.45;
-  color: #FAF7F2;
+  color: var(--gkn-ink);
   max-width: 42em; margin: var(--gkn-space-md) auto 0;
 }
-.hero .dates { font-family: var(--gkn-display); font-weight: 600; font-size: 24px; letter-spacing: .03em; color: #FAF7F2; margin: var(--gkn-space-lg) 0 0; }
-.hero .place { font-family: var(--gkn-heading); font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: #FAF7F2; margin: var(--gkn-space-xs) 0 0; }
-.hero .ticket-line { font-family: var(--gkn-display); font-weight: 500; font-size: 18px; color: #FAF7F2; margin: var(--gkn-space-md) auto 0; max-width: 44em; }
+.hero .dates { font-family: var(--gkn-display); font-weight: 600; font-size: 24px; letter-spacing: .03em; color: var(--gkn-ink); margin: var(--gkn-space-lg) 0 0; }
+.hero .place { font-family: var(--gkn-heading); font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--gkn-gold-primary); margin: var(--gkn-space-xs) 0 0; }
+.hero .ticket-line { font-family: var(--gkn-display); font-weight: 500; font-size: 18px; color: var(--gkn-ink); margin: var(--gkn-space-md) auto 0; max-width: 44em; }
 .gold-rule { border: 0; border-top: 1px solid var(--gkn-cornerstone-gold); width: 120px; margin: var(--gkn-space-lg) auto; }
 .gold-rule.rule-left { margin: var(--gkn-space-md) 0 var(--gkn-space-lg); }
 
@@ -245,35 +250,35 @@ select:focus-visible, textarea:focus-visible {
 .btn {
   display: inline-block; font-family: var(--gkn-label); font-weight: 600; font-size: 15px;
   padding: 12px 22px; border-radius: var(--gkn-radius-button);
-  text-decoration: none; border: 1px solid var(--gkn-cinematic-black); cursor: pointer;
+  text-decoration: none; border: 1px solid var(--gkn-gold-dark); cursor: pointer;
 }
-.btn.primary { background: var(--gkn-cinematic-black); color: var(--gkn-illuminated-gold); border-color: var(--gkn-cornerstone-gold); }
-.btn.primary:hover { background: var(--gkn-cinematic-bronze); }
-.btn.gold { background: var(--gkn-illuminated-gold); color: var(--gkn-cinematic-black); border-color: var(--gkn-illuminated-gold); }
-.btn.gold:hover { background: var(--gkn-foliage-light); border-color: var(--gkn-foliage-light); }
-.btn.gold-outline { background: transparent; color: var(--gkn-illuminated-gold); border-color: var(--gkn-cornerstone-gold); }
-.btn.gold-outline:hover { color: var(--gkn-foliage-light); border-color: var(--gkn-foliage-light); }
+.btn.primary { background: linear-gradient(135deg, #B67F20, #E6861A); color: #FFFFFF; border-color: #B67F20; }
+.btn.primary:hover { background: var(--gkn-gold-primary); }
+.btn.gold { background: var(--gkn-gold-primary); color: #FFFFFF; border-color: var(--gkn-gold-primary); }
+.btn.gold:hover { background: var(--gkn-gold-accent); border-color: var(--gkn-gold-accent); }
+.btn.gold-outline { background: transparent; color: var(--gkn-gold-primary); border-color: var(--gkn-cornerstone-gold); }
+.btn.gold-outline:hover { color: var(--gkn-gold-accent); border-color: var(--gkn-gold-accent); }
 .btn-row { display: flex; flex-wrap: wrap; gap: var(--gkn-space-md); margin-top: var(--gkn-space-lg); }
 .hero .btn-row { justify-content: center; }
 
 /* Sections and homepage bands */
 section.page { padding: 56px 0 72px; }
 section.block { padding: var(--gkn-section-space) 0; }
-.band-porcelain { background: var(--gkn-cinematic-bronze); color: #FAF7F2; border-top: 1px solid var(--gkn-branch-gold); }
+.band-porcelain { background: var(--gkn-background); color: var(--gkn-ink); }
 .band-bronze {
-  background: var(--gkn-cinematic-bronze); color: var(--gkn-background);
+  background: var(--gkn-cream-band); color: var(--gkn-ink);
   border-top: 1px solid var(--gkn-branch-gold);
 }
 .band-black {
-  background: var(--gkn-cinematic-black); color: var(--gkn-background);
+  background: var(--gkn-white); color: var(--gkn-ink);
   border-top: 1px solid var(--gkn-branch-gold);
 }
-.band-bronze h2, .band-black h2, .band-porcelain h2 { color: var(--gkn-foliage-light); }
-.band-bronze h3, .band-black h3, .band-porcelain h3 { color: var(--gkn-illuminated-gold); }
-.band-bronze a, .band-black a, .band-porcelain a { color: var(--gkn-illuminated-gold); }
-.band-bronze a:hover, .band-black a:hover, .band-porcelain a:hover { color: var(--gkn-foliage-light); }
-.band-bronze .source-note, .band-black .source-note, .band-porcelain .source-note { color: #D9D3C3; }
-.band-bronze dl.facts dt, .band-black dl.facts dt, .band-porcelain dl.facts dt { color: var(--gkn-illuminated-gold); }
+.band-bronze h2, .band-black h2 { color: var(--gkn-ink); }
+.band-bronze h3, .band-black h3 { color: var(--gkn-gold-primary); }
+.band-bronze a, .band-black a { color: var(--gkn-gold-primary); }
+.band-bronze a:hover, .band-black a:hover { color: var(--gkn-gold-accent); }
+.band-bronze .source-note, .band-black .source-note { color: var(--gkn-muted); }
+.band-bronze dl.facts dt, .band-black dl.facts dt { color: var(--gkn-gold-primary); }
 
 /* Band 5: two-column editorial grid on desktop, stacked on mobile */
 .grid-band { padding: var(--gkn-section-space) 0; }
@@ -284,30 +289,30 @@ section.block { padding: var(--gkn-section-space) 0; }
 
 /* Page-title band (inner pages): bronze with subtle radial light */
 .page-head {
-  background: radial-gradient(ellipse at 50% 18%, var(--gkn-ground-amber) 0%, var(--gkn-cinematic-bronze) 52%, var(--gkn-cinematic-black) 100%);
+  background: radial-gradient(ellipse at 50% 18%, #FFFFFF 0%, #FAF3E0 55%, #F3E9CF 100%);
   padding: clamp(36px, 7vw, 80px) 0;
   border-bottom: 1px solid var(--gkn-branch-gold);
 }
-.page-head h1 { color: var(--gkn-foliage-light); margin: 0; }
+.page-head h1 { color: var(--gkn-ink); margin: 0; }
 
 h1 {
   font-family: var(--gkn-display); font-weight: 500; font-size: clamp(34px, 5.5vw, 64px);
-  line-height: 1.15; color: var(--gkn-foliage-light); margin: 0 0 var(--gkn-space-lg);
+  line-height: 1.15; color: var(--gkn-cinematic-black); margin: 0 0 var(--gkn-space-lg);
 }
 h2 {
   font-family: var(--gkn-display); font-weight: 500; font-size: clamp(30px, 4vw, 48px);
-  line-height: 1.2; color: var(--gkn-foliage-light); margin: 0 0 var(--gkn-space-md);
+  line-height: 1.2; color: var(--gkn-cinematic-black); margin: 0 0 var(--gkn-space-md);
 }
-h3 { font-family: var(--gkn-heading); font-weight: 600; font-size: 22px; color: var(--gkn-illuminated-gold); margin: var(--gkn-space-lg) 0 var(--gkn-space-sm); }
+h3 { font-family: var(--gkn-heading); font-weight: 600; font-size: 22px; margin: var(--gkn-space-lg) 0 var(--gkn-space-sm); }
 p { margin: 0 0 var(--gkn-space-md); }
-.source-note { color: #D9D3C3; font-size: 14px; }
+.source-note { color: var(--gkn-muted); font-size: 14px; }
 .schedule-block {
-  background: var(--gkn-cinematic-bronze); border: 1px solid var(--gkn-branch-gold);
+  background: var(--gkn-white); border: 1px solid var(--gkn-border);
   border-radius: var(--gkn-radius-card); padding: var(--gkn-space-lg);
   margin: var(--gkn-space-md) 0 var(--gkn-space-lg);
 }
-.schedule-block .day { font-family: var(--gkn-heading); font-weight: 600; font-size: 18px; color: var(--gkn-illuminated-gold); margin-bottom: var(--gkn-space-xs); }
-.schedule-block .what { font-family: var(--gkn-display); font-size: 24px; color: var(--gkn-foliage-light); margin-bottom: var(--gkn-space-xs); }
+.schedule-block .day { font-family: var(--gkn-heading); font-weight: 600; font-size: 18px; color: var(--gkn-cinematic-black); margin-bottom: var(--gkn-space-xs); }
+.schedule-block .what { font-family: var(--gkn-display); font-size: 24px; margin-bottom: var(--gkn-space-xs); }
 .schedule-block .when { margin-bottom: var(--gkn-space-lg); }
 .schedule-block .when:last-child { margin-bottom: 0; }
 .band-bronze .schedule-block, .band-black .schedule-block {
@@ -316,12 +321,12 @@ p { margin: 0 0 var(--gkn-space-md); }
 .band-bronze .schedule-block .day, .band-black .schedule-block .day { color: var(--gkn-illuminated-gold); }
 .band-bronze .schedule-block .what, .band-black .schedule-block .what { color: var(--gkn-foliage-light); }
 .card {
-  background: var(--gkn-cinematic-bronze); border: 1px solid var(--gkn-branch-gold);
+  background: var(--gkn-white); border: 1px solid var(--gkn-branch-gold);
   border-radius: var(--gkn-radius-card); padding: var(--gkn-space-lg);
   margin: 0 0 var(--gkn-space-lg);
 }
 .update-entry { border-left: 3px solid var(--gkn-cornerstone-gold); padding-left: var(--gkn-space-lg); margin-bottom: var(--gkn-space-xl); }
-.update-entry .date { font-family: var(--gkn-label); font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #D9D3C3; }
+.update-entry .date { font-family: var(--gkn-label); font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--gkn-muted); }
 /* Participation bars (owner pick Nov 29, 2026, from the large-event
    research check: Option 2, one tappable bar per path). Each bar is a
    single anchor: label in the heading font, approved action text in
@@ -336,21 +341,21 @@ p { margin: 0 0 var(--gkn-space-md); }
   gap: var(--gkn-space-sm);
   min-width: 0; min-height: 88px;
   padding: 18px 20px;
-  background: var(--gkn-cinematic-bronze);
-  border: 1px solid var(--gkn-branch-gold);
+  background: var(--gkn-white);
+  border: 1px solid var(--gkn-border);
   border-radius: var(--gkn-radius-card);
   text-decoration: none;
   transition: background-color 160ms ease, border-color 160ms ease;
 }
 .participation-label {
   font-family: var(--gkn-heading); font-weight: 600;
-  color: #FAF7F2; line-height: 1.3;
+  color: var(--gkn-ink); line-height: 1.3;
 }
 .participation-action {
-  font-weight: 600; color: var(--gkn-illuminated-gold); line-height: 1.4;
+  font-weight: 600; color: var(--gkn-wing-bronze); line-height: 1.4;
 }
 .participation-link:hover {
-  border-color: var(--gkn-cornerstone-gold); background: var(--gkn-cinematic-black);
+  border-color: var(--gkn-branch-gold); background: var(--gkn-background);
 }
 .participation-link:focus-visible {
   outline: 3px solid var(--gkn-branch-gold); outline-offset: 3px;
@@ -373,57 +378,55 @@ p { margin: 0 0 var(--gkn-space-md); }
 .countdown-unit { min-width: 72px; }
 .countdown-value {
   display: block; font-family: var(--gkn-display); font-size: 40px;
-  line-height: 1.1; color: var(--gkn-illuminated-gold);
+  line-height: 1.1; color: var(--gkn-wing-bronze);
 }
 .countdown-label {
   display: block; font-family: var(--gkn-heading); font-weight: 600;
   font-size: 13px; letter-spacing: .08em; text-transform: uppercase;
-  color: #D9D3C3; margin-top: 4px;
+  color: var(--gkn-ink); margin-top: 4px;
 }
 dl.facts { margin: 0 0 var(--gkn-space-lg); }
-dl.facts dt { font-family: var(--gkn-label); font-weight: 600; font-size: 14px; color: var(--gkn-illuminated-gold); margin-top: var(--gkn-space-md); }
+dl.facts dt { font-family: var(--gkn-label); font-weight: 600; font-size: 14px; color: var(--gkn-cinematic-black); margin-top: var(--gkn-space-md); }
 dl.facts dd { margin: 2px 0 0; }
 .faq-item { margin-bottom: var(--gkn-space-lg); }
 .faq-item h3 { margin-top: 0; }
 
 /* Forms: porcelain page, clearly defined white form, black-and-gold submit */
-.privacy-updated { font-size: 14px; color: #D9D3C3; }
 .sent-note {
-  background: var(--gkn-cinematic-bronze); border: 1px solid var(--gkn-cornerstone-gold);
+  background: var(--gkn-petal-veil); border: 1px solid var(--gkn-gold);
   border-radius: var(--gkn-radius-card); padding: var(--gkn-space-md) var(--gkn-space-lg);
   font-weight: 500;
 }
 .march-form {
-  background: var(--gkn-cinematic-bronze); border: 1px solid var(--gkn-branch-gold);
+  background: var(--gkn-white); border: 1px solid var(--gkn-border);
   border-radius: var(--gkn-radius-card); padding: var(--gkn-space-lg);
 }
 .march-form .field { margin-bottom: var(--gkn-space-md); }
 .march-form label, .march-form legend {
   display: block; font-family: var(--gkn-label); font-weight: 600;
-  font-size: 15px; margin-bottom: 6px; color: #FAF7F2;
+  font-size: 15px; margin-bottom: 6px; color: var(--gkn-ink);
 }
-.march-form fieldset { border: 1px solid var(--gkn-branch-gold); border-radius: var(--gkn-radius-card); padding: var(--gkn-space-md) var(--gkn-space-lg); margin: 0 0 var(--gkn-space-md); background: var(--gkn-cinematic-bronze); }
+.march-form fieldset { border: 1px solid var(--gkn-border); border-radius: var(--gkn-radius-card); padding: var(--gkn-space-md) var(--gkn-space-lg); margin: 0 0 var(--gkn-space-md); background: var(--gkn-white); }
 .march-form fieldset label { display: flex; gap: var(--gkn-space-sm); align-items: baseline; font-family: var(--gkn-body); font-size: 16px; font-weight: 400; }
 .march-form input[type="text"], .march-form input[type="email"],
 .march-form input[type="tel"], .march-form input[type="number"],
 .march-form select, .march-form textarea {
-  width: 100%; font-family: var(--gkn-body); font-size: 16px; color: #FAF7F2;
-  background: var(--gkn-cinematic-black); border: 1px solid var(--gkn-gold-dark);
+  width: 100%; font-family: var(--gkn-body); font-size: 16px; color: var(--gkn-ink);
+  background: var(--gkn-white); border: 1px solid var(--gkn-muted);
   border-radius: var(--gkn-radius-button); padding: 10px 12px;
 }
 .march-form textarea { min-height: 110px; }
-.march-form .optional { color: #D9D3C3; font-weight: 400; }
-.march-form ::placeholder { color: #D9D3C3; opacity: .7; }
+.march-form .optional { color: var(--gkn-muted); font-weight: 400; }
 
-/* Footer — Band 11: Deep Bronze Black, thin gold upper boundary */
+/* Footer — Band 11: bright cream tint, thin gold upper boundary */
 .site-footer {
-  background: var(--gkn-cinematic-black); color: var(--gkn-background);
+  background: var(--gkn-cream-band); color: var(--gkn-ink);
   padding: 64px 0; margin-top: 0; text-align: center;
   border-top: 1px solid var(--gkn-branch-gold);
 }
-.site-footer a { color: var(--gkn-illuminated-gold); }
-.site-footer .footer-name { font-family: var(--gkn-display); font-size: 26px; color: var(--gkn-foliage-light); }
-.site-footer .footer-name a { color: var(--gkn-foliage-light); }
+.site-footer a { color: var(--gkn-gold-primary); }
+.site-footer .footer-name { font-family: var(--gkn-display); font-size: 26px; color: var(--gkn-ink); }
+.site-footer .footer-name a { color: var(--gkn-ink); }
 .site-footer p { margin-bottom: var(--gkn-space-sm); }
 
 /* Phone view (rebuilt Nov 27, 2026 per the organizer; navigation rebuilt
@@ -482,3 +485,6 @@ dl.facts dd { margin: 2px 0 0; }
   }
   .march-form { padding: var(--gkn-space-md); }
 }
+
+.privacy-updated { font-size: 14px; color: var(--gkn-muted); }
+.march-form ::placeholder { color: var(--gkn-muted); opacity: .7; }

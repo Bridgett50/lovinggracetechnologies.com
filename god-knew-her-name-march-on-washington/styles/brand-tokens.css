@@ -1,6 +1,6 @@
 :root {
   /* Primary */
-  --gkn-background: #FAF7F2;
+  --gkn-background: #FCFBF8;
 
   /* Secondary */
   --gkn-petal-veil: #DCCAD1;
@@ -10,12 +10,15 @@
   --gkn-gold: #C5A572;
   --gkn-gold-light: #E9D9B9;
   --gkn-gold-dark: #806238;
+  --gkn-gold-primary: #B67F20;
+  --gkn-gold-accent: #E6861A;
+  --gkn-cream-band: #F2EEE7;
 
   /* Neutrals */
   --gkn-white: #FFFFFF;
   --gkn-border: #DED7D0;
-  --gkn-muted: #70656B;
-  --gkn-ink: #30292E;
+  --gkn-muted: #655D55;
+  --gkn-ink: #26201B;
 
   /* Typography */
   --gkn-display: "Bodoni Moda", "Iowan Old Style", Georgia, serif;
@@ -59,5 +62,5 @@
   --gkn-ember-gold: #AB651C;
   --gkn-wing-bronze: #9E540E;
   --gkn-section-space: clamp(56px, 8vw, 112px);
-  --gkn-hero-ground: radial-gradient(ellipse at 50% 35%, #552B03 0%, #311802 38%, #1A0E02 75%);
+  --gkn-hero-ground: radial-gradient(ellipse at 50% 35%, #FFFFFF 0%, #FCFBF8 48%, #F3E9CF 100%);
 }
