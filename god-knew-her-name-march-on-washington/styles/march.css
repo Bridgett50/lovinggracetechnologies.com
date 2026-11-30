@@ -226,6 +226,15 @@ select:focus-visible, textarea:focus-visible {
   margin-inline: auto;
   object-fit: contain;
   filter: none; opacity: 1; transform: none; mix-blend-mode: normal; clip-path: none;
+  /* Soft rim fade (Nov 29, 2026, owner direction): the artwork file is
+     never altered; its rectangular edge is dissolved into the page so
+     the tree glows out of the page instead of sitting in a box. The
+     fade touches only the outer rim; the tree, cornerstone, script and
+     subtitle sit well inside the solid zone. */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent), linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  mask-composite: intersect;
 }
 .hero h1 {
   font-family: var(--gkn-display); font-weight: 600;
