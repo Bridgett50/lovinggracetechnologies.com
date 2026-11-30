@@ -62,7 +62,7 @@
    section on the Sponsors page, and the March Store preview on the
    Merchandise page (ChatGPT check READY WITH REVISIONS, corrections
    applied; every placeholder states possibilities, not commitments). */
-var CACHE = "gkn-march-v31";
+var CACHE = "gkn-march-v32";
 var CORE = [
   "./",
   "./index.html",

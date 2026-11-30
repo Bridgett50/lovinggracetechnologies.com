@@ -169,9 +169,9 @@ select:focus-visible, textarea:focus-visible {
   color: #FAF7F2;
   max-width: 42em; margin: var(--gkn-space-md) auto 0;
 }
-.hero .dates { font-family: var(--gkn-display); font-weight: 600; font-size: 24px; letter-spacing: .03em; color: var(--gkn-illuminated-gold); margin: var(--gkn-space-lg) 0 0; }
-.hero .place { font-family: var(--gkn-heading); font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--gkn-gold-light); margin: var(--gkn-space-xs) 0 0; }
-.hero .ticket-line { font-family: var(--gkn-display); font-weight: 500; font-size: 18px; color: var(--gkn-illuminated-gold); margin: var(--gkn-space-md) auto 0; max-width: 44em; }
+.hero .dates { font-family: var(--gkn-display); font-weight: 600; font-size: 24px; letter-spacing: .03em; color: #FAF7F2; margin: var(--gkn-space-lg) 0 0; }
+.hero .place { font-family: var(--gkn-heading); font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: #FAF7F2; margin: var(--gkn-space-xs) 0 0; }
+.hero .ticket-line { font-family: var(--gkn-display); font-weight: 500; font-size: 18px; color: #FAF7F2; margin: var(--gkn-space-md) auto 0; max-width: 44em; }
 .gold-rule { border: 0; border-top: 1px solid var(--gkn-cornerstone-gold); width: 120px; margin: var(--gkn-space-lg) auto; }
 .gold-rule.rule-left { margin: var(--gkn-space-md) 0 var(--gkn-space-lg); }
 
