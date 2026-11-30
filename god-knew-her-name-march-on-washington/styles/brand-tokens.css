@@ -3,22 +3,22 @@
   --gkn-background: #FCFBF8;
 
   /* Secondary */
-  --gkn-petal-veil: #DCCAD1;
-  --gkn-quiet-sable: #B8A7A0;
+  --gkn-petal-veil: #EDEDF0;
+  --gkn-quiet-sable: #A7A7B3;
 
   /* Metallic accents */
-  --gkn-gold: #C5A572;
-  --gkn-gold-light: #E9D9B9;
-  --gkn-gold-dark: #806238;
-  --gkn-gold-primary: #B67F20;
-  --gkn-gold-accent: #E6861A;
-  --gkn-cream-band: #F2EEE7;
+  --gkn-gold: #B9B9C4;
+  --gkn-gold-light: #E3E1E8;
+  --gkn-gold-dark: #5E0D18;
+  --gkn-gold-primary: #7A1220;
+  --gkn-gold-accent: #A31631;
+  --gkn-cream-band: #FBF7EF;
 
   /* Neutrals */
   --gkn-white: #FFFFFF;
-  --gkn-border: #DED7D0;
-  --gkn-muted: #655D55;
-  --gkn-ink: #26201B;
+  --gkn-border: #D8D8E0;
+  --gkn-muted: #5B5760;
+  --gkn-ink: #2B2729;
 
   /* Typography */
   --gkn-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
@@ -43,24 +43,24 @@
   /* Decorative finish */
   --gkn-metal-gradient: linear-gradient(
     135deg,
-    #806238 0%,
-    #E9D9B9 30%,
-    #C5A572 55%,
-    #E9D9B9 75%,
-    #C5A572 100%
+    #8E8E9C 0%,
+    #EDEDF2 30%,
+    #B9B9C4 55%,
+    #EDEDF2 75%,
+    #B9B9C4 100%
   );
 
   /* Phoenix Tree cinematic palette (visual elevation, Nov 27, 2026;
      roles per the ChatGPT design specification, section 2 and 9) */
-  --gkn-cinematic-black: #1A0E02;
-  --gkn-cinematic-bronze: #311802;
-  --gkn-ground-amber: #552B03;
-  --gkn-foliage-light: #FDE29B;
-  --gkn-illuminated-gold: #F0C479;
-  --gkn-cornerstone-gold: #E19F33;
-  --gkn-branch-gold: #C58334;
-  --gkn-ember-gold: #AB651C;
-  --gkn-wing-bronze: #9E540E;
+  --gkn-cinematic-black: #1E1216;
+  --gkn-cinematic-bronze: #2A0A10;
+  --gkn-ground-amber: #4A0E18;
+  --gkn-foliage-light: #EFE9EC;
+  --gkn-illuminated-gold: #C4707E;
+  --gkn-cornerstone-gold: #9E1B30;
+  --gkn-branch-gold: #7A1220;
+  --gkn-ember-gold: #5E0D18;
+  --gkn-wing-bronze: #7A1220;
   --gkn-section-space: clamp(56px, 8vw, 112px);
-  --gkn-hero-ground: radial-gradient(ellipse at 50% 35%, #FFFFFF 0%, #FCFBF8 48%, #F3E9CF 100%);
+  --gkn-hero-ground: radial-gradient(ellipse at 50% 35%, #FFFFFF 0%, #FAFAF8 48%, #EDEDF0 100%);
 }

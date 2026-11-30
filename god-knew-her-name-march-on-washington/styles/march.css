@@ -74,7 +74,7 @@
    Scoped to the march directory; uses the kit design tokens plus the
    Phoenix Tree cinematic palette (visual elevation, Nov 27, 2026).
    Grounds: BRIGHT warm cream #FCFBF8 site-wide, warm charcoal letters,
-   white cards, gold primary #B67F20 - modeled on the Toni Green Lovable
+   white cards, gold primary #7A1220 - modeled on the Toni Green Lovable
    site at the owner's direction (Nov 29, 2026: "bright like the lovable
    site"; "I hate the brown period"). No brown or bronze grounds anywhere:
    header, hero, bands, page-title band and footer are all bright.
@@ -261,7 +261,7 @@ select:focus-visible, textarea:focus-visible {
   padding: 12px 22px; border-radius: var(--gkn-radius-button);
   text-decoration: none; border: 1px solid var(--gkn-gold-dark); cursor: pointer;
 }
-.btn.primary { background: linear-gradient(135deg, #B67F20, #E6861A); color: #FFFFFF; border-color: #B67F20; }
+.btn.primary { background: linear-gradient(135deg, #7A1220, #A31631); color: #FFFFFF; border-color: #7A1220; }
 .btn.primary:hover { background: var(--gkn-gold-primary); }
 .btn.gold { background: var(--gkn-gold-primary); color: #FFFFFF; border-color: var(--gkn-gold-primary); }
 .btn.gold:hover { background: var(--gkn-gold-accent); border-color: var(--gkn-gold-accent); }
@@ -298,7 +298,7 @@ section.block { padding: var(--gkn-section-space) 0; }
 
 /* Page-title band (inner pages): bronze with subtle radial light */
 .page-head {
-  background: radial-gradient(ellipse at 50% 18%, #FFFFFF 0%, #FAF3E0 55%, #F3E9CF 100%);
+  background: radial-gradient(ellipse at 50% 18%, #FFFFFF 0%, #F4F1EC 55%, #EDEDF0 100%);
   padding: clamp(36px, 7vw, 80px) 0;
   border-bottom: 1px solid var(--gkn-branch-gold);
 }
