@@ -155,15 +155,14 @@
 <p>This march carries the stories of people who prayed, served, and carried pain quietly, and were still seen by God. If that is your story, we invite you to share it.</p>
 <p>Stories are read by the organizing team. With your permission, selected stories may be shared on this page and in event materials. Submitting a story does not guarantee it will be published. Stories will be reviewed before publication. The organizing team will not publish a story without this permission. Stories may be edited for length and clarity without changing their meaning. Please do not include another person's private information without their permission. If you are under 18, a parent or guardian must give permission for your story to be submitted.</p>
 <p class="sent-note" id="form-sent" tabindex="-1" role="status" hidden>Thank you. Your submission has been sent to the organizing team.</p>
-<form class="march-form" action="https://formsubmit.co/8b812a3efdd83a7fe57a73020aba03a6" method="post">
+<form class="march-form" action="https://script.google.com/macros/s/AKfycbyBfCUabmtWlxc_dDNfPzY7FfU-z00E3nAK4vD37DF5SfAefpxBOmA7eY20S_jQsZWZ/exec" method="post">
 <div class="field"><label for="sto-name">Full name</label><input id="sto-name" name="name" type="text" autocomplete="name" maxlength="100" required></div><div class="field"><label for="sto-email">Email</label><input id="sto-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div><div class="field"><label for="sto-city">City</label><input id="sto-city" name="city" type="text" autocomplete="address-level2" maxlength="100" required></div><div class="field"><label for="sto-state">State</label><input id="sto-state" name="state" type="text" autocomplete="address-level1" maxlength="100" required></div><div class="field"><label for="sto-story">Your story</label><textarea id="sto-story" name="story" rows="8" maxlength="5000" required></textarea></div><fieldset>
 <legend>Publication Permission (Optional)</legend>
 <label><input type="checkbox" name="publication_permission" value="Given"> I give Loving Grace Technologies, LLC permission to publish my submitted story, in whole or in part, on the God Knew Her Name March on Washington website and in official event materials. I understand that submitting my story does not guarantee publication. I may contact the organizing team through the Contact page to withdraw permission before my story is published.</label>
 </fieldset>
 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
-<input type="hidden" name="_subject" value="Story Submission: God Knew Her Name March on Washington">
-<input type="hidden" name="_template" value="table">
-<input type="hidden" name="_autoresponse" value="Your story has been received for review.">
+<input type="hidden" name="_form" value="stories">
+<input type="hidden" name="_token" value="gkhn-site-form-v1">
 <input type="hidden" name="_next" value="https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/stories/?sent=1">
 <button class="btn primary" type="submit">Share My Story</button>
 </form>
@@ -178,6 +177,17 @@
   }
 })();
 </script>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 </main>
 <footer class="site-footer">
 <div class="wrap">
@@ -188,6 +198,17 @@
 <p><a href="../privacy/">Privacy</a></p>
 </div>
 </footer>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {

@@ -168,28 +168,15 @@
 <p>If you are riding on a bus someone else has organized, register here for your own free ticket and name your group or bus captain in the field provided on the form.</p>
 <p>Every rider registers individually. Your group's transportation registration and your individual registration help the organizing team plan for participation.</p>
 <p class="sent-note" id="form-sent" tabindex="-1" role="status" hidden>Thank you. Your submission has been sent to the organizing team.</p>
-<form class="march-form" action="https://formsubmit.co/8b812a3efdd83a7fe57a73020aba03a6" method="post">
+<form class="march-form" action="https://script.google.com/macros/s/AKfycbyBfCUabmtWlxc_dDNfPzY7FfU-z00E3nAK4vD37DF5SfAefpxBOmA7eY20S_jQsZWZ/exec" method="post">
 <div class="field"><label for="att-name">Full name</label><input id="att-name" name="name" type="text" autocomplete="name" maxlength="100" required></div><div class="field"><label for="att-email">Email</label><input id="att-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div><div class="field"><label for="att-city">City</label><input id="att-city" name="city" type="text" autocomplete="address-level2" maxlength="100" required></div><div class="field"><label for="att-state">State</label><input id="att-state" name="state" type="text" autocomplete="address-level1" maxlength="100" required></div><fieldset>
 <legend>Selected participation</legend>
 <label><input type="checkbox" name="participation" value="Prayer Vigil — Friday, October 22, 2027"> Prayer Vigil — Friday, October 22, 2027</label>
 <label><input type="checkbox" name="participation" value="March and Rally — Saturday, October 23, 2027"> March and Rally — Saturday, October 23, 2027</label>
 </fieldset><div class="field"><label for="att-group">Traveling with a group or bus (group or bus captain name) <span class="optional">(optional)</span></label><input id="att-group" name="group_or_bus_captain" type="text" maxlength="150"></div>
 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
-<input type="hidden" name="_subject" value="God Knew Her Name March on Washington — Individual registration">
-<input type="hidden" name="_template" value="table">
-<input type="hidden" name="_autoresponse" value="Your Free Ticket
-Your registration for the God Knew Her Name March on Washington has been received.
-God Knew Her Name March on Washington takes its name from 'God Knew Her Name,' the song by Toni Green. It is a testimony for people who prayed, served, and carried pain quietly and were still seen by God. This gathering carries that testimony to Washington.
-October 21–24, 2027
-Washington, DC
-March and Rally: Saturday, October 23, 2027
-Keep this confirmation as your free ticket.
-Event locations, access arrangements and programming remain subject to applicable approvals and coordination.
-For schedule information and updates, visit:
-God Knew Her Name March on Washington
-https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/
-For Special Events information, visit the Special Events page.
-https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/special-events/">
+<input type="hidden" name="_form" value="attend">
+<input type="hidden" name="_token" value="gkhn-site-form-v1">
 <input type="hidden" name="_next" value="https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/attend/?sent=1">
 <button class="btn primary" type="submit">Register</button>
 </form>
@@ -204,6 +191,17 @@ https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/specia
   }
 })();
 </script>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 </main>
 <footer class="site-footer">
 <div class="wrap">
@@ -214,6 +212,17 @@ https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/specia
 <p><a href="../privacy/">Privacy</a></p>
 </div>
 </footer>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {

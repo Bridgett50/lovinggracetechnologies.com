@@ -181,15 +181,11 @@
 <p>If you paid for the song and did not receive your download, use the form below to contact Toni Green's team.</p>
 <p>In your message, include your Cash App name, payment amount and the email address where you want the song sent. Do not include payment-card numbers, banking details or passwords.</p>
 <p class="sent-note" id="form-sent" tabindex="-1" role="status" hidden>Thank you. Your submission has been sent to the organizing team.</p>
-<form class="march-form" action="https://formsubmit.co/8b812a3efdd83a7fe57a73020aba03a6" method="post">
+<form class="march-form" action="https://script.google.com/macros/s/AKfycbyBfCUabmtWlxc_dDNfPzY7FfU-z00E3nAK4vD37DF5SfAefpxBOmA7eY20S_jQsZWZ/exec" method="post">
 <div class="field"><label for="toni-help-name">Full name</label><input id="toni-help-name" name="name" type="text" autocomplete="name" maxlength="100" required></div><div class="field"><label for="toni-help-email">Email</label><input id="toni-help-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div><div class="field"><label for="toni-help-message">Message</label><textarea id="toni-help-message" name="message" rows="5" maxlength="1500" required></textarea></div>
 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
-<input type="hidden" name="_subject" value="Toni Green Song Download Help: God Knew Her Name">
-<input type="hidden" name="_template" value="table">
-<input type="hidden" name="_autoresponse" value="Song Download Help
-Your message about your song download has been received for review.
-God Knew Her Name March on Washington
-https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/toni-green/">
+<input type="hidden" name="_form" value="toni_help">
+<input type="hidden" name="_token" value="gkhn-site-form-v1">
 <input type="hidden" name="_next" value="https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/toni-green/?sent=1">
 <button class="btn primary" type="submit">Send a Message</button>
 </form>
@@ -236,6 +232,17 @@ https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/toni-g
 <p><a href="../privacy/">Privacy</a></p>
 </div>
 </footer>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {

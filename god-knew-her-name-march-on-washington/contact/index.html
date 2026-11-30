@@ -157,7 +157,7 @@
 this page. Donation and sponsorship questions are handled only through
 these official channels.</p>
 <p class="sent-note" id="form-sent" tabindex="-1" role="status" hidden>Thank you. Your submission has been sent to the organizing team.</p>
-<form class="march-form" action="https://formsubmit.co/8b812a3efdd83a7fe57a73020aba03a6" method="post">
+<form class="march-form" action="https://script.google.com/macros/s/AKfycbyBfCUabmtWlxc_dDNfPzY7FfU-z00E3nAK4vD37DF5SfAefpxBOmA7eY20S_jQsZWZ/exec" method="post">
 <div class="field"><label for="con-name">Name</label><input id="con-name" name="name" type="text" autocomplete="name" maxlength="100" required></div><div class="field"><label for="con-email">Email</label><input id="con-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div><div class="field"><label for="con-topic">Topic</label>
 <select id="con-topic" name="topic" required>
 <option value="" selected>Choose a topic</option>
@@ -173,9 +173,8 @@ these official channels.</p>
 <option>Something else</option>
 </select></div><div class="field"><label for="con-msg">Message</label><textarea id="con-msg" name="message" rows="6" maxlength="2000" required></textarea></div>
 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
-<input type="hidden" name="_subject" value="God Knew Her Name March on Washington — Contact form">
-<input type="hidden" name="_template" value="table">
-<input type="hidden" name="_captcha" value="false">
+<input type="hidden" name="_form" value="contact">
+<input type="hidden" name="_token" value="gkhn-site-form-v1">
 <input type="hidden" name="_next" value="https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/contact/?sent=1">
 <button class="btn primary" type="submit">Send Message</button>
 </form>
@@ -190,6 +189,17 @@ these official channels.</p>
   }
 })();
 </script>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 </main>
 <footer class="site-footer">
 <div class="wrap">
@@ -200,6 +210,17 @@ these official channels.</p>
 <p><a href="../privacy/">Privacy</a></p>
 </div>
 </footer>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {

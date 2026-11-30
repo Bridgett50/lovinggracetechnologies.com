@@ -159,7 +159,7 @@
 <h2>How Invitations Work</h2>
 <p>Use the form below to contact the organizing team. Submitting a message does not constitute an invitation.</p>
 <p class="sent-note" id="form-sent" tabindex="-1" role="status" hidden>Thank you. Your submission has been sent to the organizing team.</p>
-<form class="march-form" action="https://formsubmit.co/8b812a3efdd83a7fe57a73020aba03a6" method="post">
+<form class="march-form" action="https://script.google.com/macros/s/AKfycbyBfCUabmtWlxc_dDNfPzY7FfU-z00E3nAK4vD37DF5SfAefpxBOmA7eY20S_jQsZWZ/exec" method="post">
 <div class="field"><label for="art-name">Full name</label><input id="art-name" name="name" type="text" autocomplete="name" maxlength="100" required></div><div class="field"><label for="art-email">Email</label><input id="art-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div><div class="field"><label for="art-phone">Phone <span class="optional">(optional)</span></label><input id="art-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div><div class="field"><label for="art-city-state">City and State</label><input id="art-city-state" name="city_and_state" type="text" maxlength="150" required></div><div class="field"><label for="art-discipline">Discipline / art form</label>
 <select id="art-discipline" name="discipline" required>
 <option value="" selected>Choose one</option>
@@ -176,9 +176,8 @@
 <option>Group</option>
 </select></div><div class="field"><label for="art-links">Links to your work <span class="optional">(optional)</span></label><input id="art-links" name="work_links" type="text" maxlength="500"></div><div class="field"><label for="art-message">Message <span class="optional">(optional)</span></label><textarea id="art-message" name="message" rows="5" maxlength="1500"></textarea></div>
 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
-<input type="hidden" name="_subject" value="Invited Guests Inquiry: God Knew Her Name March on Washington">
-<input type="hidden" name="_template" value="table">
-<input type="hidden" name="_captcha" value="false">
+<input type="hidden" name="_form" value="for_artists">
+<input type="hidden" name="_token" value="gkhn-site-form-v1">
 <input type="hidden" name="_next" value="https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/for-artists/?sent=1">
 <button class="btn primary" type="submit">Send a Message</button>
 </form>
@@ -193,6 +192,17 @@
   }
 })();
 </script>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 </main>
 <footer class="site-footer">
 <div class="wrap">
@@ -203,6 +213,17 @@
 <p><a href="../privacy/">Privacy</a></p>
 </div>
 </footer>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {

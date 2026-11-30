@@ -156,7 +156,7 @@
 <p class="sent-note" id="form-sent" tabindex="-1" role="status" hidden>Thank you. Your submission has been sent to the organizing team.</p>
 <h2>Press Inquiries</h2>
 <p>Members of the media may also send press inquiries, including interview requests and requests for comment, background, or materials, through the form below. For accreditation, use the Media Accreditation form further down this page.</p>
-<form class="march-form" action="https://formsubmit.co/8b812a3efdd83a7fe57a73020aba03a6" method="post">
+<form class="march-form" action="https://script.google.com/macros/s/AKfycbyBfCUabmtWlxc_dDNfPzY7FfU-z00E3nAK4vD37DF5SfAefpxBOmA7eY20S_jQsZWZ/exec" method="post">
 <div class="field"><label for="pi-org">Media organization</label><input id="pi-org" name="organization" type="text" maxlength="150" required></div><div class="field"><label for="pi-rep">Representative name</label><input id="pi-rep" name="representative_name" type="text" autocomplete="name" maxlength="100" required></div><div class="field"><label for="pi-email">Professional contact email</label><input id="pi-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div><div class="field"><label for="pi-type">Inquiry type</label>
 <select id="pi-type" name="inquiry_type" required>
 <option value="" selected>Choose an inquiry type</option>
@@ -167,9 +167,8 @@
 <option>Other</option>
 </select></div><div class="field"><label for="pi-msg">Inquiry</label><textarea id="pi-msg" name="inquiry" rows="5" maxlength="1500" required></textarea></div>
 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
-<input type="hidden" name="_subject" value="Press Inquiry: God Knew Her Name March on Washington">
-<input type="hidden" name="_template" value="table">
-<input type="hidden" name="_autoresponse" value="Your press inquiry has been received for review.">
+<input type="hidden" name="_form" value="press_inquiry">
+<input type="hidden" name="_token" value="gkhn-site-form-v1">
 <input type="hidden" name="_next" value="https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/media/?sent=1">
 <button class="btn primary" type="submit">Send Press Inquiry</button>
 </form>
@@ -185,12 +184,11 @@
 <dt>Event leadership</dt><dd>See Event Leadership on the About page</dd>
 <dt>Permit status</dt><dd>Application filed; under review</dd>
 </dl>
-<form class="march-form" action="https://formsubmit.co/8b812a3efdd83a7fe57a73020aba03a6" method="post">
+<form class="march-form" action="https://script.google.com/macros/s/AKfycbyBfCUabmtWlxc_dDNfPzY7FfU-z00E3nAK4vD37DF5SfAefpxBOmA7eY20S_jQsZWZ/exec" method="post">
 <div class="field"><label for="med-org">Media organization</label><input id="med-org" name="organization" type="text" maxlength="150" required></div><div class="field"><label for="med-rep">Representative</label><input id="med-rep" name="representative_name" type="text" autocomplete="name" maxlength="100" required></div><div class="field"><label for="med-email">Professional contact email</label><input id="med-email" name="representative_email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div><div class="field"><label for="med-req">Accreditation request</label><textarea id="med-req" name="accreditation_request" rows="5" maxlength="1500" required></textarea></div>
 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
-<input type="hidden" name="_subject" value="God Knew Her Name March on Washington — Media accreditation request">
-<input type="hidden" name="_template" value="table">
-<input type="hidden" name="_captcha" value="false">
+<input type="hidden" name="_form" value="media_accreditation">
+<input type="hidden" name="_token" value="gkhn-site-form-v1">
 <input type="hidden" name="_next" value="https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/media/?sent=1">
 <button class="btn primary" type="submit">Request Accreditation</button>
 </form>
@@ -215,6 +213,17 @@
 <p><a href="../privacy/">Privacy</a></p>
 </div>
 </footer>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {

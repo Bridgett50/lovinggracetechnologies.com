@@ -160,7 +160,7 @@
 <p>Select every special event you plan to attend. Your selections are recorded and listed in your confirmation.</p>
 <p>Special event ticket requests do not guarantee admission, reserved space or seating, and requesting tickets here does not complete a purchase. Ticket prices and purchase details, along with times, venues and access arrangements, will be announced on the Updates page as they are confirmed.</p>
 <p class="sent-note" id="form-sent" tabindex="-1" role="status" hidden>Thank you. Your submission has been sent to the organizing team.</p>
-<form class="march-form" action="https://formsubmit.co/8b812a3efdd83a7fe57a73020aba03a6" method="post">
+<form class="march-form" action="https://script.google.com/macros/s/AKfycbyBfCUabmtWlxc_dDNfPzY7FfU-z00E3nAK4vD37DF5SfAefpxBOmA7eY20S_jQsZWZ/exec" method="post">
 <div class="field"><label for="se-name">Full name</label><input id="se-name" name="name" type="text" autocomplete="name" maxlength="100" required></div><div class="field"><label for="se-email">Email</label><input id="se-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div><div class="field"><label for="se-city">City</label><input id="se-city" name="city" type="text" autocomplete="address-level2" maxlength="100" required></div><div class="field"><label for="se-state">State</label><input id="se-state" name="state" type="text" autocomplete="address-level1" maxlength="100" required></div><fieldset>
 <legend>Special event tickets</legend>
 <label><input type="checkbox" name="special_event_tickets" value="Fireside Chat — Thursday, October 21, 2027"> Fireside Chat — Thursday, October 21, 2027</label>
@@ -168,14 +168,8 @@
 <label><input type="checkbox" name="special_event_tickets" value="Prayer Brunch — Sunday, October 24, 2027"> Prayer Brunch — Sunday, October 24, 2027</label>
 </fieldset>
 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
-<input type="hidden" name="_subject" value="Special Event Ticket Requests: God Knew Her Name March">
-<input type="hidden" name="_template" value="table">
-<input type="hidden" name="_autoresponse" value="Your Special Event Ticket Requests
-Your special event ticket requests for the God Knew Her Name March on Washington have been received.
-These selections record your interest and do not guarantee admission or complete a purchase.
-The special events are paid, ticketed events, and their tickets will be sold separately from your free march registration.
-Prices and purchase details will be announced on the Updates page.
-This confirmation is not a ticket.">
+<input type="hidden" name="_form" value="special_events">
+<input type="hidden" name="_token" value="gkhn-site-form-v1">
 <input type="hidden" name="_next" value="https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/special-events/?sent=1">
 <button class="btn primary" type="submit">Request Special Event Tickets</button>
 </form>
@@ -190,6 +184,17 @@ This confirmation is not a ticket.">
   }
 })();
 </script>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 </main>
 <footer class="site-footer">
 <div class="wrap">
@@ -200,6 +205,17 @@ This confirmation is not a ticket.">
 <p><a href="../privacy/">Privacy</a></p>
 </div>
 </footer>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {

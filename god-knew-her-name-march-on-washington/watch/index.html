@@ -161,12 +161,11 @@
 <p>Watch and Gather is for people hosting a remote viewing of the Washington event.</p>
 <p>If you want to bring people together in person in your own community on Saturday, October 23, 2027, visit <a href="../one-human-family/">One Human Family Gatherings</a> to host or find a local gathering.</p>
 <p class="sent-note" id="form-sent" tabindex="-1" role="status" hidden>Thank you. Your submission has been sent to the organizing team.</p>
-<form class="march-form" action="https://formsubmit.co/8b812a3efdd83a7fe57a73020aba03a6" method="post">
+<form class="march-form" action="https://script.google.com/macros/s/AKfycbyBfCUabmtWlxc_dDNfPzY7FfU-z00E3nAK4vD37DF5SfAefpxBOmA7eY20S_jQsZWZ/exec" method="post">
 <div class="field"><label for="wat-name">Host name</label><input id="wat-name" name="name" type="text" autocomplete="name" maxlength="100" required></div><div class="field"><label for="wat-email">Email</label><input id="wat-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div><div class="field"><label for="wat-city">City</label><input id="wat-city" name="city" type="text" autocomplete="address-level2" maxlength="100" required></div><div class="field"><label for="wat-state">State</label><input id="wat-state" name="state" type="text" autocomplete="address-level1" maxlength="100" required></div><div class="field"><label for="wat-place">Gathering place (church, home, community space, or other)</label><input id="wat-place" name="gathering_place" type="text" maxlength="150" required></div><div class="field"><label for="wat-count">Expected participants <span class="optional">(optional)</span></label><input id="wat-count" name="expected_participants" type="text" inputmode="numeric" maxlength="10"></div>
 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
-<input type="hidden" name="_subject" value="Local Gathering Registration: God Knew Her Name March on Washington">
-<input type="hidden" name="_template" value="table">
-<input type="hidden" name="_autoresponse" value="Your local gathering registration has been received.">
+<input type="hidden" name="_form" value="watch">
+<input type="hidden" name="_token" value="gkhn-site-form-v1">
 <input type="hidden" name="_next" value="https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/watch/?sent=1">
 <button class="btn primary" type="submit">Register a Local Gathering</button>
 </form>
@@ -181,6 +180,17 @@
   }
 })();
 </script>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 </main>
 <footer class="site-footer">
 <div class="wrap">
@@ -191,6 +201,17 @@
 <p><a href="../privacy/">Privacy</a></p>
 </div>
 </footer>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {

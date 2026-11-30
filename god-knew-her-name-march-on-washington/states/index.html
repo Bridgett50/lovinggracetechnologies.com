@@ -155,12 +155,11 @@
 <p>We welcome applications from individuals interested in coordinating participation within their state or region.</p>
 <p>Regional coordinators will help organize local communication, connect participating organizations and assist with delegation planning.</p>
 <p class="sent-note" id="form-sent" tabindex="-1" role="status" hidden>Thank you. Your submission has been sent to the organizing team.</p>
-<form class="march-form" action="https://formsubmit.co/8b812a3efdd83a7fe57a73020aba03a6" method="post">
+<form class="march-form" action="https://script.google.com/macros/s/AKfycbyBfCUabmtWlxc_dDNfPzY7FfU-z00E3nAK4vD37DF5SfAefpxBOmA7eY20S_jQsZWZ/exec" method="post">
 <div class="field"><label for="sta-name">Full name</label><input id="sta-name" name="name" type="text" autocomplete="name" maxlength="100" required></div><div class="field"><label for="sta-email">Email</label><input id="sta-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div><div class="field"><label for="sta-city">City</label><input id="sta-city" name="city" type="text" autocomplete="address-level2" maxlength="100" required></div><div class="field"><label for="sta-state">State</label><input id="sta-state" name="state" type="text" autocomplete="address-level1" maxlength="100" required></div><div class="field"><label for="sta-region">State or region you apply to coordinate</label><input id="sta-region" name="coordination_region" type="text" maxlength="100" required></div><div class="field"><label for="sta-exp">Coordination experience <span class="optional">(optional)</span></label><textarea id="sta-exp" name="experience" rows="4" maxlength="1000"></textarea></div>
 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
-<input type="hidden" name="_subject" value="God Knew Her Name March on Washington — Regional coordination application">
-<input type="hidden" name="_template" value="table">
-<input type="hidden" name="_captcha" value="false">
+<input type="hidden" name="_form" value="states">
+<input type="hidden" name="_token" value="gkhn-site-form-v1">
 <input type="hidden" name="_next" value="https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/states/?sent=1">
 <button class="btn primary" type="submit">Apply for Regional Coordination</button>
 </form>
@@ -175,6 +174,17 @@
   }
 })();
 </script>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 </main>
 <footer class="site-footer">
 <div class="wrap">
@@ -185,6 +195,17 @@
 <p><a href="../privacy/">Privacy</a></p>
 </div>
 </footer>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {

@@ -157,32 +157,11 @@
 <p>Confirmed gatherings will appear here by city and state as local hosts are verified and their gatherings are confirmed.</p>
 <p>Tell us where you are. When a gathering is confirmed near you, we will write to you.</p>
 <p class="sent-note" id="form-sent" tabindex="-1" role="status" hidden>Thank you. Your submission has been sent to the organizing team.</p>
-<form class="march-form" action="https://formsubmit.co/8b812a3efdd83a7fe57a73020aba03a6" method="post">
+<form class="march-form" action="https://script.google.com/macros/s/AKfycbyBfCUabmtWlxc_dDNfPzY7FfU-z00E3nAK4vD37DF5SfAefpxBOmA7eY20S_jQsZWZ/exec" method="post">
 <div class="field"><label for="fg-name">Name</label><input id="fg-name" name="name" type="text" autocomplete="name" maxlength="100" required></div><div class="field"><label for="fg-email">Email</label><input id="fg-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div><div class="field"><label for="fg-city">City</label><input id="fg-city" name="city" type="text" autocomplete="address-level2" maxlength="100" required></div><div class="field"><label for="fg-state">State</label><input id="fg-state" name="state" type="text" autocomplete="address-level1" maxlength="100" required></div><div class="field"><label for="fg-zip">ZIP code</label><input id="fg-zip" name="zip" type="text" autocomplete="postal-code" inputmode="numeric" maxlength="10" required></div>
 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
-<input type="hidden" name="_subject" value="One Human Family Gathering Interest: God Knew Her Name March on Washington">
-<input type="hidden" name="_template" value="table">
-<input type="hidden" name="_autoresponse" value="Thank you for your interest in joining a One Human Family gathering.
-
-We have received your information and the city and state where you are looking to gather.
-
-One Human Family gatherings are being organized and confirmed across the country. As gatherings are confirmed, their public listings will appear on the Find a Gathering page.
-
-When a confirmed gathering is available near you, we will write to you using the email address you provided.
-
-Submitting this interest form does not register you for a specific gathering. There is no fee to join a One Human Family gathering.
-
-The testimony we carry
-
-God Knew Her Name March on Washington takes its name from 'God Knew Her Name,' the song by Toni Green. It is a testimony for people who prayed, served, and carried pain quietly and were still seen by God. This gathering carries that testimony to Washington.
-
-Thank you for wanting to be part of this day.
-
-God Knew Her Name March on Washington
-October 21–24, 2027
-Anchor March: Saturday, October 23, 2027
-
-https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/">
+<input type="hidden" name="_form" value="find_gathering">
+<input type="hidden" name="_token" value="gkhn-site-form-v1">
 <input type="hidden" name="_next" value="https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/find-a-gathering/?sent=1">
 <button class="btn primary" type="submit">Find a Gathering Near Me</button>
 </form>
@@ -199,6 +178,17 @@ https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/">
   }
 })();
 </script>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 </main>
 <footer class="site-footer">
 <div class="wrap">
@@ -209,6 +199,17 @@ https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/">
 <p><a href="../privacy/">Privacy</a></p>
 </div>
 </footer>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {

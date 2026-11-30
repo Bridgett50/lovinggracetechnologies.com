@@ -155,12 +155,11 @@
 <p>Community groups, associations and other organizations are invited to register their participation.</p>
 <p>Provide your organization's information, designate a representative and tell us how your members would like to participate.</p>
 <p class="sent-note" id="form-sent" tabindex="-1" role="status" hidden>Thank you. Your submission has been sent to the organizing team.</p>
-<form class="march-form" action="https://formsubmit.co/8b812a3efdd83a7fe57a73020aba03a6" method="post">
+<form class="march-form" action="https://script.google.com/macros/s/AKfycbyBfCUabmtWlxc_dDNfPzY7FfU-z00E3nAK4vD37DF5SfAefpxBOmA7eY20S_jQsZWZ/exec" method="post">
 <div class="field"><label for="org-name">Organization name</label><input id="org-name" name="organization_name" type="text" maxlength="150" required></div><div class="field"><label for="org-rep">Designated representative</label><input id="org-rep" name="representative_name" type="text" autocomplete="name" maxlength="100" required></div><div class="field"><label for="org-email">Representative email</label><input id="org-email" name="representative_email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div><div class="field"><label for="org-phone">Representative phone <span class="optional">(optional)</span></label><input id="org-phone" name="representative_phone" type="tel" autocomplete="tel" maxlength="40"></div><div class="field"><label for="org-size">Estimated delegation size</label><input id="org-size" name="delegation_estimate" type="number" min="1" inputmode="numeric" required></div><div class="field"><label for="org-how">How your members would like to participate</label><textarea id="org-how" name="participation" rows="4" maxlength="1000"></textarea></div>
 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
-<input type="hidden" name="_subject" value="God Knew Her Name March on Washington — Organization registration">
-<input type="hidden" name="_template" value="table">
-<input type="hidden" name="_captcha" value="false">
+<input type="hidden" name="_form" value="organizations">
+<input type="hidden" name="_token" value="gkhn-site-form-v1">
 <input type="hidden" name="_next" value="https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/organizations/?sent=1">
 <button class="btn primary" type="submit">Register Your Organization</button>
 </form>
@@ -175,6 +174,17 @@
   }
 })();
 </script>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 </main>
 <footer class="site-footer">
 <div class="wrap">
@@ -185,6 +195,17 @@
 <p><a href="../privacy/">Privacy</a></p>
 </div>
 </footer>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {

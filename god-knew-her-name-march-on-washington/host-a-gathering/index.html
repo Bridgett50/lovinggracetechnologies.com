@@ -154,7 +154,7 @@
 <section class="page"><div class="wrap reading">
 <p>Tell us about the gathering you will host. A coordinator reviews every application and confirms each gathering before it is listed. Submitting this form does not confirm a gathering.</p>
 <p class="sent-note" id="form-sent" tabindex="-1" role="status" hidden>Thank you. Your submission has been sent to the organizing team.</p>
-<form class="march-form" action="https://formsubmit.co/8b812a3efdd83a7fe57a73020aba03a6" method="post">
+<form class="march-form" action="https://script.google.com/macros/s/AKfycbyBfCUabmtWlxc_dDNfPzY7FfU-z00E3nAK4vD37DF5SfAefpxBOmA7eY20S_jQsZWZ/exec" method="post">
 <div class="field"><label for="ohf-host-name">Host name</label><input id="ohf-host-name" name="host_name" type="text" autocomplete="name" maxlength="100" required></div><div class="field"><label for="ohf-org">Organization, church or group <span class="optional">(optional)</span></label><input id="ohf-org" name="organization" type="text" maxlength="150"></div><div class="field"><label for="ohf-email">Email</label><input id="ohf-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div><div class="field"><label for="ohf-phone">Phone <span class="optional">(optional)</span></label><input id="ohf-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div><div class="field"><label for="ohf-gathering-name">Gathering name <span class="optional">(optional)</span></label><input id="ohf-gathering-name" name="gathering_name" type="text" maxlength="150"></div><div class="field"><label for="ohf-city">City</label><input id="ohf-city" name="city" type="text" autocomplete="address-level2" maxlength="100" required></div><div class="field"><label for="ohf-state">State</label><input id="ohf-state" name="state" type="text" autocomplete="address-level1" maxlength="100" required></div><div class="field"><label for="ohf-zip">ZIP code <span class="optional">(optional)</span></label><input id="ohf-zip" name="zip" type="text" autocomplete="postal-code" inputmode="numeric" maxlength="10"></div><div class="field"><label for="ohf-place">Gathering place — venue name or type, for example church, park, hall, home</label><input id="ohf-place" name="gathering_place" type="text" maxlength="150" required></div><div class="field"><label for="ohf-address">Place address or nearest cross streets <span class="optional">(optional)</span></label><input id="ohf-address" name="place_address" type="text" maxlength="200"></div><p class="source-note">Your exact address stays private. Listings show city and state only.</p><div class="field"><label for="ohf-place-status">Place status</label>
 <select id="ohf-place-status" name="place_status" required>
 <option value="" selected>Choose one</option>
@@ -185,33 +185,8 @@
 <label><input type="checkbox" name="confirmation_understanding" value="Understood" required> I understand that submitting this form does not confirm my gathering or automatically place it on the public listing. A coordinator must review and confirm it first.</label>
 </fieldset><div class="field"><label for="ohf-notes">Anything else we should know <span class="optional">(optional)</span></label><textarea id="ohf-notes" name="notes" rows="5" maxlength="1500"></textarea></div>
 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
-<input type="hidden" name="_subject" value="One Human Family Host Application: God Knew Her Name March on Washington">
-<input type="hidden" name="_template" value="table">
-<input type="hidden" name="_autoresponse" value="Thank you for stepping forward to host a One Human Family gathering.
-
-We have received your host application.
-
-What happens next
-
-A member of the organizing team will review your information and contact you to confirm your identity, gathering location, local arrangements, date and time.
-
-Submitting this application does not automatically confirm your gathering or place it on the public Find a Gathering page. Each gathering must be confirmed by a coordinator before it is listed.
-
-Once your gathering is confirmed, we will send you the free One Human Family Host Kit and day guide by email when those materials are ready.
-
-There is no fee to host a One Human Family gathering.
-
-The testimony we carry
-
-God Knew Her Name March on Washington takes its name from 'God Knew Her Name,' the song by Toni Green. It is a testimony for people who prayed, served, and carried pain quietly and were still seen by God. This gathering carries that testimony to Washington.
-
-Thank you for helping bring that testimony into your community.
-
-God Knew Her Name March on Washington
-October 21–24, 2027
-Anchor March: Saturday, October 23, 2027
-
-https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/">
+<input type="hidden" name="_form" value="one_human_family">
+<input type="hidden" name="_token" value="gkhn-site-form-v1">
 <input type="hidden" name="_next" value="https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/host-a-gathering/?sent=1">
 <button class="btn primary" type="submit">Register to Host</button>
 </form>
@@ -226,6 +201,17 @@ https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/">
   }
 })();
 </script>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 </main>
 <footer class="site-footer">
 <div class="wrap">
@@ -236,6 +222,17 @@ https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/">
 <p><a href="../privacy/">Privacy</a></p>
 </div>
 </footer>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {

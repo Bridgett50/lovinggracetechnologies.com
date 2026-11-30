@@ -199,7 +199,7 @@
 <p>If you are organizing charter buses or other group transportation, register your proposed departure location, delegation size and transportation contact.</p>
 <p>These details will assist the organizing team in developing arrival and departure arrangements.</p>
 <p class="sent-note" id="form-sent" tabindex="-1" role="status" hidden>Thank you. Your submission has been sent to the organizing team.</p>
-<form class="march-form" action="https://formsubmit.co/8b812a3efdd83a7fe57a73020aba03a6" method="post">
+<form class="march-form" action="https://script.google.com/macros/s/AKfycbyBfCUabmtWlxc_dDNfPzY7FfU-z00E3nAK4vD37DF5SfAefpxBOmA7eY20S_jQsZWZ/exec" method="post">
 <div class="field"><label for="tra-rep">Transportation representative</label><input id="tra-rep" name="representative_name" type="text" autocomplete="name" maxlength="100" required></div><div class="field"><label for="tra-email">Representative email</label><input id="tra-email" name="representative_email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div><div class="field"><label for="tra-phone">Representative phone <span class="optional">(optional)</span></label><input id="tra-phone" name="representative_phone" type="tel" autocomplete="tel" maxlength="40"></div><div class="field"><label for="tra-city">Departure city</label><input id="tra-city" name="departure_city" type="text" maxlength="100" required></div><div class="field"><label for="tra-state">Departure state</label><input id="tra-state" name="departure_state" type="text" maxlength="100" required></div><div class="field"><label for="tra-vehicle">Vehicle information</label><textarea id="tra-vehicle" name="vehicle_information" rows="3" maxlength="500" required></textarea></div><div class="field"><label for="tra-pax">Estimated passengers</label><input id="tra-pax" name="estimated_passengers" type="number" min="1" inputmode="numeric" required></div><div class="field"><label for="tra-group">Group or organization name <span class="optional">(optional)</span></label><input id="tra-group" name="group_or_organization_name" type="text" maxlength="150"></div><div class="field"><label for="tra-arrival">Planned arrival day <span class="optional">(optional)</span></label>
 <select id="tra-arrival" name="planned_arrival_day">
 <option value="" selected>Choose a day</option>
@@ -209,9 +209,8 @@
 <option>Sunday, October 24, 2027</option>
 </select></div>
 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
-<input type="hidden" name="_subject" value="God Knew Her Name March on Washington — Transportation registration">
-<input type="hidden" name="_template" value="table">
-<input type="hidden" name="_captcha" value="false">
+<input type="hidden" name="_form" value="transportation">
+<input type="hidden" name="_token" value="gkhn-site-form-v1">
 <input type="hidden" name="_next" value="https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/transportation/?sent=1">
 <button class="btn primary" type="submit">Register Your Transportation Plans</button>
 </form>
@@ -226,6 +225,17 @@
   }
 })();
 </script>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 </main>
 <footer class="site-footer">
 <div class="wrap">
@@ -236,6 +246,17 @@
 <p><a href="../privacy/">Privacy</a></p>
 </div>
 </footer>
+<script>
+(function () {
+  var forms = document.querySelectorAll("form.march-form");
+  for (var i = 0; i < forms.length; i++) {
+    forms[i].addEventListener("submit", function (ev) {
+      var btn = ev.target.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; }
+    });
+  }
+})();
+</script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
