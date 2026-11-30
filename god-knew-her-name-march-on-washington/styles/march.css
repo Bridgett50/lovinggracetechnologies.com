@@ -1,17 +1,87 @@
+/* Self-hosted fonts (Nov 29, 2026, owner direction: fonts that show on
+   every phone, iPad and computer). The site serves its own WOFF2
+   variable files; no Google Fonts dependency. Bodoni Moda, DM Sans
+   and Inter are open-licensed (SIL Open Font License). */
+@font-face {
+  font-family: 'Bodoni Moda';
+  font-style: italic;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(../assets/fonts/bodoni-moda-italic-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Bodoni Moda';
+  font-style: italic;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(../assets/fonts/bodoni-moda-italic-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Bodoni Moda';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(../assets/fonts/bodoni-moda-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Bodoni Moda';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(../assets/fonts/bodoni-moda-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url(../assets/fonts/dm-sans-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url(../assets/fonts/dm-sans-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(../assets/fonts/inter-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(../assets/fonts/inter-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
 /* God Knew Her Name March on Washington — march stylesheet.
    Scoped to the march directory; uses the kit design tokens plus the
    Phoenix Tree cinematic palette (visual elevation, Nov 27, 2026).
-   Grounds: Deep Bronze Black / Phoenix Bronze with radial amber light;
-   porcelain reading surfaces; golds in their spec-assigned roles.
+   Grounds (Nov 29, 2026 whole-site restyle, owner direction): Deep Bronze
+   Black throughout, Phoenix Bronze bands and cards; ALL letters porcelain
+   #FAF7F2 (secondary text muted porcelain #D9D3C3); gold reserved for
+   titles, headings, rules and buttons.
    Purple removed entirely Nov 27, 2026 (organizer's direction): the former mulberry
    roles now use Deep Bronze Black; primary and submit buttons are
    black with Illuminated Gold text. */
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; color-scheme: dark; }
 body {
   margin: 0;
-  background: var(--gkn-background);
-  color: var(--gkn-ink);
+  background: var(--gkn-cinematic-black);
+  color: #FAF7F2;
   font-family: var(--gkn-body);
   font-size: 17px;
   line-height: 1.65;
@@ -24,15 +94,11 @@ body {
   padding: var(--gkn-space-sm) var(--gkn-space-md); z-index: 10;
 }
 .skip:focus { left: 0; }
-a { color: var(--gkn-cinematic-black); }
+a { color: #FAF7F2; text-decoration-color: var(--gkn-cornerstone-gold); }
+a:hover { color: var(--gkn-illuminated-gold); }
 a:focus-visible, button:focus-visible, input:focus-visible,
 select:focus-visible, textarea:focus-visible {
-  outline: 2px solid var(--gkn-cinematic-black); outline-offset: 2px;
-}
-.site-header :focus-visible, .site-footer :focus-visible,
-.hero :focus-visible, .page-head :focus-visible,
-.band-bronze :focus-visible, .band-black :focus-visible {
-  outline-color: var(--gkn-foliage-light);
+  outline: 2px solid var(--gkn-illuminated-gold); outline-offset: 2px;
 }
 
 /* Header — Band 1: Deep Bronze Black, thin gold divider */
@@ -181,7 +247,7 @@ select:focus-visible, textarea:focus-visible {
   padding: 12px 22px; border-radius: var(--gkn-radius-button);
   text-decoration: none; border: 1px solid var(--gkn-cinematic-black); cursor: pointer;
 }
-.btn.primary { background: var(--gkn-cinematic-black); color: var(--gkn-illuminated-gold); }
+.btn.primary { background: var(--gkn-cinematic-black); color: var(--gkn-illuminated-gold); border-color: var(--gkn-cornerstone-gold); }
 .btn.primary:hover { background: var(--gkn-cinematic-bronze); }
 .btn.gold { background: var(--gkn-illuminated-gold); color: var(--gkn-cinematic-black); border-color: var(--gkn-illuminated-gold); }
 .btn.gold:hover { background: var(--gkn-foliage-light); border-color: var(--gkn-foliage-light); }
@@ -193,7 +259,7 @@ select:focus-visible, textarea:focus-visible {
 /* Sections and homepage bands */
 section.page { padding: 56px 0 72px; }
 section.block { padding: var(--gkn-section-space) 0; }
-.band-porcelain { background: var(--gkn-background); color: var(--gkn-ink); }
+.band-porcelain { background: var(--gkn-cinematic-bronze); color: #FAF7F2; border-top: 1px solid var(--gkn-branch-gold); }
 .band-bronze {
   background: var(--gkn-cinematic-bronze); color: var(--gkn-background);
   border-top: 1px solid var(--gkn-branch-gold);
@@ -202,12 +268,12 @@ section.block { padding: var(--gkn-section-space) 0; }
   background: var(--gkn-cinematic-black); color: var(--gkn-background);
   border-top: 1px solid var(--gkn-branch-gold);
 }
-.band-bronze h2, .band-black h2 { color: var(--gkn-foliage-light); }
-.band-bronze h3, .band-black h3 { color: var(--gkn-illuminated-gold); }
-.band-bronze a, .band-black a { color: var(--gkn-illuminated-gold); }
-.band-bronze a:hover, .band-black a:hover { color: var(--gkn-foliage-light); }
-.band-bronze .source-note, .band-black .source-note { color: var(--gkn-gold-light); }
-.band-bronze dl.facts dt, .band-black dl.facts dt { color: var(--gkn-illuminated-gold); }
+.band-bronze h2, .band-black h2, .band-porcelain h2 { color: var(--gkn-foliage-light); }
+.band-bronze h3, .band-black h3, .band-porcelain h3 { color: var(--gkn-illuminated-gold); }
+.band-bronze a, .band-black a, .band-porcelain a { color: var(--gkn-illuminated-gold); }
+.band-bronze a:hover, .band-black a:hover, .band-porcelain a:hover { color: var(--gkn-foliage-light); }
+.band-bronze .source-note, .band-black .source-note, .band-porcelain .source-note { color: #D9D3C3; }
+.band-bronze dl.facts dt, .band-black dl.facts dt, .band-porcelain dl.facts dt { color: var(--gkn-illuminated-gold); }
 
 /* Band 5: two-column editorial grid on desktop, stacked on mobile */
 .grid-band { padding: var(--gkn-section-space) 0; }
@@ -226,22 +292,22 @@ section.block { padding: var(--gkn-section-space) 0; }
 
 h1 {
   font-family: var(--gkn-display); font-weight: 500; font-size: clamp(34px, 5.5vw, 64px);
-  line-height: 1.15; color: var(--gkn-cinematic-black); margin: 0 0 var(--gkn-space-lg);
+  line-height: 1.15; color: var(--gkn-foliage-light); margin: 0 0 var(--gkn-space-lg);
 }
 h2 {
   font-family: var(--gkn-display); font-weight: 500; font-size: clamp(30px, 4vw, 48px);
-  line-height: 1.2; color: var(--gkn-cinematic-black); margin: 0 0 var(--gkn-space-md);
+  line-height: 1.2; color: var(--gkn-foliage-light); margin: 0 0 var(--gkn-space-md);
 }
-h3 { font-family: var(--gkn-heading); font-weight: 600; font-size: 22px; margin: var(--gkn-space-lg) 0 var(--gkn-space-sm); }
+h3 { font-family: var(--gkn-heading); font-weight: 600; font-size: 22px; color: var(--gkn-illuminated-gold); margin: var(--gkn-space-lg) 0 var(--gkn-space-sm); }
 p { margin: 0 0 var(--gkn-space-md); }
-.source-note { color: var(--gkn-muted); font-size: 14px; }
+.source-note { color: #D9D3C3; font-size: 14px; }
 .schedule-block {
-  background: var(--gkn-white); border: 1px solid var(--gkn-border);
+  background: var(--gkn-cinematic-bronze); border: 1px solid var(--gkn-branch-gold);
   border-radius: var(--gkn-radius-card); padding: var(--gkn-space-lg);
   margin: var(--gkn-space-md) 0 var(--gkn-space-lg);
 }
-.schedule-block .day { font-family: var(--gkn-heading); font-weight: 600; font-size: 18px; color: var(--gkn-cinematic-black); margin-bottom: var(--gkn-space-xs); }
-.schedule-block .what { font-family: var(--gkn-display); font-size: 24px; margin-bottom: var(--gkn-space-xs); }
+.schedule-block .day { font-family: var(--gkn-heading); font-weight: 600; font-size: 18px; color: var(--gkn-illuminated-gold); margin-bottom: var(--gkn-space-xs); }
+.schedule-block .what { font-family: var(--gkn-display); font-size: 24px; color: var(--gkn-foliage-light); margin-bottom: var(--gkn-space-xs); }
 .schedule-block .when { margin-bottom: var(--gkn-space-lg); }
 .schedule-block .when:last-child { margin-bottom: 0; }
 .band-bronze .schedule-block, .band-black .schedule-block {
@@ -250,12 +316,12 @@ p { margin: 0 0 var(--gkn-space-md); }
 .band-bronze .schedule-block .day, .band-black .schedule-block .day { color: var(--gkn-illuminated-gold); }
 .band-bronze .schedule-block .what, .band-black .schedule-block .what { color: var(--gkn-foliage-light); }
 .card {
-  background: var(--gkn-white); border: 1px solid var(--gkn-branch-gold);
+  background: var(--gkn-cinematic-bronze); border: 1px solid var(--gkn-branch-gold);
   border-radius: var(--gkn-radius-card); padding: var(--gkn-space-lg);
   margin: 0 0 var(--gkn-space-lg);
 }
 .update-entry { border-left: 3px solid var(--gkn-cornerstone-gold); padding-left: var(--gkn-space-lg); margin-bottom: var(--gkn-space-xl); }
-.update-entry .date { font-family: var(--gkn-label); font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--gkn-muted); }
+.update-entry .date { font-family: var(--gkn-label); font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #D9D3C3; }
 /* Participation bars (owner pick Nov 29, 2026, from the large-event
    research check: Option 2, one tappable bar per path). Each bar is a
    single anchor: label in the heading font, approved action text in
@@ -270,21 +336,21 @@ p { margin: 0 0 var(--gkn-space-md); }
   gap: var(--gkn-space-sm);
   min-width: 0; min-height: 88px;
   padding: 18px 20px;
-  background: var(--gkn-white);
-  border: 1px solid var(--gkn-border);
+  background: var(--gkn-cinematic-bronze);
+  border: 1px solid var(--gkn-branch-gold);
   border-radius: var(--gkn-radius-card);
   text-decoration: none;
   transition: background-color 160ms ease, border-color 160ms ease;
 }
 .participation-label {
   font-family: var(--gkn-heading); font-weight: 600;
-  color: var(--gkn-ink); line-height: 1.3;
+  color: #FAF7F2; line-height: 1.3;
 }
 .participation-action {
-  font-weight: 600; color: var(--gkn-wing-bronze); line-height: 1.4;
+  font-weight: 600; color: var(--gkn-illuminated-gold); line-height: 1.4;
 }
 .participation-link:hover {
-  border-color: var(--gkn-branch-gold); background: var(--gkn-background);
+  border-color: var(--gkn-cornerstone-gold); background: var(--gkn-cinematic-black);
 }
 .participation-link:focus-visible {
   outline: 3px solid var(--gkn-branch-gold); outline-offset: 3px;
@@ -307,45 +373,47 @@ p { margin: 0 0 var(--gkn-space-md); }
 .countdown-unit { min-width: 72px; }
 .countdown-value {
   display: block; font-family: var(--gkn-display); font-size: 40px;
-  line-height: 1.1; color: var(--gkn-wing-bronze);
+  line-height: 1.1; color: var(--gkn-illuminated-gold);
 }
 .countdown-label {
   display: block; font-family: var(--gkn-heading); font-weight: 600;
   font-size: 13px; letter-spacing: .08em; text-transform: uppercase;
-  color: var(--gkn-ink); margin-top: 4px;
+  color: #D9D3C3; margin-top: 4px;
 }
 dl.facts { margin: 0 0 var(--gkn-space-lg); }
-dl.facts dt { font-family: var(--gkn-label); font-weight: 600; font-size: 14px; color: var(--gkn-cinematic-black); margin-top: var(--gkn-space-md); }
+dl.facts dt { font-family: var(--gkn-label); font-weight: 600; font-size: 14px; color: var(--gkn-illuminated-gold); margin-top: var(--gkn-space-md); }
 dl.facts dd { margin: 2px 0 0; }
 .faq-item { margin-bottom: var(--gkn-space-lg); }
 .faq-item h3 { margin-top: 0; }
 
 /* Forms: porcelain page, clearly defined white form, black-and-gold submit */
+.privacy-updated { font-size: 14px; color: #D9D3C3; }
 .sent-note {
-  background: var(--gkn-petal-veil); border: 1px solid var(--gkn-gold);
+  background: var(--gkn-cinematic-bronze); border: 1px solid var(--gkn-cornerstone-gold);
   border-radius: var(--gkn-radius-card); padding: var(--gkn-space-md) var(--gkn-space-lg);
   font-weight: 500;
 }
 .march-form {
-  background: var(--gkn-white); border: 1px solid var(--gkn-border);
+  background: var(--gkn-cinematic-bronze); border: 1px solid var(--gkn-branch-gold);
   border-radius: var(--gkn-radius-card); padding: var(--gkn-space-lg);
 }
 .march-form .field { margin-bottom: var(--gkn-space-md); }
 .march-form label, .march-form legend {
   display: block; font-family: var(--gkn-label); font-weight: 600;
-  font-size: 15px; margin-bottom: 6px; color: var(--gkn-ink);
+  font-size: 15px; margin-bottom: 6px; color: #FAF7F2;
 }
-.march-form fieldset { border: 1px solid var(--gkn-border); border-radius: var(--gkn-radius-card); padding: var(--gkn-space-md) var(--gkn-space-lg); margin: 0 0 var(--gkn-space-md); background: var(--gkn-white); }
+.march-form fieldset { border: 1px solid var(--gkn-branch-gold); border-radius: var(--gkn-radius-card); padding: var(--gkn-space-md) var(--gkn-space-lg); margin: 0 0 var(--gkn-space-md); background: var(--gkn-cinematic-bronze); }
 .march-form fieldset label { display: flex; gap: var(--gkn-space-sm); align-items: baseline; font-family: var(--gkn-body); font-size: 16px; font-weight: 400; }
 .march-form input[type="text"], .march-form input[type="email"],
 .march-form input[type="tel"], .march-form input[type="number"],
 .march-form select, .march-form textarea {
-  width: 100%; font-family: var(--gkn-body); font-size: 16px; color: var(--gkn-ink);
-  background: var(--gkn-white); border: 1px solid var(--gkn-muted);
+  width: 100%; font-family: var(--gkn-body); font-size: 16px; color: #FAF7F2;
+  background: var(--gkn-cinematic-black); border: 1px solid var(--gkn-gold-dark);
   border-radius: var(--gkn-radius-button); padding: 10px 12px;
 }
 .march-form textarea { min-height: 110px; }
-.march-form .optional { color: var(--gkn-muted); font-weight: 400; }
+.march-form .optional { color: #D9D3C3; font-weight: 400; }
+.march-form ::placeholder { color: #D9D3C3; opacity: .7; }
 
 /* Footer — Band 11: Deep Bronze Black, thin gold upper boundary */
 .site-footer {
@@ -357,12 +425,6 @@ dl.facts dd { margin: 2px 0 0; }
 .site-footer .footer-name { font-family: var(--gkn-display); font-size: 26px; color: var(--gkn-foliage-light); }
 .site-footer .footer-name a { color: var(--gkn-foliage-light); }
 .site-footer p { margin-bottom: var(--gkn-space-sm); }
-/* Privacy fine print (owner direction Nov 28, 2026): standard footer
-   fine print — clearly smaller than body text, muted on the dark band. */
-.site-footer .footer-privacy {
-  font-size: 13px; line-height: 1.55; color: var(--gkn-quiet-sable);
-  margin-top: var(--gkn-space-md); margin-bottom: 0;
-}
 
 /* Phone view (rebuilt Nov 27, 2026 per the organizer; navigation rebuilt
    Nov 28, 2026): compact banner, dropdown groups instead of any long

@@ -62,7 +62,7 @@
    section on the Sponsors page, and the March Store preview on the
    Merchandise page (ChatGPT check READY WITH REVISIONS, corrections
    applied; every placeholder states possibilities, not commitments). */
-var CACHE = "gkn-march-v32";
+var CACHE = "gkn-march-v33";
 var CORE = [
   "./",
   "./index.html",
@@ -70,6 +70,10 @@ var CORE = [
   "./manifest.webmanifest",
   "./styles/brand-tokens.css",
   "./styles/march.css",
+  "./assets/fonts/bodoni-moda-latin.woff2",
+  "./assets/fonts/bodoni-moda-italic-latin.woff2",
+  "./assets/fonts/dm-sans-latin.woff2",
+  "./assets/fonts/inter-latin.woff2",
   "./assets/phoenix-tree.png",
   "./about/",
   "./toni-green/",
@@ -126,7 +130,7 @@ self.addEventListener("fetch", function (event) {
   var request = event.request;
   if (request.method !== "GET") { return; }
   var sameOrigin = new URL(request.url).origin === self.location.origin;
-  if (request.mode === "navigate" || request.destination === "document") {
+  if (request.mode === "navigate" || request.destination === "document" || request.destination === "style" || request.url.indexOf(".css") !== -1) {
     event.respondWith(
       fetch(request).then(function (response) {
         var copy = response.clone();

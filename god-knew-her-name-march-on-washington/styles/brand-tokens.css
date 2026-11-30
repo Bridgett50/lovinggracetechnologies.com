@@ -18,10 +18,10 @@
   --gkn-ink: #30292E;
 
   /* Typography */
-  --gkn-display: "Bodoni Moda", Georgia, serif;
-  --gkn-heading: "DM Sans", Arial, sans-serif;
-  --gkn-body: "Inter", Arial, sans-serif;
-  --gkn-label: "DM Sans", Arial, sans-serif;
+  --gkn-display: "Bodoni Moda", "Iowan Old Style", Georgia, serif;
+  --gkn-heading: "DM Sans", system-ui, sans-serif;
+  --gkn-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gkn-label: "DM Sans", system-ui, sans-serif;
 
   /* Spacing */
   --gkn-space-xs: 4px;
