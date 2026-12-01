@@ -173,15 +173,30 @@
 <legend>Selected participation</legend>
 <label><input type="checkbox" name="participation" value="Prayer Vigil — Friday, October 22, 2027"> Prayer Vigil — Friday, October 22, 2027</label>
 <label><input type="checkbox" name="participation" value="March and Rally — Saturday, October 23, 2027"> March and Rally — Saturday, October 23, 2027</label>
-</fieldset><div class="field"><label for="att-tickets">Number of tickets</label>
-<select id="att-tickets" name="tickets" required>
+</fieldset><fieldset>
+<legend>Your free tickets</legend>
+<p>One ticket per person. Reserve extras for the people coming with you.</p>
+<label for="att-tickets-vigil">Prayer Vigil — Friday, October 22, 5:00-9:00 PM</label>
+<select id="att-tickets-vigil" name="tickets_vigil" required>
+<option value="0" selected>0</option>
+<option value="1">1</option>
+<option value="2">2</option>
+<option value="3">3</option>
+<option value="4">4</option>
+<option value="5">5</option>
+<option value="6">6</option>
+</select>
+<label for="att-tickets-march">March and Rally — Saturday, October 23, 10:00 AM-3:00 PM</label>
+<select id="att-tickets-march" name="tickets_march" required>
+<option value="0">0</option>
 <option value="1" selected>1</option>
 <option value="2">2</option>
 <option value="3">3</option>
 <option value="4">4</option>
 <option value="5">5</option>
 <option value="6">6</option>
-</select></div><div class="field"><label for="att-group">Traveling with a group or bus (group or bus captain name) <span class="optional">(optional)</span></label><input id="att-group" name="group_or_bus_captain" type="text" maxlength="150"></div>
+</select>
+</fieldset><div class="field"><label for="att-group">Traveling with a group or bus (group or bus captain name) <span class="optional">(optional)</span></label><input id="att-group" name="group_or_bus_captain" type="text" maxlength="150"></div>
 <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
 <input type="hidden" name="_form" value="attend">
 <input type="hidden" name="_token" value="gkhn-site-form-v1">
