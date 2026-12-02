@@ -73,7 +73,8 @@
 /* v52: make the invitation explicit on Home and About. */
 /* v53: show all four days on Home and About. */
 /* v54: Prayer Brunch on the Sunday schedule. */
-var CACHE = "gkn-march-v54";
+/* v55: group the schedule by date. */
+var CACHE = "gkn-march-v55";
 var CORE = [
   "./",
   "./index.html",
