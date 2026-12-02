@@ -67,7 +67,8 @@
    Family, Host a Gathering and Find a Gathering pages, a homepage
    participation bar, and the Watch and Gather cross-pointer
    (ChatGPT check READY WITH REVISIONS, corrections adopted). */
-var CACHE = "gkn-march-v48";
+/* v49: Home and About editorial layout. */
+var CACHE = "gkn-march-v49";
 var CORE = [
   "./",
   "./index.html",
@@ -75,6 +76,7 @@ var CORE = [
   "./manifest.webmanifest",
   "./styles/brand-tokens.css",
   "./styles/march.css",
+  "./styles/march.css?v=49",
   "./assets/fonts/cormorant-garamond-latin.woff2",
   "./assets/fonts/cormorant-garamond-italic-latin.woff2",
   "./assets/fonts/dm-sans-latin.woff2",
