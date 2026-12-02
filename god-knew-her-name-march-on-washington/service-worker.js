@@ -70,7 +70,8 @@
 /* v49: Home and About editorial layout. */
 /* v50: visitor planning and registration layout. */
 /* v51: heading colors and shorter Home planning copy. */
-var CACHE = "gkn-march-v51";
+/* v52: make the invitation explicit on Home and About. */
+var CACHE = "gkn-march-v52";
 var CORE = [
   "./",
   "./index.html",
