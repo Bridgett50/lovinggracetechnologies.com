@@ -69,7 +69,8 @@
    (ChatGPT check READY WITH REVISIONS, corrections adopted). */
 /* v49: Home and About editorial layout. */
 /* v50: visitor planning and registration layout. */
-var CACHE = "gkn-march-v50";
+/* v51: heading colors and shorter Home planning copy. */
+var CACHE = "gkn-march-v51";
 var CORE = [
   "./",
   "./index.html",
@@ -77,8 +78,7 @@ var CORE = [
   "./manifest.webmanifest",
   "./styles/brand-tokens.css",
   "./styles/march.css",
-  "./styles/march.css?v=49",
-  "./styles/march.css?v=50",
+  "./styles/march.css?v=51",
   "./assets/fonts/cormorant-garamond-latin.woff2",
   "./assets/fonts/cormorant-garamond-italic-latin.woff2",
   "./assets/fonts/dm-sans-latin.woff2",

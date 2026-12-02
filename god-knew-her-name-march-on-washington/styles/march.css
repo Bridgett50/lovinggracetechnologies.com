@@ -661,3 +661,43 @@ section.countdown-band {
 @media (max-width: 640px) {
   .guide-layout button, .registration-panel button { width: 100%; }
 }
+
+/* Burgundy establishes the heading hierarchy across the March site. */
+.site-header .wm-1,
+.site-header .wm-2,
+.site-header .nav-burger,
+.site-header .site-nav a[aria-current="page"],
+main .hero h1,
+main .hero h1 .hero-sub,
+main .page-head h1,
+main .story-chapter > h2,
+main .visitor-section > h2,
+main .countdown-band h2,
+main .guide-band h2,
+main .participation-band h2 {
+  color: var(--gkn-wing-bronze);
+}
+.site-header .wm-3 { color: var(--gkn-gold-dark); }
+
+section.guide-band,
+section.participation-band {
+  padding-block: clamp(32px, 5vw, 64px);
+}
+.participation-band .participation-link {
+  min-height: 60px;
+  padding-block: 12px;
+  gap: 3px;
+}
+.participation-band .participation-label { color: var(--gkn-wing-bronze); }
+.participation-band .participation-description { font-size: .9em; }
+@media (max-width: 640px) {
+  .countdown-band h2,
+  .guide-band h2,
+  .participation-band h2 {
+    margin-block-end: 12px;
+    font-weight: 600;
+  }
+  .guide-intro p { margin-block-end: 10px; }
+  .guide-layout { gap: 16px; }
+  .participation-band .participation-grid { gap: 12px; }
+}
