@@ -71,7 +71,8 @@
 /* v50: visitor planning and registration layout. */
 /* v51: heading colors and shorter Home planning copy. */
 /* v52: make the invitation explicit on Home and About. */
-var CACHE = "gkn-march-v52";
+/* v53: show all four days on Home and About. */
+var CACHE = "gkn-march-v53";
 var CORE = [
   "./",
   "./index.html",
@@ -80,6 +81,7 @@ var CORE = [
   "./styles/brand-tokens.css",
   "./styles/march.css",
   "./styles/march.css?v=51",
+  "./styles/march.css?v=53",
   "./assets/fonts/cormorant-garamond-latin.woff2",
   "./assets/fonts/cormorant-garamond-italic-latin.woff2",
   "./assets/fonts/dm-sans-latin.woff2",

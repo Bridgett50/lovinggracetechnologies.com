@@ -701,3 +701,32 @@ section.participation-band {
   .guide-layout { gap: 16px; }
   .participation-band .participation-grid { gap: 12px; }
 }
+
+main .story-emphasis,
+main .event-dates,
+main .weekend-at-a-glance dt {
+  color: var(--gkn-wing-bronze);
+  font-weight: 700;
+}
+.hero .perspective.story-emphasis {
+  font-size: clamp(25px, 4vw, 34px);
+  line-height: 1.2;
+}
+.weekend-at-a-glance {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 24px;
+}
+.weekend-at-a-glance > div {
+  padding: 14px 16px;
+  background: var(--gkn-white);
+  border: 1px solid var(--gkn-border);
+  border-radius: var(--gkn-radius-card);
+}
+.weekend-at-a-glance dt { margin-bottom: 6px; }
+.weekend-at-a-glance dd { margin: 0; }
+.weekend-at-a-glance dd + dd { margin-top: 5px; }
+@media (max-width: 640px) {
+  .weekend-at-a-glance { grid-template-columns: minmax(0, 1fr); }
+}
