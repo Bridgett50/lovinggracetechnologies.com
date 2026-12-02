@@ -551,3 +551,113 @@ dl.facts dd { margin: 2px 0 0; }
   font-weight: 400;
   line-height: 1.5;
 }
+
+/* Visitor planning and registration */
+section.countdown-band {
+  padding-block: clamp(28px, 5vw, 58px);
+  border-block: 1px solid var(--gkn-branch-gold);
+  background: var(--gkn-cream-band);
+}
+.countdown-band .countdown-numbers:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 480px;
+  margin-inline: auto;
+}
+.countdown-band .countdown-numbers[hidden] { display: none; }
+.countdown-band .countdown-unit {
+  min-width: 0;
+  padding: 12px 2px;
+  border: 1px solid var(--gkn-border);
+  border-radius: var(--gkn-radius-card);
+  background: var(--gkn-white);
+}
+.countdown-band .countdown-value { font-size: clamp(26px, 6vw, 40px); }
+.countdown-band .countdown-label { font-size: clamp(9px, 2.6vw, 13px); }
+.guide-layout {
+  display: grid;
+  max-width: 960px;
+  gap: 22px;
+}
+.guide-intro > :last-child { margin-block-end: 0; }
+.participation-band {
+  border-block-start: 1px solid var(--gkn-branch-gold);
+  background: var(--gkn-cream-band);
+}
+.participation-band .participation-link {
+  position: relative;
+  padding-inline-end: 48px;
+}
+.participation-band .participation-link::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 22px;
+  inset-block-start: calc(50% - 5px);
+  width: 8px;
+  height: 8px;
+  border-block-start: 2px solid var(--gkn-wing-bronze);
+  border-inline-end: 2px solid var(--gkn-wing-bronze);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.visitor-layout {
+  padding-block: clamp(32px, 5vw, 64px);
+}
+.visitor-intro > p:first-child { font-size: 1.12em; }
+.visitor-start { margin-block-start: 20px; }
+.visitor-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 24px;
+}
+.visitor-jumps a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 6px 12px;
+  border: 1px solid var(--gkn-border);
+  border-radius: var(--gkn-radius-button);
+  background: var(--gkn-white);
+  text-underline-offset: 3px;
+}
+.visitor-jumps a:first-child {
+  color: var(--gkn-wing-bronze);
+  font-weight: 600;
+}
+.visitor-section {
+  margin-block-start: clamp(32px, 6vw, 56px);
+  padding-block-start: clamp(24px, 4vw, 36px);
+  border-block-start: 1px solid var(--gkn-branch-gold);
+}
+.visitor-section > h2 { margin-block-start: 0; }
+.visitor-section > h2[id] { scroll-margin-block-start: 24px; }
+.registration-panel {
+  border: 1px solid var(--gkn-border);
+  border-radius: var(--gkn-radius-card);
+  background: var(--gkn-cream-band);
+  padding: clamp(14px, 3vw, 28px);
+}
+.registration-panel .march-form { margin-block-start: 24px; }
+.registration-panel fieldset { min-inline-size: 0; }
+.registration-panel fieldset select + label { margin-block-start: 16px; }
+.registration-panel input[type="checkbox"] { margin: 0; flex-shrink: 0; }
+.registration-panel label:has(input[type="checkbox"]) {
+  align-items: center;
+  padding-block: 8px;
+  min-height: 44px;
+}
+.guide-layout button, .registration-panel button {
+  max-width: 100%;
+  min-height: 48px;
+  text-align: center;
+  white-space: normal;
+}
+@media (min-width: 760px) {
+  .guide-layout { grid-template-columns: 1fr 1fr; align-items: start; gap: 48px; }
+}
+@media (max-width: 640px) {
+  .guide-layout button, .registration-panel button { width: 100%; }
+}

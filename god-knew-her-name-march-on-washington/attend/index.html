@@ -25,7 +25,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="preload" href="/god-knew-her-name-march-on-washington/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/god-knew-her-name-march-on-washington/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../styles/brand-tokens.css">
-<link rel="stylesheet" href="../styles/march.css">
+<link rel="stylesheet" href="../styles/march.css?v=50">
 
 </head>
 <body>
@@ -151,22 +151,34 @@
 <div class="page-head"><div class="wrap reading">
 <h1>Claim Your Free Ticket</h1>
 </div></div>
-<section class="page"><div class="wrap reading">
+<div class="wrap reading visitor-layout">
+<div class="visitor-intro">
 <p>The march is free. Register to receive your confirmation, which serves as your free ticket, and stay informed as gathering details are confirmed.</p>
 <p>One registration form records your participation plans for the four-day gathering, October 21–24, 2027, in Washington, DC.</p>
 <p>Register below for your free march ticket, and tell us if you are traveling with a group or bus.</p>
-<h2>Your Free Ticket</h2>
+<div class="btn-row visitor-start"><a class="btn primary" href="#registration">Go to registration</a></div>
+</div>
+<section class="visitor-section" aria-labelledby="your-free-ticket">
+<h2 id="your-free-ticket">Your Free Ticket</h2>
 <p>The March and Rally are planned for Saturday, October 23, 2027. The proposed location is the National Mall, Washington, DC.</p>
 <p>Admission to the march is free, and your ticket is free.</p>
 <p>When you register, you receive a confirmation. That confirmation is your free ticket. Keep it, printed or on your phone.</p>
 <p>Your registration also records the days and events you select below, so the organizing team can plan for participation.</p>
 <p>What your ticket does not promise: Registration does not guarantee admission, reserved space, seating or a place in any particular activity. Registration confirms attendance interest and helps the organizing team plan.</p>
 <p>Event locations, access arrangements and programming remain subject to applicable approvals and coordination, and the full schedule is pending.</p>
-<h2>Coming by Bus</h2>
+
+</section>
+<section class="visitor-section" aria-labelledby="coming-by-bus">
+<h2 id="coming-by-bus">Coming by Bus</h2>
 <p>Groups planning to travel to Washington by bus can register their transportation arrangements through the march website.</p>
 <p>If your group or organization is bringing a bus, register the bus on the <a href="../transportation/">Transportation page</a>. The registry records your departure city and state, vehicle information and estimated passenger count.</p>
 <p>If you are riding on a bus someone else has organized, register here for your own free ticket and name your group or bus captain in the field provided on the form.</p>
 <p>Every rider registers individually. Your group's transportation registration and your individual registration help the organizing team plan for participation.</p>
+
+</section>
+<section class="visitor-section registration-panel" aria-labelledby="registration">
+<h2 id="registration">Registration form</h2>
+
 <p class="sent-note" id="form-sent" tabindex="-1" role="status" hidden>Thank you. Your submission has been sent to the organizing team.</p>
 <form class="march-form" action="https://script.google.com/macros/s/AKfycbyBfCUabmtWlxc_dDNfPzY7FfU-z00E3nAK4vD37DF5SfAefpxBOmA7eY20S_jQsZWZ/exec" method="post">
 <div class="field"><label for="att-name">Full name</label><input id="att-name" name="name" type="text" autocomplete="name" maxlength="100" required></div><div class="field"><label for="att-email">Email</label><input id="att-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div><div class="field"><label for="att-city">City</label><input id="att-city" name="city" type="text" autocomplete="address-level2" maxlength="100" required></div><div class="field"><label for="att-state">State</label><input id="att-state" name="state" type="text" autocomplete="address-level1" maxlength="100" required></div><fieldset>
@@ -203,7 +215,8 @@
 <input type="hidden" name="_next" value="https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/attend/?sent=1">
 <button class="btn primary" type="submit">Register</button>
 </form>
-</div></section>
+</section>
+</div>
 <script>
 (function () {
   if (window.location.search.indexOf("sent=1") < 0) return;

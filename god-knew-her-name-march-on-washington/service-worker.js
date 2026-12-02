@@ -68,7 +68,8 @@
    participation bar, and the Watch and Gather cross-pointer
    (ChatGPT check READY WITH REVISIONS, corrections adopted). */
 /* v49: Home and About editorial layout. */
-var CACHE = "gkn-march-v49";
+/* v50: visitor planning and registration layout. */
+var CACHE = "gkn-march-v50";
 var CORE = [
   "./",
   "./index.html",
@@ -77,6 +78,7 @@ var CORE = [
   "./styles/brand-tokens.css",
   "./styles/march.css",
   "./styles/march.css?v=49",
+  "./styles/march.css?v=50",
   "./assets/fonts/cormorant-garamond-latin.woff2",
   "./assets/fonts/cormorant-garamond-italic-latin.woff2",
   "./assets/fonts/dm-sans-latin.woff2",
