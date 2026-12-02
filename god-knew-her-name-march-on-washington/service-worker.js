@@ -72,7 +72,8 @@
 /* v51: heading colors and shorter Home planning copy. */
 /* v52: make the invitation explicit on Home and About. */
 /* v53: show all four days on Home and About. */
-var CACHE = "gkn-march-v53";
+/* v54: Prayer Brunch on the Sunday schedule. */
+var CACHE = "gkn-march-v54";
 var CORE = [
   "./",
   "./index.html",
