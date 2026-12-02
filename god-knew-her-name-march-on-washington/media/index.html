@@ -25,7 +25,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="preload" href="/god-knew-her-name-march-on-washington/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/god-knew-her-name-march-on-washington/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../styles/brand-tokens.css">
-<link rel="stylesheet" href="../styles/march.css">
+<link rel="stylesheet" href="../styles/march.css?v=56">
 
 </head>
 <body>
@@ -154,7 +154,8 @@
 <section class="page"><div class="wrap reading">
 <p>Press releases and coverage are collected on the <a href="../updates/">News page</a>. Approved materials for media are on the <a href="../media-kit/">Media Kit page</a>.</p>
 <p class="sent-note" id="form-sent" tabindex="-1" role="status" hidden>Thank you. Your submission has been sent to the organizing team.</p>
-<h2>Press Inquiries</h2>
+<nav class="visitor-jumps" aria-label="On this page"><a href="#press">Press Inquiries</a><a href="#accreditation">Media Accreditation</a></nav>
+<h2 id="press">Press Inquiries</h2>
 <p>Members of the media may also send press inquiries, including interview requests and requests for comment, background, or materials, through the form below. For accreditation, use the Media Accreditation form further down this page.</p>
 <form class="march-form" action="https://script.google.com/macros/s/AKfycbyBfCUabmtWlxc_dDNfPzY7FfU-z00E3nAK4vD37DF5SfAefpxBOmA7eY20S_jQsZWZ/exec" method="post">
 <div class="field"><label for="pi-org">Media organization</label><input id="pi-org" name="organization" type="text" maxlength="150" required></div><div class="field"><label for="pi-rep">Representative name</label><input id="pi-rep" name="representative_name" type="text" autocomplete="name" maxlength="100" required></div><div class="field"><label for="pi-email">Professional contact email</label><input id="pi-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div><div class="field"><label for="pi-type">Inquiry type</label>
@@ -172,7 +173,7 @@
 <input type="hidden" name="_next" value="https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/media/?sent=1">
 <button class="btn primary" type="submit">Send Press Inquiry</button>
 </form>
-<h2>Media Accreditation</h2>
+<h2 id="accreditation">Media Accreditation</h2>
 <p>Members of the media may request accreditation through the form below.</p>
 <dl class="facts">
 <dt>Event</dt><dd>God Knew Her Name March on Washington</dd>

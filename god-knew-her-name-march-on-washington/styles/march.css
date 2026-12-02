@@ -730,3 +730,80 @@ main .weekend-at-a-glance dt {
 @media (max-width: 640px) {
   .weekend-at-a-glance { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Shared hierarchy for visitor pages, event listings, and disclosures. */
+main :is(h1, h2, h3):not(.day) {
+  color: var(--gkn-wing-bronze);
+  text-wrap: balance;
+}
+main .event-title {
+  color: var(--gkn-wing-bronze);
+  font: 700 clamp(23px, 4vw, 29px)/1.2 var(--gkn-display);
+  margin: 0 0 6px;
+}
+main .schedule-block .day {
+  color: var(--gkn-ink);
+  font-size: clamp(16px, 3.5vw, 20px);
+  font-weight: 700;
+  margin-block: 0 16px;
+}
+.schedule-block .event-title.when { margin-block-end: 18px; }
+.event-status {
+  color: var(--gkn-ink);
+  font-weight: 650;
+}
+.schedule-block .event-status { display: block; }
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 14px;
+  margin-block: 22px 30px;
+}
+.event-card {
+  min-width: 0;
+  background: var(--gkn-white);
+  border: 1px solid var(--gkn-border);
+  border-radius: var(--gkn-radius-card);
+  padding: clamp(14px, 3vw, 24px);
+}
+.event-card > :first-child { margin-top: 0; }
+.event-card > :last-child, .faq-answer > :last-child { margin-bottom: 0; }
+.faq-group + .faq-group { margin-block-start: 34px; }
+.faq-disclosure {
+  border: 1px solid var(--gkn-border);
+  background: var(--gkn-white);
+  border-radius: var(--gkn-radius-card);
+  margin-block: 8px;
+}
+.faq-disclosure summary {
+  min-height: 44px;
+  padding: 11px 14px;
+  color: var(--gkn-wing-bronze);
+  font-weight: 700;
+  cursor: pointer;
+}
+.faq-disclosure summary:focus-visible {
+  outline: 2px solid var(--gkn-wing-bronze);
+  outline-offset: 2px;
+}
+.faq-answer { padding: 0 14px 14px; }
+.brief-timeline { padding-inline-start: 22px; }
+.brief-timeline li + li { margin-block-start: 8px; }
+.brief-timeline strong { color: var(--gkn-wing-bronze); }
+main .visitor-jumps { margin-block: 0 24px; }
+main .btn-row + :is(h2, h3, p, section),
+main .march-form + :is(h2, h3, p, section) { margin-block-start: 28px; }
+main :is(h2, h3)[id] { scroll-margin-block-start: 18px; }
+main .page > .wrap > :is(p, li) { overflow-wrap: anywhere; }
+main .march-form label:has(input[type="checkbox"]) {
+  min-height: 44px;
+  align-items: center;
+  padding-block: 6px;
+}
+main .march-form fieldset { min-inline-size: 0; }
+@media (max-width: 640px) {
+  main .schedule-block { margin-block: 14px; }
+  main .schedule-block .when { margin-bottom: 16px; }
+  main .schedule-block .when:last-child { margin-bottom: 0; }
+  main .page > .wrap > h2:not(:first-child) { margin-block-start: 28px; }
+}
