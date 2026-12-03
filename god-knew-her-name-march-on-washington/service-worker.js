@@ -77,7 +77,8 @@
 /* v56: shared headings and navigation for the whole March site. */
 /* v57: geographic clarity and integrated travel planning. */
 /* v58: editorial, registration and visitor readability improvements. */
-var CACHE = "gkn-march-v58";
+/* v59: attendee resource center and printable planning tools. */
+var CACHE = "gkn-march-v59";
 var CORE = [
   "./",
   "./index.html",
@@ -85,7 +86,7 @@ var CORE = [
   "./manifest.webmanifest",
   "./styles/brand-tokens.css",
   "./styles/march.css",
-  "./styles/march.css?v=58",
+  "./styles/march.css?v=59",
   "./assets/fonts/cormorant-garamond-latin.woff2",
   "./assets/fonts/cormorant-garamond-italic-latin.woff2",
   "./assets/fonts/dm-sans-latin.woff2",
@@ -121,7 +122,12 @@ var CORE = [
   "./stories/",
   "./resources/",
   "./watch/",
-  "./prepare/"
+  "./prepare/",
+  "./attendee-center/",
+  "./attendee-handbook/",
+  "./travel-checklist/",
+  "./my-journey/",
+  "./event-information/"
 ];
 
 self.addEventListener("install", function (event) {
@@ -136,7 +142,7 @@ self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (key) {
-        if (key !== CACHE) {
+        if (key.indexOf("gkn-march-") === 0 && key !== CACHE) {
           return caches.delete(key);
         }
         return null;
@@ -149,9 +155,12 @@ self.addEventListener("fetch", function (event) {
   var request = event.request;
   if (request.method !== "GET") { return; }
   var sameOrigin = new URL(request.url).origin === self.location.origin;
+  if (!sameOrigin || request.url.indexOf(self.registration.scope) !== 0) { return; }
+  if (new URL(request.url).search) { return; }
   if (request.mode === "navigate" || request.destination === "document" || request.destination === "style" || request.url.indexOf(".css") !== -1) {
     event.respondWith(
       fetch(request).then(function (response) {
+        if (!response.ok) return response;
         var copy = response.clone();
         caches.open(CACHE).then(function (cache) { cache.put(request, copy); });
         return response;

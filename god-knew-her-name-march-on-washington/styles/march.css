@@ -819,3 +819,10 @@ main .march-closing .btn-row {justify-content:center;}
 main .countdown-band .countdown-value {font-family:var(--gkn-body);font-variant-numeric:tabular-nums lining-nums;font-weight:650;letter-spacing:0;line-height:1.25;}
 main .registration-error {color:var(--gkn-gold-dark);font-weight:650;}
 main [hidden] {display:none !important;}
+
+/* v59 attendee resource center, printable guides and device-local checklist */
+main .journey-item {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 18px;padding:12px 0;border-bottom:1px solid var(--gkn-border);}
+main .journey-item label {display:flex;align-items:center;gap:8px;min-height:44px;}
+main .journey-item input {width:20px;height:20px;accent-color:var(--gkn-wing-bronze);}
+main .journey-item a {min-height:44px;display:inline-flex;align-items:center;}
+@media print { .site-header,.site-footer,.print-control,.skip,.visitor-jumps {display:none!important;} body,main,.page-head,.wrap {background:#fff!important;color:#000!important;} main {font-size:11pt;line-height:1.4;} .visitor-layout,.page-head {padding:0!important;} main h2 {break-after:avoid;} main p,main li {orphans:2;widows:2;} a {color:#000!important;} }
