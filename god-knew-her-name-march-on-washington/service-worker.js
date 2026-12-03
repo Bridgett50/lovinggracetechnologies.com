@@ -76,7 +76,8 @@
 /* v55: group the schedule by date. */
 /* v56: shared headings and navigation for the whole March site. */
 /* v57: geographic clarity and integrated travel planning. */
-var CACHE = "gkn-march-v57";
+/* v58: editorial, registration and visitor readability improvements. */
+var CACHE = "gkn-march-v58";
 var CORE = [
   "./",
   "./index.html",
@@ -84,7 +85,7 @@ var CORE = [
   "./manifest.webmanifest",
   "./styles/brand-tokens.css",
   "./styles/march.css",
-  "./styles/march.css?v=56",
+  "./styles/march.css?v=58",
   "./assets/fonts/cormorant-garamond-latin.woff2",
   "./assets/fonts/cormorant-garamond-italic-latin.woff2",
   "./assets/fonts/dm-sans-latin.woff2",

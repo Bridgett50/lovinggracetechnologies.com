@@ -807,3 +807,15 @@ main .march-form fieldset { min-inline-size: 0; }
   main .schedule-block .when:last-child { margin-bottom: 0; }
   main .page > .wrap > h2:not(:first-child) { margin-block-start: 28px; }
 }
+
+/* v58: consistent program names, clearer registration and closing invitation. */
+main .weekend-at-a-glance .program-name, main .weekend-at-a-glance .special-event-summary strong {display:block;color:var(--gkn-wing-bronze);font-weight:700;}
+main .event-ticket-type {display:block;font-size:.88em;line-height:1.45;color:var(--gkn-ink);}
+main .special-event-summary {border-top:1px solid var(--gkn-border);padding-top:9px;margin-top:9px !important;}
+main .march-closing {margin-top:28px;padding:24px 0 0;border-top:1px solid var(--gkn-wing-bronze);text-align:center;}
+main .march-closing .closing-message {font-family:var(--gkn-display);font-size:clamp(24px,4vw,34px);line-height:1.25;}
+main .march-closing .closing-message strong {color:var(--gkn-wing-bronze);}
+main .march-closing .btn-row {justify-content:center;}
+main .countdown-band .countdown-value {font-family:var(--gkn-body);font-variant-numeric:tabular-nums lining-nums;font-weight:650;letter-spacing:0;line-height:1.25;}
+main .registration-error {color:var(--gkn-gold-dark);font-weight:650;}
+main [hidden] {display:none !important;}

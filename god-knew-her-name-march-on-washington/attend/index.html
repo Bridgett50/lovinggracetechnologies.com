@@ -25,7 +25,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="preload" href="/god-knew-her-name-march-on-washington/assets/fonts/cormorant-garamond-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/god-knew-her-name-march-on-washington/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../styles/brand-tokens.css">
-<link rel="stylesheet" href="../styles/march.css?v=56">
+<link rel="stylesheet" href="../styles/march.css?v=58">
 
 </head>
 <body>
@@ -183,14 +183,14 @@
 
 <p class="sent-note" id="form-sent" tabindex="-1" role="status" hidden>Thank you. Your submission has been sent to the organizing team.</p>
 <form class="march-form" action="https://script.google.com/macros/s/AKfycbyBfCUabmtWlxc_dDNfPzY7FfU-z00E3nAK4vD37DF5SfAefpxBOmA7eY20S_jQsZWZ/exec" method="post">
-<div class="field"><label for="att-name">Full name</label><input id="att-name" name="name" type="text" autocomplete="name" maxlength="100" required></div><div class="field"><label for="att-email">Email</label><input id="att-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div><div class="field"><label for="att-city">City</label><input id="att-city" name="city" type="text" autocomplete="address-level2" maxlength="100" required></div><div class="field"><label for="att-state">State</label><input id="att-state" name="state" type="text" autocomplete="address-level1" maxlength="100" required></div><fieldset>
-<legend>Selected participation</legend>
+<div class="field"><label for="att-name">Full name</label><input id="att-name" name="name" type="text" autocomplete="name" maxlength="100" required></div><div class="field"><label for="att-email">Email</label><input id="att-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div><div class="field"><label for="att-city">City</label><input id="att-city" name="city" type="text" autocomplete="address-level2" maxlength="100" required></div><div class="field"><label for="att-state">State, province or region (include country if outside the US)</label><input id="att-state" name="state" type="text" autocomplete="address-level1" maxlength="100" required></div><fieldset id="att-participation">
+<legend>Selected participation</legend><p>Choose the events that match your ticket quantities.</p>
 <label><input type="checkbox" name="participation" value="Prayer Vigil — Friday, October 22, 2027"> Prayer Vigil — Friday, October 22, 2027</label>
-<label><input type="checkbox" name="participation" value="March and Rally — Saturday, October 23, 2027"> March and Rally — Saturday, October 23, 2027</label>
+<label><input type="checkbox" name="participation" value="March and Rally — Saturday, October 23, 2027" checked> March and Rally — Saturday, October 23, 2027</label>
 </fieldset><fieldset>
-<legend>Your free tickets</legend>
-<p>One ticket per person, up to six per event per registration. Additional tickets are issued under your name.</p>
-<label for="att-tickets-vigil">Prayer Vigil — Friday, October 22, 5:00-9:00 PM</label>
+<legend>Choose your free tickets</legend>
+<p>One ticket per person, up to six per event per registration. Additional tickets are issued under your name. Select at least one ticket for either event. All times are Eastern Time.</p>
+<label for="att-tickets-vigil">Prayer Vigil: Friday, October 22, 5 to 9 PM</label>
 <select id="att-tickets-vigil" name="tickets_vigil" required>
 <option value="0" selected>0</option>
 <option value="1">1</option>
@@ -200,7 +200,7 @@
 <option value="5">5</option>
 <option value="6">6</option>
 </select>
-<label for="att-tickets-march">March and Rally — Saturday, October 23, 10:00 AM-3:00 PM</label>
+<label for="att-tickets-march">March and Rally: Saturday, October 23, 10 AM to 3 PM</label>
 <select id="att-tickets-march" name="tickets_march" required>
 <option value="0">0</option>
 <option value="1" selected>1</option>
@@ -215,7 +215,7 @@
 <input type="hidden" name="_form" value="attend">
 <input type="hidden" name="_token" value="gkhn-site-form-v1">
 <input type="hidden" name="_next" value="https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/attend/?sent=1">
-<button class="btn primary" type="submit">Register</button>
+<p id="att-error" class="registration-error" role="alert" hidden>Select at least one free ticket to continue.</p><button class="btn primary" type="submit">Register</button>
 </form>
 </section>
 </div>
@@ -228,6 +228,9 @@
     window.history.replaceState(null, "", window.location.pathname);
   }
 })();
+</script>
+<script>
+(function(){var v=document.getElementById("att-tickets-vigil"),m=document.getElementById("att-tickets-march"),e=document.getElementById("att-error"),p=document.getElementById("att-participation");if(!v||!m||!e||!p)return;p.hidden=true;var checks=p.querySelectorAll("input[name=participation]");function sync(){checks[0].checked=Number(v.value)>0;checks[1].checked=Number(m.value)>0;var ok=checks[0].checked||checks[1].checked;v.setCustomValidity(ok?"":"Select at least one free ticket.");e.hidden=ok;return ok;}v.addEventListener("change",sync);m.addEventListener("change",sync);v.form.addEventListener("submit",function(ev){if(!sync()){ev.preventDefault();ev.stopImmediatePropagation();v.reportValidity();}});sync();})();
 </script>
 <script>
 (function () {
