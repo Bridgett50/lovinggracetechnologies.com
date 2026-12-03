@@ -12,14 +12,18 @@
     "name": "National Mall",
     "city": "Washington",
     "region": "DC",
-    "country": "US"
+    "country": "US",
+    "additional_proposed_areas": [
+      "Washington Monument Grounds",
+      "Sylvan Theater"
+    ]
   },
   "gathering_start": "2027-10-21",
   "gathering_end": "2027-10-24",
   "activities": [
     {
       "id": "arrival-and-credentials",
-      "name": "Arrival and Credentials",
+      "name": "Setup, Arrival and Credentials",
       "date": "2027-10-21",
       "start": null,
       "end": null,
@@ -96,5 +100,29 @@
   },
   "confirmed_sponsors": [],
   "approved_site_plan_url": null,
-  "approved_meeting_points": []
+  "approved_meeting_points": [],
+  "permit_calendar_status": "reserved_per_organizer_record",
+  "registration": {
+    "free_public_event_ids": [
+      "prayer-vigil",
+      "march-and-rally"
+    ],
+    "max_tickets_per_free_event_per_registration": 6,
+    "confirmation_serves_as_ticket": true,
+    "additional_tickets_issued_under_registrant_name": true,
+    "admission_guaranteed": false,
+    "seating_guaranteed": false,
+    "reserved_space_guaranteed": false,
+    "transportation_registration_separate": true
+  },
+  "special_events": {
+    "separate_paid_ticket_required": true,
+    "event_ids": [
+      "fireside-chat",
+      "the-ball",
+      "prayer-brunch"
+    ],
+    "prices_confirmed": false,
+    "venues_confirmed": false
+  }
 }

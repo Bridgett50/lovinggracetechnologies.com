@@ -78,7 +78,8 @@
 /* v57: geographic clarity and integrated travel planning. */
 /* v58: editorial, registration and visitor readability improvements. */
 /* v59: attendee resource center and printable planning tools. */
-var CACHE = "gkn-march-v59";
+/* v60: Phase 1 public event-policy consistency. */
+var CACHE = "gkn-march-v60";
 var CORE = [
   "./",
   "./index.html",
