@@ -36,7 +36,7 @@
 <img class="brand-tree" src="../assets/phoenix-tree.png" alt="" width="1254" height="1254">
 <span class="wordmark"><span class="wm-1">God Knew <span class="wm-em">Her Name</span></span>
 <span class="wm-2">March on Washington</span>
-<span class="wm-3">October 21–24, 2027 · Washington, DC</span></span>
+<span class="wm-3">October 21–24, 2027 · Washington, D.C.</span></span>
 </a>
 <button class="nav-menu-button" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav-list"><svg class="nav-burger" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><path d="M3 6.5h18M3 12h18M3 17.5h18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
 </div>
@@ -153,7 +153,7 @@
 </div></div>
 <section class="page"><div class="wrap reading">
 <p>This form reaches the organizing team. Use it for questions about participation, accessibility, media, donations or sponsorship. Use this website or this form for official donation and sponsorship inquiries.</p>
-<p class="sent-note" id="form-sent" tabindex="-1" role="status" hidden>Thank you. Your submission has been sent to the organizing team.</p>
+<p id="travel-intro" hidden></p><p class="sent-note" id="form-sent" tabindex="-1" role="status" hidden>Thank you. Your submission has been sent to the organizing team.</p>
 <form class="march-form" action="https://script.google.com/macros/s/AKfycbyBfCUabmtWlxc_dDNfPzY7FfU-z00E3nAK4vD37DF5SfAefpxBOmA7eY20S_jQsZWZ/exec" method="post">
 <div class="field"><label for="con-name">Name</label><input id="con-name" name="name" type="text" autocomplete="name" maxlength="100" required></div><div class="field"><label for="con-email">Email</label><input id="con-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required></div><div class="field"><label for="con-topic">Topic</label>
 <select id="con-topic" name="topic" required>
@@ -197,13 +197,13 @@
   }
 })();
 </script>
-</main>
+<script>(function(){var k=new URLSearchParams(location.search).get("travel");if(k!=="passenger"&&k!=="provider")return;var t=document.getElementById("con-topic"),m=document.getElementById("con-msg"),n=document.getElementById("travel-intro");if(!t||!m||!n)return;t.value="Transportation";n.hidden=false;n.textContent=k==="passenger"?"Tell us your departure city, state or region, country, number of travelers and preferred arrival and return days. No seat is reserved.":"Tell us your company name, USDOT number, service area, vehicle capacity and accessible vehicle options. This is an inquiry, not an agreement.";m.placeholder=k==="passenger"?"Departure city, state/region, country; number of travelers; preferred dates":"Company, USDOT number, service area, capacity, accessibility";})();</script></main>
 <footer class="site-footer">
 <div class="wrap">
 <p class="footer-name"><a href="https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/">God Knew Her Name March on Washington</a></p>
 <p>Organizing Entity: Loving Grace Technologies, LLC</p>
 <p>Event Organizer: Green Bridge</p>
-<p>October 21–24, 2027 · Washington, DC</p>
+<p>October 21–24, 2027 · Washington, D.C.</p>
 <p><a href="../privacy/">Privacy</a></p>
 </div>
 </footer>

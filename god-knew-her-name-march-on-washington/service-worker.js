@@ -75,7 +75,8 @@
 /* v54: Prayer Brunch on the Sunday schedule. */
 /* v55: group the schedule by date. */
 /* v56: shared headings and navigation for the whole March site. */
-var CACHE = "gkn-march-v56";
+/* v57: geographic clarity and integrated travel planning. */
+var CACHE = "gkn-march-v57";
 var CORE = [
   "./",
   "./index.html",
