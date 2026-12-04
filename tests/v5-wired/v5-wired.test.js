@@ -73,7 +73,10 @@ test('wired copy: only p3.gs differs from V5, and only by the rename and observa
     'if (observe) observe.mails.push({ to: String(visitorEmail), ok: false });',
     'if (observe) observe.mails.push({ to: String(visitorEmail), ok: true, attachments: !!(mailOptions && mailOptions.attachments) });',
     'if (observe) observe.submissionId = submissionId;',
-    'if (observe) observe.tickets = ticketsArr;'
+    'if (observe) observe.tickets = ticketsArr;',
+    // R4: share the submission ID with the guard before any row is written.
+    'if (observe && typeof observe.onSubmissionId === "function") {',
+    'try { observe.onSubmissionId(submissionId); } catch (ignore) {}'
   ].sort());
 });
 
@@ -525,6 +528,32 @@ test('R4: a recent IN_PROGRESS row is not touched', () => {
   const summary = w.sandbox.gkhnReconcileStaleRequests();
   assert.equal(summary.checked, 0);
   assert.equal(ledger(w)[0][2], 'IN_PROGRESS');
+});
+
+test('R4: V5 shares its real submission ID before writing, so the ledger never keeps its placeholder', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-early-000001' }));
+  assert.equal(submissions(w).length, 1);
+  assert.equal(String(ledger(w)[0][1]), sidOfFirstSubmission(w));
+  assert.ok(!String(ledger(w)[0][1]).startsWith('guard-pending-'));
+});
+
+test('R4: a stale placeholder row (early update failed) is held as RECOVERY_PENDING and a retry is refused', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-place-000001' }));
+  const led = w.sheet('Idempotency Log');
+  // Simulate an execution that stopped after V5 wrote, with the early update failed.
+  led.getRange(2, 2).setValue('guard-pending-synthetic');
+  led.getRange(2, 3).setValue('IN_PROGRESS');
+  led.getRange(2, 6).setValue('2026-12-01T00:00:00.000Z');
+  const before = { subs: submissions(w).length, tickets: tickets(w).length, mails: w.mails.length };
+  const summary = w.sandbox.gkhnReconcileStaleRequests();
+  assert.equal(summary.recoveryPending, 1);
+  assert.equal(ledger(w)[0][2], 'RECOVERY_PENDING');
+  const out = w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-place-000001' }));
+  assert.match(pageText(out), /Something went wrong/);
+  assert.equal(submissions(w).length, before.subs, 'no new submission');
+  assert.equal(tickets(w).length, before.tickets, 'no new tickets');
 });
 
 // ---------------- R5: validation ----------------

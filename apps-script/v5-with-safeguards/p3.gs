@@ -9,6 +9,12 @@ function gkhnV5DoPost_(e, observe) {
   var submissionId = Utilities.getUuid();
   // GKHN SAFEGUARD WIRING: share this submission ID with the guard.
   if (observe) observe.submissionId = submissionId;
+  // GKHN SAFEGUARD WIRING (R4): tell the guard the real submission ID
+  // before any row is written, so a ledger row left IN_PROGRESS by a
+  // stopped execution can still be matched to this submission.
+  if (observe && typeof observe.onSubmissionId === "function") {
+    try { observe.onSubmissionId(submissionId); } catch (ignore) {}
+  }
 
   // Honeypot: a bot filled the invisible field. Act as if it worked;
   // the hit is logged (capped) with its submission ID.
