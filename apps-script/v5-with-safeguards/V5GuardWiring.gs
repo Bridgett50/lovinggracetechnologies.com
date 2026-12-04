@@ -34,8 +34,9 @@
  * issueTickets, Resends). Script locks are not re-entrant, so the guard
  * releases its lock as soon as the request is reserved.
  *
- * Fail-open: if the guard itself throws, the request goes to V5 unchanged
- * (duplicate protection is skipped for that request and an Errors row says so).
+ * Fail-closed (R1): if the guard itself throws for a guarded Attend request,
+ * the request is refused with the recoverable error page. V5 is not called,
+ * nothing is recorded and no ticket is allocated. Other forms are unchanged.
  */
 
 // R1: fail closed. Every Attend post that passes the V5 honeypot and contract
@@ -61,6 +62,17 @@ function doPost(e) {
   }
 
   var observe = ctx ? { mails: [] } : null;
+  if (observe) {
+    // R4: re-point the ledger row from its placeholder to the real V5
+    // submission ID as soon as V5 creates it (before any sheet write).
+    observe.onSubmissionId = function (sid) {
+      if (sid && sid !== ctx.submissionId) {
+        gkhnRepointLedger_(ctx.services, ctx.guard, sid);
+        ctx.submissionId = sid;
+        ctx.guard.submissionId = sid;
+      }
+    };
+  }
   var out;
   try {
     out = gkhnV5DoPost_(e, observe);
@@ -535,6 +547,9 @@ function gkhnCountsMatch_(tickets, requested) {
  *   V5 issueMissingTickets handles a shortfall).
  * - No Submissions row, V5 administrative recovery record exists: RECOVERY_PENDING.
  * - No Submissions row and no recovery record: FAILED_BEFORE_ALLOCATION.
+ * - Ledger still holds its "guard-pending-" placeholder: RECOVERY_PENDING. V5
+ *   now shares its real submission ID at the start of the request, so this only
+ *   happens if that early update failed or for rows from an earlier build.
  * Never issues or sends anything.
  */
 var GKHN_STALE_MINUTES_ = 15;
@@ -560,6 +575,11 @@ function gkhnReconcileStaleRequests() {
       var req = gkhnRequestedQuantities_(sid);
       state = (req.ok && gkhnCountsMatch_(tickets, req)) ? "COMPLETED" : "ALLOCATION_MISMATCH";
     } else if (gkhnHasAdminRecovery_(sid)) {
+      state = "RECOVERY_PENDING";
+    } else if (sid.indexOf("guard-pending-") === 0) {
+      // R4: placeholder never re-pointed. V5 may have died after writing the
+      // Submissions row under its own ID, which cannot be matched here without
+      // a time or key link. Hold for a person instead of allowing a retry.
       state = "RECOVERY_PENDING";
     } else {
       state = "FAILED_BEFORE_ALLOCATION";
