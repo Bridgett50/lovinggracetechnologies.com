@@ -230,8 +230,16 @@ var GkhnSafeguards = (function () {
    * Validate and reserve one registration request.
    * Returns { proceed, submissionId, response, context }.
    */
-  function beginRegistration(params, services) {
+  function beginRegistration(params, services, options) {
     params = params || {};
+    options = options || {};
+    // V5 wiring: the existing V5 code takes the script lock itself in
+    // rateLimited, logSubmission, issueTickets and the Resends queue.
+    // Apps Script script locks are not re-entrant, so when the guard sits in
+    // front of V5 it releases the lock once the request is reserved
+    // (options.releaseAfterReserve). The durable IN_PROGRESS ledger row, not
+    // the lock, then blocks a second copy of the same request.
+    var releaseAfterReserve = options.releaseAfterReserve === true;
     if (str(first(params, '_honey')) !== '') {
       // Same behaviour as the existing endpoint: pretend success, store nothing.
       return { proceed: false, response: response('ok', 'ACCEPTED') };
@@ -283,15 +291,21 @@ var GkhnSafeguards = (function () {
         if (prior.state === 'FAILED_BEFORE_ALLOCATION') {
           // Nothing was allocated; allow this retry to proceed on the same row.
           updateLedger(services, prior, 'IN_PROGRESS');
-          keepLock = true;
-          return { proceed: true, submissionId: prior.submissionId, context: { key: rk.key, quantities: tickets.quantities, participation: canonical, lockHeld: true, keySource: rk.source } };
+          if (options.submissionId && options.submissionId !== prior.submissionId) {
+            // V5 creates a new submission ID on every POST; a retry of a request
+            // that failed before allocation is recorded under the new ID.
+            services.idemSheet.getRange(prior.row, 2).setValue(options.submissionId);
+            prior.submissionId = options.submissionId;
+          }
+          keepLock = !releaseAfterReserve;
+          return { proceed: true, submissionId: prior.submissionId, context: { key: rk.key, quantities: tickets.quantities, participation: canonical, lockHeld: !releaseAfterReserve, keySource: rk.source } };
         }
         return { proceed: false, response: response('retry', 'REQUEST_NEEDS_REVIEW', { submissionId: prior.submissionId }) };
       }
-      var submissionId = 'SUB-' + services.uuid();
+      var submissionId = options.submissionId || ('SUB-' + services.uuid());
       appendLedger(services, rk.key, submissionId, 'IN_PROGRESS', fp);
-      keepLock = true; // released by completeRegistration or releaseGuardLock
-      return { proceed: true, submissionId: submissionId, context: { key: rk.key, quantities: tickets.quantities, participation: canonical, lockHeld: true, keySource: rk.source } };
+      keepLock = !releaseAfterReserve; // when held: released by completeRegistration or releaseGuardLock
+      return { proceed: true, submissionId: submissionId, context: { key: rk.key, quantities: tickets.quantities, participation: canonical, lockHeld: !releaseAfterReserve, keySource: rk.source } };
     } finally {
       if (!keepLock) services.lock.releaseLock();
     }
