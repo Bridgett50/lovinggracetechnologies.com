@@ -9,20 +9,22 @@
  * delivery state AFTER it. The existing ticket allocation, HTML/PDF ticket
  * generation, claim pages and recovery handling are not replaced.
  *
- * Integration points (to be wired only after the deployed Version 5 source is
- * exported and reviewed, and only with owner approval):
- *   1. At the top of the existing doPost, for _form=attend:
- *        var guard = GkhnSafeguards.beginRegistration(params, services);
- *      - guard.proceed === false: return guard.response (duplicate replay,
- *        validation error, honeypot, or busy). Do not allocate tickets.
- *      - guard.proceed === true: the script lock is still HELD. Run the existing
- *        allocation unchanged, then call
- *        GkhnSafeguards.completeRegistration(guard, outcome, services), which
- *        releases the lock. Always call releaseGuardLock(services) in a finally
- *        block so an unexpected error cannot leave the request unfinished.
- *      Holding one lock from reservation through allocation means two
- *      simultaneous registrations are processed one after another.
- *   2. A time-driven trigger calls GkhnSafeguards.retryFailedDeliveries(services).
+ * Integration (wired on this branch in V5GuardWiring.gs, NON-PRODUCTION):
+ *   1. The doPost wrapper in V5GuardWiring.gs, for guarded Attend requests:
+ *        var guard = GkhnSafeguards.beginRegistration(params, services,
+ *          { submissionId: placeholder, releaseAfterReserve: true });
+ *      - guard.proceed === false: the wrapper answers (duplicate replay as the
+ *        success page; IN_PROGRESS, RECOVERY_PENDING, busy, validation or review
+ *        as the recoverable error page). V5 is not called.
+ *      - guard.proceed === true: the guard has RELEASED the script lock after
+ *        reserving, because V5 takes the script lock itself and script locks are
+ *        not re-entrant. The durable IN_PROGRESS ledger row, not the lock, blocks
+ *        a second copy of the same attempt while V5 runs. After V5 returns, the
+ *        wrapper calls GkhnSafeguards.completeRegistration(guard, outcome,
+ *        services), which takes the lock again to record the outcome.
+ *   2. Recovery and reconciliation are editor-run functions in V5GuardWiring.gs
+ *      (gkhnRecoverFailedConfirmations, gkhnReconcileStaleRequests). No
+ *      time-driven trigger is installed.
  *
  * services (injected; real Apps Script objects in production, mocks in tests):
  *   lock        LockService.getScriptLock()
@@ -167,6 +169,11 @@ var GkhnSafeguards = (function () {
 
   // ---------- Request key ----------
   var KEY_RE = /^[A-Za-z0-9_-]{16,80}$/;
+  // R2.1: a request without a client key is protected by a short-window check on
+  // its normalized content fingerprint. Within the window a repeat with the same
+  // content is treated as a retry of the earlier attempt. After the window the
+  // same content is a new registration, so there is no indefinite suppression.
+  var NOKEY_WINDOW_MS = 10 * 60 * 1000;
   // R2: the request key is the client attempt key only. It is scoped to one
   // registration attempt: kept for retries of that attempt, renewed by the
   // Attend page for a deliberate new registration. The earlier email-derived
@@ -182,25 +189,49 @@ var GkhnSafeguards = (function () {
     return { ok: true, key: 'nokey:' + services.uuid(), source: 'none' };
   }
 
+  // R2.1: normalized content. Text is trimmed, inner whitespace collapsed and
+  // lower-cased, so "Ann  Lee" and "ann lee" are the same content.
+  function normText(v) {
+    return str(v).replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+
   function payloadFingerprint(params, services) {
     var parts = [];
     ['name', 'email', 'city', 'state', 'tickets_vigil', 'tickets_march', 'group_or_bus_captain'].forEach(function (f) {
-      var v = str(first(params, f)).trim();
-      if (f === 'email') v = v.toLowerCase();
-      parts.push(f + '=' + v);
+      parts.push(f + '=' + normText(first(params, f)));
     });
-    parts.push('participation=' + all(params, 'participation').map(String).sort().join(','));
+    parts.push('participation=' + all(params, 'participation').map(normText).filter(function (v) { return v !== ''; }).sort().join(','));
     return digest(parts.join('|'), services);
   }
 
   // ---------- Durable ledger (Idempotency Log sheet) ----------
+  function timeMs(v) {
+    if (v === '' || v === null || v === undefined) return 0;
+    var t = (v instanceof Date) ? v.getTime() : new Date(v).getTime();
+    return isNaN(t) ? 0 : t;
+  }
   function readLedger(services) {
     var values = services.idemSheet.getDataRange().getValues();
     var map = {};
     for (var i = 1; i < values.length; i++) {
-      if (values[i][0]) map[String(values[i][0])] = { row: i + 1, key: String(values[i][0]), submissionId: String(values[i][1] || ''), state: String(values[i][2] || ''), fingerprint: String(values[i][3] || '') };
+      if (values[i][0]) map[String(values[i][0])] = { row: i + 1, key: String(values[i][0]), submissionId: String(values[i][1] || ''), state: String(values[i][2] || ''), fingerprint: String(values[i][3] || ''),
+        createdMs: timeMs(values[i][4]), updatedMs: Math.max(timeMs(values[i][4]), timeMs(values[i][5])) };
     }
     return map;
+  }
+
+  // R2.1: most recent ledger row with the same content fingerprint whose last
+  // update is within the short window. Runs under the script lock.
+  function recentFingerprintMatch(ledger, fp, services) {
+    var now = services.now().getTime();
+    var best = null;
+    Object.keys(ledger).forEach(function (k) {
+      var e = ledger[k];
+      if (e.fingerprint !== fp) return;
+      if (!(now - e.updatedMs <= NOKEY_WINDOW_MS)) return;
+      if (!best || e.updatedMs > best.updatedMs) best = e;
+    });
+    return best;
   }
   function appendLedger(services, key, submissionId, state, fingerprint) {
     var t = services.now().toISOString();
@@ -274,6 +305,10 @@ var GkhnSafeguards = (function () {
       var fp = payloadFingerprint(params, services);
       var ledger = readLedger(services);
       var prior = ledger[rk.key];
+      if (!prior && rk.source === 'none') {
+        // R2.1: no client key. Fall back to the short-window content check.
+        prior = recentFingerprintMatch(ledger, fp, services);
+      }
       if (prior) {
         if (prior.fingerprint !== fp) {
           return { proceed: false, response: response('error', 'IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_DATA') };

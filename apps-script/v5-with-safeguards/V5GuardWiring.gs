@@ -14,11 +14,17 @@
  *   the Resends queue, buildTicketEmail) is called only by V5 itself.
  *
  * What the guard adds for the Attend form only:
- * 1. Request-level duplicate protection: client key `_idempotency_key`
- *    (added to the Attend page on this branch) or a derived key. A repeat of
- *    a completed request is answered without calling V5, so no second
- *    Submissions row, ticket or email. A repeat while the first attempt is
- *    still running gets the plain V5 error page and is not processed.
+ * 1. Request-level duplicate protection scoped to one registration attempt.
+ *    With the client key `_idempotency_key` (added to the Attend page on this
+ *    branch), a repeat of the same attempt is answered without calling V5, so
+ *    no second Submissions row, ticket or email; a deliberate new registration
+ *    carries a new key. Without a client key (R2.1), a short-window check on
+ *    the normalized content fingerprint catches a repeat of the same content
+ *    within 10 minutes; after that window the same content is a new
+ *    registration. There is no email-derived key and no indefinite
+ *    suppression. A repeat while the first attempt is still running, or while
+ *    it is held as RECOVERY_PENDING, gets the recoverable error page and is
+ *    not processed.
  * 2. Participation-label reconciliation: before V5 reads the fields, the
  *    `participation` values are replaced with the labels implied by the
  *    validated per-event quantities, so the stored record cannot carry
@@ -27,8 +33,9 @@
  *    this submission ID are compared with the requested quantities.
  * 4. Delivery log: the confirmation email and PDF outcomes are recorded per
  *    submission ID by observing the sends V5 makes. V5's own Resends queue
- *    and issueMissingTickets remain the recovery tools; a manual
- *    gkhnRetryFailedConfirmationEmails() reuses V5 resendTicket.
+ *    and issueMissingTickets remain the recovery tools for tickets. The
+ *    editor-run gkhnRecoverFailedConfirmations() sends one complete
+ *    confirmation with every ticket and the PDF; it never issues tickets.
  *
  * Locking: V5 takes the script lock itself (rateLimited, logSubmission,
  * issueTickets, Resends). Script locks are not re-entrant, so the guard
@@ -371,7 +378,12 @@ function gkhnGuardExit_(ctx, out, observe, threw) {
       result: { tickets: tickets.mine.map(function (t) { return { number: t.number, event: t.event }; }) }
     };
   }
-  if (threw && !recorded) outcome = { allocated: false };
+  if (threw && !recorded) {
+    // R8.1: keep the recoveryPending flag found above. An exception from V5 must
+    // not turn an attempt with an administrative recovery record into
+    // FAILED_BEFORE_ALLOCATION, which would let a retry be processed again.
+    outcome = { allocated: false, recoveryPending: !!(outcome && outcome.recoveryPending) };
+  }
   var done = GkhnSafeguards.completeRegistration(ctx.guard, outcome, services);
   if (done.state === "ALLOCATION_MISMATCH") {
     logError("guard-allocation", "ticket count does not match requested quantities for this submission (vigil " +
@@ -380,118 +392,352 @@ function gkhnGuardExit_(ctx, out, observe, threw) {
   return done;
 }
 
-/**
- * R3 and R6: recovery of failed confirmations and PDFs. Editor only, never
- * scheduled. Never issues tickets.
- *
- * For each submission with a FAILED email or PDF row in the Delivery Log:
- * - Every issued ticket of the submission is loaded from the Ticket List.
- * - If the issued tickets do not match the requested per-event quantities
- *   (partial issuance), nothing is sent: V5 issueMissingTickets is the recovery
- *   for missing tickets, and it emails the newly issued tickets itself.
- * - The complete confirmation is built with V5 buildTicketEmail for all of the
- *   submission's tickets (HTML, inline QR images, one PDF with every ticket)
- *   and sent once to the Ticket List email. The same email carries the PDF, so
- *   a failed PDF is recovered together with, or instead of, nothing else.
- * - Duplicate delivery: a row is marked SENDING before the send. A row left in
- *   SENDING (execution stopped during the send) or UNKNOWN is never retried
- *   automatically. SENT rows are skipped. At most 5 attempts per row.
- */
 var GKHN_RECOVERY_MAX_ATTEMPTS_ = 5;
 
+// ---------------------------------------------------------------------------
+// R3.1: atomic recovery claim.
+// Delivery Log columns H and I hold the recovery owner and claim time:
+//   H "Recovery owner"   I "Recovery claimed"
+// A claim is taken under the script lock: the rows of one submission are read
+// again inside the lock, checked, and set to RECOVERY_IN_PROGRESS with this
+// run's owner and time. The lock is released before any PDF build or send. A
+// second recovery run that overlaps sees RECOVERY_IN_PROGRESS and skips.
+// A claim left behind by a stopped execution (older than 15 minutes) becomes
+// UNKNOWN and needs admin resolution; it is never retried automatically.
+// ---------------------------------------------------------------------------
+var GKHN_RECOVERY_CLAIM_COLUMNS_ = ["Recovery owner", "Recovery claimed"];
+var GKHN_RECOVERY_CLAIM_STALE_MINUTES_ = 15;
+
+function gkhnEnsureClaimColumns_(sheet) {
+  var width = sheet.getLastColumn();
+  if (width < 9) {
+    sheet.getRange(1, 8, 1, 2).setValues([GKHN_RECOVERY_CLAIM_COLUMNS_]);
+  }
+}
+
+function gkhnDeliveryRowsFor_(sheet, sid) {
+  gkhnEnsureClaimColumns_(sheet);
+  var values = sheet.getDataRange().getValues();
+  var out = [];
+  for (var i = 1; i < values.length; i++) {
+    if (String(values[i][0] || "") !== String(sid)) continue;
+    out.push({ row: i + 1, channel: String(values[i][1] || ""), state: String(values[i][2] || ""),
+      attempts: Number(values[i][3] || 0), owner: String(values[i][7] || ""), claimed: values[i][8] });
+  }
+  return out;
+}
+
+function gkhnClaimAgeMinutes_(claimed) {
+  var t = (claimed instanceof Date) ? claimed.getTime() : new Date(claimed || 0).getTime();
+  if (!t || isNaN(t)) return Infinity;
+  return (new Date().getTime() - t) / 60000;
+}
+
+// purpose: "confirmation" (send the complete confirmation to the registrant) or
+// "pdf_admin" (regenerate the PDF for the team).
+// Returns { claimed: true, owner } or { claimed: false, reason }.
+// Whole-log sweep at the start of a recovery run: stale claims become UNKNOWN
+// (pdf_admin: FAILED, nothing was sent to anyone). Returns the number changed.
+function gkhnSweepStaleClaims_(sheet) {
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (err) { return 0; }
+  try {
+    gkhnEnsureClaimColumns_(sheet);
+    var values = sheet.getDataRange().getValues();
+    var n = 0;
+    for (var i = 1; i < values.length; i++) {
+      if (String(values[i][2] || "") !== "RECOVERY_IN_PROGRESS") continue;
+      if (gkhnClaimAgeMinutes_(values[i][8]) < GKHN_RECOVERY_CLAIM_STALE_MINUTES_) continue;
+      sheet.getRange(i + 1, 3).setValue(String(values[i][1] || "") === "pdf_admin" ? "FAILED" : "UNKNOWN");
+      sheet.getRange(i + 1, 6).setValue("STALE_RECOVERY_CLAIM");
+      sheet.getRange(i + 1, 8).setValue("");
+      n++;
+    }
+    return n;
+  } finally {
+    try { lock.releaseLock(); } catch (ignore) {}
+  }
+}
+
+function gkhnClaimRecovery_(sheet, sid, purpose) {
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (err) { return { claimed: false, reason: "BUSY" }; }
+  try {
+    var rows = gkhnDeliveryRowsFor_(sheet, sid);
+    var owner = "recovery-" + Utilities.getUuid();
+    var now = new Date();
+      // Stale claims from a stopped execution: UNKNOWN, admin resolution.
+    rows.forEach(function (r) {
+      if (r.state === "RECOVERY_IN_PROGRESS" && gkhnClaimAgeMinutes_(r.claimed) >= GKHN_RECOVERY_CLAIM_STALE_MINUTES_) {
+        var back = r.channel === "pdf_admin" ? "FAILED" : "UNKNOWN";
+        sheet.getRange(r.row, 3).setValue(back);
+        sheet.getRange(r.row, 6).setValue("STALE_RECOVERY_CLAIM");
+        sheet.getRange(r.row, 8).setValue("");
+        r.state = back;
+      }
+    });
+    if (rows.some(function (r) { return r.state === "RECOVERY_IN_PROGRESS"; })) return { claimed: false, reason: "CLAIMED_BY_OTHER_RUN" };
+    if (rows.some(function (r) { return r.state === "SENDING" || r.state === "UNKNOWN"; })) return { claimed: false, reason: "UNKNOWN_NEEDS_ADMIN" };
+
+    var email = rows.filter(function (r) { return r.channel === "email"; })[0];
+    var pdf = rows.filter(function (r) { return r.channel === "pdf"; })[0];
+    var admin = rows.filter(function (r) { return r.channel === "pdf_admin"; })[0];
+    var toClaim = [];
+    if (purpose === "confirmation") {
+      if (email && email.state === "SENT") return { claimed: false, reason: "ALREADY_SENT" };
+      toClaim = rows.filter(function (r) { return (r.channel === "email" || r.channel === "pdf") && r.state === "FAILED"; });
+      if (!toClaim.length) return { claimed: false, reason: "NOTHING_TO_RECOVER" };
+      if (toClaim.some(function (r) { return r.attempts >= GKHN_RECOVERY_MAX_ATTEMPTS_; })) return { claimed: false, reason: "EXHAUSTED" };
+    } else if (purpose === "pdf_admin") {
+      if (!(email && email.state === "SENT" && pdf && pdf.state === "FAILED")) return { claimed: false, reason: "NOTHING_TO_RECOVER" };
+      if (admin && admin.state === "PDF_REGENERATED_FOR_TEAM") return { claimed: false, reason: "ALREADY_REGENERATED" };
+      if (admin) {
+        toClaim = [admin];
+      } else {
+        sheet.appendRow([sid, "pdf_admin", "FAILED", 0, "", "", now, "", ""]);
+        toClaim = gkhnDeliveryRowsFor_(sheet, sid).filter(function (r) { return r.channel === "pdf_admin"; });
+      }
+    } else if (purpose === "attendee_pdf") {
+      // R6.1: deliver the PDF to the attendee. Only when the confirmation email
+      // was delivered and the attendee has not received the PDF.
+      if (!(email && email.state === "SENT" && pdf && pdf.state === "FAILED")) return { claimed: false, reason: "NOTHING_TO_DELIVER" };
+      toClaim = [pdf];
+    } else {
+      return { claimed: false, reason: "UNKNOWN_PURPOSE" };
+    }
+    toClaim.forEach(function (r) {
+      sheet.getRange(r.row, 3).setValue("RECOVERY_IN_PROGRESS");
+      sheet.getRange(r.row, 8).setValue(owner);
+      sheet.getRange(r.row, 9).setValue(now);
+    });
+    return { claimed: true, owner: owner, rows: toClaim.map(function (r) { return r.row; }) };
+  } finally {
+    try { lock.releaseLock(); } catch (ignore) {}
+  }
+}
+
+// Finish a claim: only rows still owned by this run are updated.
+// newState: SENT, FAILED, UNKNOWN, PDF_REGENERATED_FOR_TEAM.
+function gkhnFinishClaim_(sheet, sid, owner, newState, errorClass) {
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (err) { return false; }
+  try {
+    var rows = gkhnDeliveryRowsFor_(sheet, sid);
+    var t = new Date();
+    var n = 0;
+    rows.forEach(function (r) {
+      if (r.owner !== owner || r.state !== "RECOVERY_IN_PROGRESS") return;
+      sheet.getRange(r.row, 3).setValue(newState);
+      sheet.getRange(r.row, 4).setValue(r.attempts + 1);
+      sheet.getRange(r.row, 5).setValue(t);
+      sheet.getRange(r.row, 6).setValue(errorClass || "");
+      sheet.getRange(r.row, 7).setValue(t);
+      sheet.getRange(r.row, 8).setValue("");
+      n++;
+    });
+    return n > 0;
+  } finally {
+    try { lock.releaseLock(); } catch (ignore) {}
+  }
+}
+
+// R3.2: classify the outcome of a send call.
+// - "sent": the call returned normally.
+// - "not_sent": the service refused before sending (daily quota exhausted).
+// - "unknown": anything else (exception, timeout, ambiguous). The message may
+//   have been accepted, so it is never retried automatically.
+function gkhnClassifySendError_(err) {
+  var m = String(err && err.message || err || "");
+  // Apps Script quota message: "Service invoked too many times for one day: email".
+  if (/quota|too many times/i.test(m) && !/timeout|timed out/i.test(m)) return "not_sent";
+  return "unknown";
+}
+
+// R6.1: keep a Drive file private to its owner. DriveApp.createFile already
+// creates a private file; this makes it explicit and reports whether the
+// private setting was confirmed. No sharing link is created or returned.
+function gkhnKeepDriveFilePrivate_(file) {
+  try {
+    if (file && typeof file.setSharing === "function") {
+      file.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE);
+      return true;
+    }
+  } catch (err) {
+    logError("guard-recovery-pdf-sharing", String(err), "attend", "");
+  }
+  return false;
+}
+
+/**
+ * R3, R3.1, R3.2, R4.1, R6 and R6.1: recovery of failed confirmations and PDFs.
+ * Editor only, never scheduled. Never issues tickets.
+ *
+ * For each submission with a FAILED email or PDF row in the Delivery Log:
+ * - R3.1: the submission is claimed atomically (lock plus RECOVERY_IN_PROGRESS
+ *   with owner and timestamp). A concurrent run skips a claimed submission.
+ * - R4.1: the full allocation-integrity check must pass (per-event counts,
+ *   unique ticket IDs, IDs linked to this submission, stored participation
+ *   labels match the quantities). Otherwise the submission is held.
+ * - Confirmation failed: one complete confirmation built with V5
+ *   buildTicketEmail for all of the submission's tickets (HTML, inline QR
+ *   images, one PDF with every ticket) is sent once to the registrant email
+ *   only, as an attachment. R3.2: an exception from the send call is UNKNOWN,
+ *   not retryable FAILED. If the PDF cannot be built, nothing is sent and the
+ *   rows stay FAILED (retryable, the send was not attempted).
+ * - R6.1: confirmation already delivered and only the PDF failed: the PDF is
+ *   regenerated and saved as a private Drive file for the team (channel
+ *   pdf_admin, PDF_REGENERATED_FOR_TEAM). Nothing is sent to the attendee.
+ *   The attendee pdf row stays FAILED until gkhnDeliverPdfToAttendee sends the
+ *   PDF as an attachment to the registrant (PDF_DELIVERED_TO_ATTENDEE).
+ */
 function gkhnRecoverFailedConfirmations() {
   var sheet = gkhnGuardSheet_("Delivery Log", GkhnSafeguards.DELIVERY_HEADERS);
+  gkhnEnsureClaimColumns_(sheet);
   var values = sheet.getDataRange().getValues();
-  var summary = { checked: 0, sent: 0, failed: 0, heldPartial: 0, skippedUnknown: 0, exhausted: 0 };
-  var bySubmission = {};
+  var summary = { checked: 0, sent: 0, failed: 0, unknown: 0, heldPartial: 0, skippedUnknown: 0, skippedClaimed: 0, busy: 0, exhausted: 0, pdfRegenerated: 0 };
+  summary.staleClaimsMarkedUnknown = gkhnSweepStaleClaims_(sheet);
+  values = sheet.getDataRange().getValues();
+  var sids = [];
   for (var i = 1; i < values.length; i++) {
     var sid = String(values[i][0] || "");
-    if (!sid) continue;
-    if (!bySubmission[sid]) bySubmission[sid] = [];
-    bySubmission[sid].push({ row: i + 1, channel: String(values[i][1] || ""), state: String(values[i][2] || ""), attempts: Number(values[i][3] || 0) });
+    if (sid && sids.indexOf(sid) < 0) sids.push(sid);
   }
-  Object.keys(bySubmission).forEach(function (sid) {
-    var rows = bySubmission[sid];
-    var failedRows = rows.filter(function (r) { return r.state === "FAILED"; });
-    if (rows.some(function (r) { return r.state === "SENDING" || r.state === "UNKNOWN"; })) {
-      if (failedRows.length) summary.skippedUnknown++;
+  sids.forEach(function (sid) {
+    var rows = gkhnDeliveryRowsFor_(sheet, sid);
+    var email = rows.filter(function (r) { return r.channel === "email"; })[0];
+    var pdf = rows.filter(function (r) { return r.channel === "pdf"; })[0];
+    var admin = rows.filter(function (r) { return r.channel === "pdf_admin"; })[0];
+    var pdfOnly = !!(email && email.state === "SENT" && pdf && pdf.state === "FAILED");
+    var confirmationFailed = rows.some(function (r) { return (r.channel === "email" || r.channel === "pdf") && r.state === "FAILED"; }) && !(email && email.state === "SENT");
+    if (pdfOnly && admin && admin.state === "PDF_REGENERATED_FOR_TEAM") return;
+    if (!pdfOnly && !confirmationFailed) {
+      if (rows.some(function (r) { return r.state === "RECOVERY_IN_PROGRESS"; })) summary.skippedClaimed++;
+      else if (rows.some(function (r) { return r.state === "SENDING" || r.state === "UNKNOWN"; })) summary.skippedUnknown++;
       return;
     }
-    if (!failedRows.length) return;
+    var purpose = pdfOnly ? "pdf_admin" : "confirmation";
+    var claim = gkhnClaimRecovery_(sheet, sid, purpose);
+    if (!claim.claimed) {
+      if (claim.reason === "CLAIMED_BY_OTHER_RUN") summary.skippedClaimed++;
+      else if (claim.reason === "BUSY") summary.busy++;
+      else if (claim.reason === "UNKNOWN_NEEDS_ADMIN") summary.skippedUnknown++;
+      else if (claim.reason === "EXHAUSTED") summary.exhausted++;
+      return;
+    }
     summary.checked++;
-    if (failedRows.some(function (r) { return r.attempts >= GKHN_RECOVERY_MAX_ATTEMPTS_; })) { summary.exhausted++; return; }
 
-    var tickets = gkhnFullTicketsForSubmission_(sid);
-    var requested = gkhnRequestedQuantities_(sid);
-    if (!tickets.length || !requested.ok || !gkhnCountsMatch_(tickets, requested)) {
+    // R4.1: full allocation-integrity check before anything is built or sent.
+    var integrity = gkhnAllocationIntegrityForSubmission_(sid);
+    if (!integrity.ok) {
+      gkhnFinishClaim_(sheet, sid, claim.owner, "FAILED", "ALLOCATION_INTEGRITY");
       summary.heldPartial++;
-      logError("guard-recovery", "confirmation recovery held: issued tickets do not match the requested quantities; use issueMissingTickets", "attend", sid);
+      logError("guard-recovery", "confirmation recovery held: allocation integrity failed (" + integrity.problems.join(",") + "); review, V5 issueMissingTickets handles a shortfall", "attend", sid);
       return;
     }
+    var tickets = gkhnFullTicketsForSubmission_(sid);
     var to = String(tickets[0].email || "");
-    if (!to || !EMAIL_RE.test(to)) { summary.failed++; return; }
+    if (!to || !EMAIL_RE.test(to)) {
+      gkhnFinishClaim_(sheet, sid, claim.owner, "FAILED", "REGISTRANT_EMAIL_INVALID");
+      summary.failed++;
+      return;
+    }
 
-    // R6: the confirmation email was already delivered and only the PDF failed.
-    // Do not send the confirmation again (no duplicate delivery). Regenerate the
-    // PDF independently and record it for the team.
-    var emailRow = rows.filter(function (r) { return r.channel === "email"; })[0];
-    if (emailRow && emailRow.state === "SENT") {
-      var pdfRows = failedRows.filter(function (r) { return r.channel === "pdf"; });
-      var pdfOnly = buildTicketEmail(tickets);
+    if (purpose === "pdf_admin") {
+      var pdfOnlyBuild = buildTicketEmail(tickets);
       var made = false;
-      if (pdfOnly.attachments && pdfOnly.attachments.length) {
+      if (pdfOnlyBuild.attachments && pdfOnlyBuild.attachments.length) {
         try {
-          var saved = DriveApp.createFile(pdfOnly.attachments[0]);
+          var saved = DriveApp.createFile(pdfOnlyBuild.attachments[0]);
           saved.setName("GKHN-recovered-tickets-" + sid + ".pdf");
+          gkhnKeepDriveFilePrivate_(saved);
           made = true;
         } catch (err) {
           logError("guard-recovery-pdf-save", String(err), "attend", sid);
         }
       }
-      var t0 = new Date();
-      pdfRows.forEach(function (r) {
-        sheet.getRange(r.row, 3).setValue(made ? "PDF_REGENERATED_FOR_TEAM" : "FAILED");
-        sheet.getRange(r.row, 4).setValue(r.attempts + 1);
-        sheet.getRange(r.row, 5).setValue(t0);
-        sheet.getRange(r.row, 7).setValue(t0);
-      });
-      if (made) summary.pdfRegenerated = (summary.pdfRegenerated || 0) + 1; else summary.failed++;
+      gkhnFinishClaim_(sheet, sid, claim.owner, made ? "PDF_REGENERATED_FOR_TEAM" : "FAILED", made ? "" : "PDF_NOT_BUILT");
+      if (made) summary.pdfRegenerated++; else summary.failed++;
       logError("guard-recovery-pdf", made
-        ? "PDF regenerated for the team; confirmation email already delivered, not resent"
+        ? "PDF regenerated and saved privately for the team; attendee PDF delivery is separate (gkhnDeliverPdfToAttendee)"
         : "PDF could not be regenerated", "attend", sid);
       return;
     }
 
-    failedRows.forEach(function (r) { sheet.getRange(r.row, 3).setValue("SENDING"); });
     var enrich = buildTicketEmail(tickets);
     var pdfOk = !!(enrich.attachments && enrich.attachments.length);
-    var sent = false;
-    if (pdfOk) {
-      try {
-        var body = ATTEND_CONFIRMATION + "\n\nTicket numbers:\n" +
-          tickets.map(function (t) { return t.number + " - " + (t.event || "March and Rally"); }).join("\n");
-        var mailOptions = { name: SENDER_NAME };
-        if (enrich.htmlBody) mailOptions.htmlBody = enrich.htmlBody;
-        if (enrich.inlineImages) mailOptions.inlineImages = enrich.inlineImages;
-        mailOptions.attachments = enrich.attachments;
-        MailApp.sendEmail(to, ATTEND_CONFIRMATION.split("\n")[0].trim(), body, mailOptions);
-        sent = true;
-      } catch (err) {
-        logError("guard-recovery-email", String(err), "attend", sid);
-      }
-    } else {
+    if (!pdfOk) {
+      // The send was not attempted, so a later run may retry.
+      gkhnFinishClaim_(sheet, sid, claim.owner, "FAILED", "PDF_NOT_BUILT");
+      summary.failed++;
       logError("guard-recovery-pdf", "PDF could not be generated; complete confirmation not sent", "attend", sid);
+      return;
     }
-    var now = new Date();
-    failedRows.forEach(function (r) {
-      sheet.getRange(r.row, 3).setValue(sent ? "SENT" : "FAILED");
-      sheet.getRange(r.row, 4).setValue(r.attempts + 1);
-      sheet.getRange(r.row, 5).setValue(now);
-      sheet.getRange(r.row, 7).setValue(now);
-    });
-    if (sent) summary.sent++; else summary.failed++;
+    var result;
+    try {
+      var body = ATTEND_CONFIRMATION + "\n\nTicket numbers:\n" +
+        tickets.map(function (t) { return t.number + " - " + (t.event || "March and Rally"); }).join("\n");
+      var mailOptions = { name: SENDER_NAME };
+      if (enrich.htmlBody) mailOptions.htmlBody = enrich.htmlBody;
+      if (enrich.inlineImages) mailOptions.inlineImages = enrich.inlineImages;
+      mailOptions.attachments = enrich.attachments;
+      MailApp.sendEmail(to, ATTEND_CONFIRMATION.split("\n")[0].trim(), body, mailOptions);
+      result = "sent";
+    } catch (err) {
+      result = gkhnClassifySendError_(err);
+      logError("guard-recovery-email", "send outcome " + result + ": " + String(err), "attend", sid);
+    }
+    if (result === "sent") { gkhnFinishClaim_(sheet, sid, claim.owner, "SENT", ""); summary.sent++; }
+    else if (result === "not_sent") { gkhnFinishClaim_(sheet, sid, claim.owner, "FAILED", "QUOTA"); summary.failed++; }
+    else { gkhnFinishClaim_(sheet, sid, claim.owner, "UNKNOWN", "SEND_OUTCOME_UNKNOWN"); summary.unknown++; }
   });
   return summary;
+}
+
+/**
+ * R6.1: attendee PDF delivery. Editor only, run by the team on purpose for one
+ * submission. Sends the ticket PDF as an attachment only to the registrant
+ * email on the Ticket List. No link is created. Uses the same atomic claim.
+ * Status on channel "pdf": PDF_DELIVERED_TO_ATTENDEE, FAILED (not sent,
+ * retryable) or UNKNOWN (admin resolution). Admin regeneration (pdf_admin) is
+ * not changed.
+ */
+function gkhnDeliverPdfToAttendee(submissionId) {
+  var sid = String(submissionId || "");
+  if (!sid) return { delivered: false, reason: "NO_SUBMISSION_ID" };
+  var sheet = gkhnGuardSheet_("Delivery Log", GkhnSafeguards.DELIVERY_HEADERS);
+  var claim = gkhnClaimRecovery_(sheet, sid, "attendee_pdf");
+  if (!claim.claimed) return { delivered: false, reason: claim.reason };
+  var integrity = gkhnAllocationIntegrityForSubmission_(sid);
+  if (!integrity.ok) {
+    gkhnFinishClaim_(sheet, sid, claim.owner, "FAILED", "ALLOCATION_INTEGRITY");
+    return { delivered: false, reason: "ALLOCATION_INTEGRITY", problems: integrity.problems };
+  }
+  var tickets = gkhnFullTicketsForSubmission_(sid);
+  var to = tickets.length ? String(tickets[0].email || "") : "";
+  if (!to || !EMAIL_RE.test(to)) {
+    gkhnFinishClaim_(sheet, sid, claim.owner, "FAILED", "REGISTRANT_EMAIL_INVALID");
+    return { delivered: false, reason: "REGISTRANT_EMAIL_INVALID" };
+  }
+  var built = buildTicketEmail(tickets);
+  if (!(built.attachments && built.attachments.length)) {
+    gkhnFinishClaim_(sheet, sid, claim.owner, "FAILED", "PDF_NOT_BUILT");
+    return { delivered: false, reason: "PDF_NOT_BUILT" };
+  }
+  var result;
+  try {
+    var body = "Your ticket PDF for the God Knew Her Name March on Washington is attached.\n\nTicket numbers:\n" +
+      tickets.map(function (t) { return t.number + " - " + (t.event || "March and Rally"); }).join("\n");
+    MailApp.sendEmail(to, "Your ticket PDF: God Knew Her Name March on Washington", body,
+      { name: SENDER_NAME, attachments: built.attachments });
+    result = "sent";
+  } catch (err) {
+    result = gkhnClassifySendError_(err);
+    logError("guard-attendee-pdf", "send outcome " + result + ": " + String(err), "attend", sid);
+  }
+  if (result === "sent") { gkhnFinishClaim_(sheet, sid, claim.owner, "PDF_DELIVERED_TO_ATTENDEE", ""); return { delivered: true }; }
+  if (result === "not_sent") { gkhnFinishClaim_(sheet, sid, claim.owner, "FAILED", "QUOTA"); return { delivered: false, reason: "QUOTA" }; }
+  gkhnFinishClaim_(sheet, sid, claim.owner, "UNKNOWN", "SEND_OUTCOME_UNKNOWN");
+  return { delivered: false, reason: "UNKNOWN_NEEDS_ADMIN" };
 }
 
 // Compatibility name from the earlier draft; same behaviour.
@@ -537,14 +783,76 @@ function gkhnCountsMatch_(tickets, requested) {
   return vigil === requested.vigil && march === requested.march;
 }
 
+// Stored participation labels for a submission (Submissions column
+// "participation"; V5 joins multiple values with ", ").
+function gkhnStoredParticipation_(submissionId) {
+  var rows = gkhnSheetRows_("Submissions");
+  if (!rows.length) return null;
+  var h = rows[0].map(function (x) { return String(x || ""); });
+  var idc = h.indexOf("Submission ID"), pc = h.indexOf("participation");
+  if (idc < 0 || pc < 0) return null;
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][idc] || "") === String(submissionId)) return String(rows[i][pc] || "");
+  }
+  return null;
+}
+
+/**
+ * R4.1: full allocation-integrity validation, shared by stale-request
+ * reconciliation and by confirmation and PDF recovery.
+ * - Requested per-event quantities can be read from Submissions.
+ * - Per-event ticket counts match the requested quantities.
+ * - Ticket numbers have the V5 format and are unique in this submission and in
+ *   the whole Ticket List (GkhnSafeguards.checkAllocationIntegrity).
+ * - Every counted ticket is linked to this submission ID, and no ticket row of
+ *   this submission has a blank ticket number.
+ * - The stored participation labels equal the labels implied by the requested
+ *   quantities (blank labels do not match).
+ */
+function gkhnAllocationIntegrityForSubmission_(submissionId) {
+  var sid = String(submissionId || "");
+  var problems = [];
+  var req = gkhnRequestedQuantities_(sid);
+  if (!sid || !req.ok) return { ok: false, problems: ["REQUESTED_QUANTITIES_UNREADABLE"] };
+  var all = readTicketListRows(ticketListSheet());
+  var counts = {};
+  var mine = [];
+  all.forEach(function (r) {
+    if (r.number) counts[r.number] = (counts[r.number] || 0) + 1;
+    if (r.submissionId === sid) mine.push(r);
+  });
+  mine.forEach(function (r) {
+    if (!r.number) problems.push("TICKET_ROW_WITHOUT_NUMBER");
+  });
+  var base = GkhnSafeguards.checkAllocationIntegrity({ vigil: req.vigil, march: req.march },
+    mine.map(function (r) { return { number: r.number, event: r.event }; }),
+    { existingTicketNumbers: function () { return counts; } });
+  base.problems.forEach(function (p) { problems.push(p.code); });
+
+  var stored = gkhnStoredParticipation_(sid);
+  var canonical = [];
+  GkhnSafeguards.FREE_EVENTS.forEach(function (ev) { if (req[ev.key] > 0) canonical.push(ev.label); });
+  var storedText = stored === null ? "" : String(stored);
+  var found = canonical.filter(function (label) { return storedText.indexOf(label) >= 0; });
+  var remainder = storedText;
+  found.forEach(function (label) { remainder = remainder.split(label).join(""); });
+  remainder = remainder.replace(/[\s,]/g, "");
+  if (found.length !== canonical.length || remainder !== "") problems.push("PARTICIPATION_LABELS_MISMATCH");
+  return { ok: problems.length === 0, problems: problems };
+}
+
 /**
  * R4: bounded reconciliation of stale IN_PROGRESS ledger rows (editor only).
  * A row is stale when it has been IN_PROGRESS for at least 15 minutes (longer
  * than the Apps Script execution limit). For each stale row, at most 50 per run:
- * - Submissions RECEIVED and ticket counts match: COMPLETED. Delivery state is
- *   read from the Delivery Log, Resends and Errors.
- * - Submissions RECEIVED and ticket counts differ: ALLOCATION_MISMATCH (review;
- *   V5 issueMissingTickets handles a shortfall).
+ * - Submissions RECEIVED and full allocation integrity passes (R4.1): COMPLETED.
+ *   COMPLETED means allocation complete only.
+ * - Submissions RECEIVED and allocation integrity fails: ALLOCATION_MISMATCH
+ *   (review; V5 issueMissingTickets handles a shortfall).
+ * - R4.2: delivery is reconciled separately from allocation, from the Delivery
+ *   Log, Resends and Errors, and written to the ledger summary as
+ *   delivery.status: DELIVERED, DELIVERY_FAILED, DELIVERY_UNKNOWN or
+ *   NO_DELIVERY_RECORD. Allocation complete does not mean delivery complete.
  * - No Submissions row, V5 administrative recovery record exists: RECOVERY_PENDING.
  * - No Submissions row and no recovery record: FAILED_BEFORE_ALLOCATION.
  * - Ledger still holds its "guard-pending-" placeholder: RECOVERY_PENDING. V5
@@ -570,10 +878,10 @@ function gkhnReconcileStaleRequests() {
     var sub = gkhnSubmissionStatus_(sid);
     var recorded = sub.found && /^RECEIVED/.test(sub.status);
     var state;
+    var integrity = null;
     if (recorded) {
-      var tickets = gkhnFullTicketsForSubmission_(sid);
-      var req = gkhnRequestedQuantities_(sid);
-      state = (req.ok && gkhnCountsMatch_(tickets, req)) ? "COMPLETED" : "ALLOCATION_MISMATCH";
+      integrity = gkhnAllocationIntegrityForSubmission_(sid);
+      state = integrity.ok ? "COMPLETED" : "ALLOCATION_MISMATCH";
     } else if (gkhnHasAdminRecovery_(sid)) {
       state = "RECOVERY_PENDING";
     } else if (sid.indexOf("guard-pending-") === 0) {
@@ -586,7 +894,11 @@ function gkhnReconcileStaleRequests() {
     }
     sheet.getRange(i + 1, 3).setValue(state);
     sheet.getRange(i + 1, 6).setValue(services.now().toISOString());
-    sheet.getRange(i + 1, 7).setValue(JSON.stringify({ reconciled: true, delivery: gkhnDeliveryStateFor_(sid) }));
+    var delivery = gkhnDeliveryReconciliation_(sid);
+    sheet.getRange(i + 1, 7).setValue(JSON.stringify({ reconciled: true, allocation: state,
+      allocationProblems: integrity ? integrity.problems : [], delivery: delivery }));
+    if (delivery.status === "DELIVERED") summary.deliveryDelivered = (summary.deliveryDelivered || 0) + 1;
+    else summary.deliveryNotComplete = (summary.deliveryNotComplete || 0) + 1;
     if (state === "COMPLETED") summary.completed++;
     else if (state === "ALLOCATION_MISMATCH") summary.mismatch++;
     else if (state === "RECOVERY_PENDING") summary.recoveryPending++;
@@ -604,12 +916,78 @@ function gkhnDeliveryStateFor_(sid) {
 }
 
 /**
+ * R4.2: delivery reconciliation, separate from ticket allocation. Reads the
+ * Delivery Log (email, pdf, pdf_admin), the V5 Resends queue and the Errors
+ * sheet for one submission. Never sends anything.
+ * status:
+ * - DELIVERY_UNKNOWN: any UNKNOWN, SENDING or RECOVERY_IN_PROGRESS row. Needs
+ *   admin resolution.
+ * - DELIVERED: confirmation email SENT, and the attendee has the PDF (pdf SENT
+ *   or PDF_DELIVERED_TO_ATTENDEE).
+ * - DELIVERY_FAILED: email or attendee PDF FAILED, or an open Resends row.
+ * - NO_DELIVERY_RECORD: none of the three sources has a row.
+ */
+function gkhnDeliveryReconciliation_(sid) {
+  sid = String(sid || "");
+  var log = gkhnDeliveryStateFor_(sid);
+  var resends = gkhnSheetRows_("Resends").slice(1).filter(function (r) { return String(r[1] || "") === sid; })
+    .map(function (r) { return { reason: String(r[4] || ""), status: String(r[6] || "") }; });
+  var errors = gkhnSheetRows_("Errors").slice(1).filter(function (r) { return String(r[4] || "") === sid; })
+    .map(function (r) { return String(r[1] || ""); });
+  var openResends = resends.filter(function (r) { return !/^DONE$/i.test(r.status); });
+  var states = [log.email, log.pdf].filter(function (x) { return x !== undefined; });
+  var status;
+  if (states.some(function (x) { return x === "UNKNOWN" || x === "SENDING" || x === "RECOVERY_IN_PROGRESS"; })) status = "DELIVERY_UNKNOWN";
+  else if (log.email === "SENT" && (log.pdf === "SENT" || log.pdf === "PDF_DELIVERED_TO_ATTENDEE")) status = "DELIVERED";
+  else if (states.some(function (x) { return x === "FAILED"; }) || openResends.length) status = "DELIVERY_FAILED";
+  else if (!states.length && !resends.length && !errors.length) status = "NO_DELIVERY_RECORD";
+  else status = "DELIVERY_UNKNOWN";
+  return { status: status, deliveryLog: log, openResends: openResends.length, resends: resends.length, errorStages: errors };
+}
+
+/**
  * R8: the team marks an administrative recovery record as reconciled after it
  * has either entered the registration by hand or decided to discard it.
  * decision: "entered" (registration now in Submissions) or "discarded".
  * Only RECOVERY_PENDING rows can be released. "discarded" allows one new
  * attempt with the same request key; "entered" treats the key as completed.
  */
+/**
+ * R3.2: admin resolution of UNKNOWN delivery rows (editor only). The admin has
+ * checked the registrant mailbox or the mail logs.
+ * decision: "delivered" (the message arrived: SENT, or PDF_DELIVERED_TO_ATTENDEE
+ * for the pdf channel) or "not_delivered" (FAILED, so recovery may try again).
+ * Only UNKNOWN, SENDING and RECOVERY_IN_PROGRESS rows of the submission change.
+ */
+function gkhnResolveUnknownDelivery(submissionId, decision) {
+  var sid = String(submissionId || "");
+  var sheet = gkhnGuardSheet_("Delivery Log", GkhnSafeguards.DELIVERY_HEADERS);
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (err) { return "BUSY"; }
+  try {
+    var rows = gkhnDeliveryRowsFor_(sheet, sid);
+    var n = 0;
+    var t = new Date();
+    rows.forEach(function (r) {
+      if (r.channel === "pdf_admin") return;
+      if (["UNKNOWN", "SENDING", "RECOVERY_IN_PROGRESS"].indexOf(r.state) < 0) return;
+      var next;
+      if (decision === "delivered") next = r.channel === "pdf" ? "PDF_DELIVERED_TO_ATTENDEE" : "SENT";
+      else if (decision === "not_delivered") next = "FAILED";
+      else return;
+      sheet.getRange(r.row, 3).setValue(next);
+      sheet.getRange(r.row, 6).setValue("ADMIN_RESOLVED_" + decision.toUpperCase());
+      sheet.getRange(r.row, 7).setValue(t);
+      sheet.getRange(r.row, 8).setValue("");
+      n++;
+    });
+    if (decision !== "delivered" && decision !== "not_delivered") return "UNKNOWN DECISION";
+    return n ? "RESOLVED " + n : "NOT FOUND";
+  } finally {
+    try { lock.releaseLock(); } catch (ignore) {}
+  }
+}
+
 function gkhnResolveRecoveryPending(submissionId, decision) {
   var sheet = gkhnGuardSheet_("Idempotency Log", GkhnSafeguards.IDEMPOTENCY_HEADERS);
   var values = sheet.getDataRange().getValues();
