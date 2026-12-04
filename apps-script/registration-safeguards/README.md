@@ -22,7 +22,7 @@ Branch `gkhn-registration-safeguards`. Nothing here is deployed. The live Apps S
 | Safeguard | How |
 |---|---|
 | Request-level duplicate protection | Client idempotency key (`_idempotency_key`, added to the Attend page on this branch) with a derived fallback key; durable "Idempotency Log" ledger; replay returns the first result |
-| Concurrent registration safety | `LockService` script lock around ledger check and reservation; a held lock returns BUSY; an IN_PROGRESS request is not allocated again |
+| Concurrent registration safety | One `LockService` script lock is taken at reservation and held through the existing allocation until the outcome is recorded; other requests get BUSY meanwhile; a request left IN_PROGRESS is not allocated again and needs a manual check (no automatic recovery is built for it) |
 | Server-side ticket quantity validation | Only "0" to "6" per free event; 0/0 rejected; 7, negative, decimal, blank, omitted rejected; paid special events rejected on free registration |
 | Participation-label reconciliation | Server recomputes labels from quantities and rejects mismatches, duplicates, unknown and paid labels |
 | Allocation integrity | Issued tickets checked against per-event quantities, unique numbers, ticket number format and collisions with existing Ticket List numbers |

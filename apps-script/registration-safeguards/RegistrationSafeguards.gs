@@ -15,9 +15,13 @@
  *        var guard = GkhnSafeguards.beginRegistration(params, services);
  *      - guard.proceed === false: return guard.response (duplicate replay,
  *        validation error, honeypot, or busy). Do not allocate tickets.
- *      - guard.proceed === true: run the existing allocation and ticket
- *        rendering unchanged, then call
- *        GkhnSafeguards.completeRegistration(guard, outcome, services).
+ *      - guard.proceed === true: the script lock is still HELD. Run the existing
+ *        allocation unchanged, then call
+ *        GkhnSafeguards.completeRegistration(guard, outcome, services), which
+ *        releases the lock. Always call releaseGuardLock(services) in a finally
+ *        block so an unexpected error cannot leave the request unfinished.
+ *      Holding one lock from reservation through allocation means two
+ *      simultaneous registrations are processed one after another.
  *   2. A time-driven trigger calls GkhnSafeguards.retryFailedDeliveries(services).
  *
  * services (injected; real Apps Script objects in production, mocks in tests):
@@ -256,6 +260,7 @@ var GkhnSafeguards = (function () {
 
     var got = services.lock.tryLock(LOCK_WAIT_MS);
     if (!got) return { proceed: false, response: response('retry', 'BUSY_TRY_AGAIN') };
+    var keepLock = false;
     try {
       var fp = payloadFingerprint(params, services);
       var ledger = readLedger(services);
@@ -269,22 +274,26 @@ var GkhnSafeguards = (function () {
           return { proceed: false, duplicate: true, response: response('ok', 'DUPLICATE_REPLAY', cached) };
         }
         if (prior.state === 'IN_PROGRESS') {
-          // A previous attempt holds or lost the request mid-way. Do not allocate
-          // again; the recovery path reconciles IN_PROGRESS rows.
+          // An earlier attempt stopped between reservation and outcome recording.
+          // Do not allocate again. No automatic recovery is built for this state:
+          // an administrator checks the Submissions and Ticket List sheets for
+          // this submission ID and sets the ledger state by hand.
           return { proceed: false, response: response('retry', 'REQUEST_IN_PROGRESS', { submissionId: prior.submissionId }) };
         }
         if (prior.state === 'FAILED_BEFORE_ALLOCATION') {
           // Nothing was allocated; allow this retry to proceed on the same row.
           updateLedger(services, prior, 'IN_PROGRESS');
-          return { proceed: true, submissionId: prior.submissionId, context: { key: rk.key, quantities: tickets.quantities, participation: canonical } };
+          keepLock = true;
+          return { proceed: true, submissionId: prior.submissionId, context: { key: rk.key, quantities: tickets.quantities, participation: canonical, lockHeld: true, keySource: rk.source } };
         }
         return { proceed: false, response: response('retry', 'REQUEST_NEEDS_REVIEW', { submissionId: prior.submissionId }) };
       }
       var submissionId = 'SUB-' + services.uuid();
       appendLedger(services, rk.key, submissionId, 'IN_PROGRESS', fp);
-      return { proceed: true, submissionId: submissionId, context: { key: rk.key, quantities: tickets.quantities, participation: canonical } };
+      keepLock = true; // released by completeRegistration or releaseGuardLock
+      return { proceed: true, submissionId: submissionId, context: { key: rk.key, quantities: tickets.quantities, participation: canonical, lockHeld: true, keySource: rk.source } };
     } finally {
-      services.lock.releaseLock();
+      if (!keepLock) services.lock.releaseLock();
     }
   }
 
@@ -301,8 +310,11 @@ var GkhnSafeguards = (function () {
   function completeRegistration(guard, outcome, services) {
     if (!guard || !guard.proceed) throw new Error('completeRegistration called without a reserved request');
     outcome = outcome || {};
-    var got = services.lock.tryLock(LOCK_WAIT_MS);
-    if (!got) throw new Error('Could not acquire lock to record outcome');
+    var acquiredHere = false;
+    if (!(guard.context && guard.context.lockHeld)) {
+      acquiredHere = services.lock.tryLock(LOCK_WAIT_MS);
+      if (!acquiredHere) throw new Error('Could not acquire lock to record outcome');
+    }
     try {
       var ledger = readLedger(services);
       var entry = ledger[guard.context.key];
@@ -322,6 +334,15 @@ var GkhnSafeguards = (function () {
       if (integrity.ok) cacheResult(services, guard.context.key, safe);
       return { state: integrity.ok ? 'COMPLETED' : 'ALLOCATION_MISMATCH', integrity: integrity };
     } finally {
+      if (guard.context) guard.context.lockHeld = false;
+      services.lock.releaseLock();
+    }
+  }
+
+  /** Release the lock kept by a reserved request if completeRegistration was not reached. */
+  function releaseGuardLock(guard, services) {
+    if (guard && guard.context && guard.context.lockHeld) {
+      guard.context.lockHeld = false;
       services.lock.releaseLock();
     }
   }
@@ -443,6 +464,7 @@ var GkhnSafeguards = (function () {
     validateContact: validateContact,
     beginRegistration: beginRegistration,
     completeRegistration: completeRegistration,
+    releaseGuardLock: releaseGuardLock,
     checkAllocationIntegrity: checkAllocationIntegrity,
     retryFailedDeliveries: retryFailedDeliveries,
     maskEmail: maskEmail,

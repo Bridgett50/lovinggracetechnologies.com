@@ -164,14 +164,37 @@ test('concurrency: overlapping retry of an in-progress request does not allocate
   const p = attend({ _idempotency_key: 'synthetic-key-0000000005' });
   const g1 = S.beginRegistration(p, services); // reserved, allocation not finished yet
   assert.equal(g1.proceed, true);
+  assert.equal(services.lock.held, true, 'lock stays held from reservation through allocation');
   const g2 = S.beginRegistration(p, services); // retry arrives meanwhile
   assert.equal(g2.proceed, false);
-  assert.equal(g2.response.code, 'REQUEST_IN_PROGRESS');
+  assert.equal(g2.response.code, 'BUSY_TRY_AGAIN');
   existing.allocate(p, g1.submissionId);
   S.completeRegistration(g1, { allocated: true, tickets: [{ number: 'GKHN-000018', event: 'Prayer Vigil' }, { number: 'GKHN-000019', event: 'March and Rally' }, { number: 'GKHN-000020', event: 'March and Rally' }], email: 'sent', pdf: 'generated' }, services);
+  assert.equal(services.lock.held, false, 'lock released after outcome recorded');
   const g3 = S.beginRegistration(p, services);
   assert.equal(g3.response.code, 'DUPLICATE_REPLAY');
   assert.equal(existing.tickets.rows.length, 4);
+});
+
+test('concurrency: a request abandoned after reservation is not allocated again', () => {
+  const { services, existing } = setup();
+  const p = attend({ _idempotency_key: 'synthetic-key-0000000014' });
+  const g1 = S.beginRegistration(p, services);
+  S.releaseGuardLock(g1, services); // execution ended unexpectedly before outcome recording
+  assert.equal(services.lock.held, false);
+  const g2 = S.beginRegistration(p, services);
+  assert.equal(g2.proceed, false);
+  assert.equal(g2.response.code, 'REQUEST_IN_PROGRESS');
+  assert.equal(existing.tickets.rows.length, 1);
+});
+
+test('concurrency: a different request waits while another holds the lock through allocation', () => {
+  const { services } = setup();
+  const g1 = S.beginRegistration(attend({ _idempotency_key: 'synthetic-key-0000000015' }), services);
+  assert.equal(g1.proceed, true);
+  const other = S.beginRegistration(attend({ email: 'other.synthetic@example.test', _idempotency_key: 'synthetic-key-0000000016' }), services);
+  assert.equal(other.response.code, 'BUSY_TRY_AGAIN');
+  S.releaseGuardLock(g1, services);
 });
 
 test('concurrency: many sequential distinct requests get unique ticket numbers', () => {
