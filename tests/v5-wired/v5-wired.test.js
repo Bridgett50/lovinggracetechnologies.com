@@ -812,3 +812,20 @@ test('R8.1: an exception from V5 after it wrote an admin recovery record keeps R
   assert.equal(submissions(w).length, 0, 'retry not processed');
   assert.match(pageText(out), /Something went wrong/);
 });
+
+test('R3.2: UNKNOWN delivery rows change only by admin resolution', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  const orig = w.sandbox.MailApp.sendEmail;
+  w.sandbox.MailApp.sendEmail = function (to) { if (String(to) === 'synthetic1@example.test') throw new Error('synthetic mail failure'); return orig.apply(this, arguments); };
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-resolve-000001' }));
+  w.sandbox.MailApp.sendEmail = function (to) { if (String(to) === 'synthetic1@example.test') throw new Error('synthetic timeout after send'); return orig.apply(this, arguments); };
+  w.sandbox.gkhnRecoverFailedConfirmations();
+  assert.deepEqual(deliveryMap(w), { email: 'UNKNOWN', pdf: 'UNKNOWN' });
+  const sid = sidOfFirstSubmission(w);
+  assert.equal(w.sandbox.gkhnResolveUnknownDelivery(sid, 'maybe'), 'UNKNOWN DECISION');
+  assert.equal(w.sandbox.gkhnResolveUnknownDelivery(sid, 'not_delivered'), 'RESOLVED 2');
+  assert.deepEqual(deliveryMap(w), { email: 'FAILED', pdf: 'FAILED' });
+  w.sandbox.MailApp.sendEmail = orig;
+  const s = w.sandbox.gkhnRecoverFailedConfirmations();
+  assert.equal(s.sent, 1, 'after admin says not delivered, recovery may send');
+});

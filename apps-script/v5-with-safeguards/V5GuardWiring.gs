@@ -952,6 +952,42 @@ function gkhnDeliveryReconciliation_(sid) {
  * Only RECOVERY_PENDING rows can be released. "discarded" allows one new
  * attempt with the same request key; "entered" treats the key as completed.
  */
+/**
+ * R3.2: admin resolution of UNKNOWN delivery rows (editor only). The admin has
+ * checked the registrant mailbox or the mail logs.
+ * decision: "delivered" (the message arrived: SENT, or PDF_DELIVERED_TO_ATTENDEE
+ * for the pdf channel) or "not_delivered" (FAILED, so recovery may try again).
+ * Only UNKNOWN, SENDING and RECOVERY_IN_PROGRESS rows of the submission change.
+ */
+function gkhnResolveUnknownDelivery(submissionId, decision) {
+  var sid = String(submissionId || "");
+  var sheet = gkhnGuardSheet_("Delivery Log", GkhnSafeguards.DELIVERY_HEADERS);
+  var lock = LockService.getScriptLock();
+  try { lock.waitLock(20000); } catch (err) { return "BUSY"; }
+  try {
+    var rows = gkhnDeliveryRowsFor_(sheet, sid);
+    var n = 0;
+    var t = new Date();
+    rows.forEach(function (r) {
+      if (r.channel === "pdf_admin") return;
+      if (["UNKNOWN", "SENDING", "RECOVERY_IN_PROGRESS"].indexOf(r.state) < 0) return;
+      var next;
+      if (decision === "delivered") next = r.channel === "pdf" ? "PDF_DELIVERED_TO_ATTENDEE" : "SENT";
+      else if (decision === "not_delivered") next = "FAILED";
+      else return;
+      sheet.getRange(r.row, 3).setValue(next);
+      sheet.getRange(r.row, 6).setValue("ADMIN_RESOLVED_" + decision.toUpperCase());
+      sheet.getRange(r.row, 7).setValue(t);
+      sheet.getRange(r.row, 8).setValue("");
+      n++;
+    });
+    if (decision !== "delivered" && decision !== "not_delivered") return "UNKNOWN DECISION";
+    return n ? "RESOLVED " + n : "NOT FOUND";
+  } finally {
+    try { lock.releaseLock(); } catch (ignore) {}
+  }
+}
+
 function gkhnResolveRecoveryPending(submissionId, decision) {
   var sheet = gkhnGuardSheet_("Idempotency Log", GkhnSafeguards.IDEMPOTENCY_HEADERS);
   var values = sheet.getDataRange().getValues();
