@@ -218,6 +218,9 @@
 <input type="hidden" name="_idempotency_key" id="att-idempotency-key" value="">
 <p id="att-error" class="registration-error" role="alert" hidden>Select at least one free ticket to continue.</p><button class="btn primary" type="submit">Register</button>
 </form>
+<div class="btn-row" id="att-start-new-row" hidden>
+<button class="btn gold-outline" type="button" id="att-start-new">Start a new registration</button>
+</div>
 </section>
 </div>
 <script>
@@ -225,13 +228,16 @@
    R2: the key belongs to one registration attempt.
    - A retry of the same attempt keeps the key: a reload, a back/forward return
      (including from the ticket page), or a retry after an error.
-   - A deliberate new registration gets a new key: a fresh navigation to this
-     page (for example "Continue to the march site", which opens attend/?sent=1,
-     or the site menu), a new tab or window, or after a confirmed success. */
+   - "Start a new registration" issues a new key and clears the form. A fresh
+     navigation to this page (for example Continue to the march site, which
+     opens attend/?sent=1, or the site menu), a new tab or window, or a
+     confirmed success also starts a new key. */
 (function () {
   var input = document.getElementById("att-idempotency-key");
   if (!input) return;
   var KEY = "gkhn-attend-idempotency-key";
+  var startNew = document.getElementById("att-start-new");
+  var startNewRow = document.getElementById("att-start-new-row");
   function newKey() {
     if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
     var s = "";
@@ -248,10 +254,17 @@
     } catch (e) {}
     return "navigate";
   }
+  function showStartNew() {
+    if (startNewRow) startNewRow.hidden = false;
+  }
+  function hideStartNew() {
+    if (startNewRow) startNewRow.hidden = true;
+  }
   var store = null;
   try { store = window.sessionStorage; } catch (e) { store = null; }
   var sent = window.location.search.indexOf("sent=1") >= 0;
-  var freshNavigation = navType() === "navigate";
+  var type = navType();
+  var freshNavigation = type === "navigate";
   var key = "";
   try { key = store ? (store.getItem(KEY) || "") : ""; } catch (e) { key = ""; }
   if (sent || freshNavigation || !/^[A-Za-z0-9_-]{16,80}$/.test(key)) {
@@ -259,8 +272,41 @@
     try { if (store) store.setItem(KEY, key); } catch (e) {}
   }
   input.value = key;
+  if (sent || type === "back_forward") showStartNew();
   if (input.form) {
     input.form.addEventListener("submit", function () { input.value = key; });
+  }
+  window.addEventListener("pageshow", function (ev) {
+    if (ev.persisted || navType() === "back_forward") showStartNew();
+  });
+  if (startNew) {
+    startNew.addEventListener("click", function () {
+      key = newKey();
+      try { if (store) store.setItem(KEY, key); } catch (e) {}
+      var form = input.form;
+      if (form) {
+        form.reset();
+        var submit = form.querySelector("button[type=submit]");
+        if (submit) submit.disabled = false;
+      }
+      input.value = key;
+      var note = document.getElementById("form-sent");
+      if (note) note.hidden = true;
+      function fireChange(el) {
+        if (!el) return;
+        var ev;
+        try { ev = new Event("change", { bubbles: true }); } catch (err) {
+          ev = document.createEvent("Event");
+          ev.initEvent("change", true, true);
+        }
+        el.dispatchEvent(ev);
+      }
+      fireChange(document.getElementById("att-tickets-vigil"));
+      fireChange(document.getElementById("att-tickets-march"));
+      hideStartNew();
+      var name = document.getElementById("att-name");
+      if (name && name.focus) name.focus();
+    });
   }
 })();
 </script>

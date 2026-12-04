@@ -127,6 +127,35 @@ for (const engine of engines) {
     });
   });
 
+  test(`${name}: Start a new registration renews the attempt key; a back return without it keeps the key`, async () => {
+    await withPage(engine, {}, async (page) => {
+      await page.goto(origin + BASE + 'attend/');
+      const key1 = await page.inputValue('#att-idempotency-key');
+      assert.match(key1, /^[A-Za-z0-9_-]{16,80}$/);
+      const startNew = page.getByRole('button', { name: 'Start a new registration' });
+      assert.equal(await startNew.isVisible(), false, 'button hidden on a fresh visit');
+      await page.fill('#att-name', 'Synthetic Tester');
+      await page.goto(origin + BASE + 'contact/');
+      await page.goBack();
+      await page.waitForSelector('#att-idempotency-key', { state: 'attached' });
+      const key2 = await page.inputValue('#att-idempotency-key');
+      assert.equal(key2, key1, 'back return without the button keeps the key');
+      assert.equal(await startNew.isVisible(), true, 'button visible after back return');
+      await page.fill('#att-name', 'Synthetic Tester');
+      await page.fill('#att-email', 'synthetic.tester@example.test');
+      await startNew.click();
+      const key3 = await page.inputValue('#att-idempotency-key');
+      assert.notEqual(key3, key1, 'button renews the attempt key');
+      assert.match(key3, /^[A-Za-z0-9_-]{16,80}$/);
+      assert.equal(await page.inputValue('#att-name'), '', 'button clears the form');
+      assert.equal(await page.inputValue('#att-email'), '', 'email cleared');
+      await page.goto(origin + BASE + 'attend/?sent=1');
+      await page.waitForSelector('#att-idempotency-key', { state: 'attached' });
+      assert.equal(await startNew.isVisible(), true, 'button visible after a confirmed submission');
+      evidence.runs.push({ browser: name, check: 'start new registration renews key; back without it keeps key', result: 'PASS' });
+    });
+  });
+
   test(`${name}: mobile menu keyboard controls`, async () => {
     await withPage(engine, { viewport: { width: 375, height: 812 }, isMobile: name !== 'firefox', hasTouch: true }, async (page) => {
       await page.goto(origin + BASE + 'attend/');
