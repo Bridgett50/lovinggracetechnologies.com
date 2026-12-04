@@ -109,7 +109,17 @@ for (const engine of engines) {
       assert.match(key1, /^[A-Za-z0-9_-]{16,80}$/);
       await page.reload();
       const key2 = await page.inputValue('#att-idempotency-key');
-      assert.equal(key2, key1, 'reload reuses key');
+      const nav = await page.evaluate(() => ({
+        timing: (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type || '',
+        legacy: (performance.navigation && performance.navigation.type)
+      }));
+      // Firefox can report PerformanceNavigationTiming.type as "navigate" on a
+      // reload. The page must still keep the key, using the legacy type when it
+      // says reload. This assertion covers Firefox, Chromium and WebKit.
+      assert.equal(key2, key1, 'reload reuses key (timing=' + nav.timing + ', legacy=' + nav.legacy + ')');
+      await page.reload();
+      const key2b = await page.inputValue('#att-idempotency-key');
+      assert.equal(key2b, key1, 'a second reload still reuses the key');
       await page.fill('#att-name', 'Synthetic Tester');
       await page.fill('#att-email', 'synthetic.tester@example.test');
       await page.fill('#att-city', 'Testville');
