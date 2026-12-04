@@ -22,8 +22,8 @@
   "gathering_end": "2027-10-24",
   "activities": [
     {
-      "id": "arrival-and-credentials",
-      "name": "Setup, Arrival and Credentials",
+      "id": "attendee-arrival",
+      "name": "Attendee Arrival",
       "date": "2027-10-21",
       "start": null,
       "end": null,
@@ -64,7 +64,6 @@
       "start": null,
       "end": null,
       "venue": null,
-      "note": "Evening",
       "status": "details_to_be_announced",
       "source": "organizer_directed"
     },
@@ -82,14 +81,6 @@
       "id": "attendees-travel-home",
       "name": "Attendees Travel Home",
       "date": "2027-10-24",
-      "status": "scheduled",
-      "source": "organizer_directed"
-    },
-    {
-      "id": "teardown",
-      "name": "Crew teardown",
-      "date": "2027-10-24",
-      "end": "2027-10-24T18:00:00-04:00",
       "status": "scheduled",
       "source": "organizer_directed"
     }

@@ -32,7 +32,7 @@
 <a class="skip" href="#content">Skip to content</a>
 <header class="site-header">
 <div class="wrap header-in">
-<a class="brand" href="../." aria-label="God Knew Her Name March on Washington — home">
+<a class="brand" href="../.">
 <img class="brand-tree" src="../assets/phoenix-tree.png" alt="" width="1254" height="1254">
 <span class="wordmark"><span class="wm-1">God Knew <span class="wm-em">Her Name</span></span>
 <span class="wm-2">March on Washington</span>
@@ -200,17 +200,6 @@
 <p><a href="../privacy/">Privacy</a></p>
 </div>
 </footer>
-<script>
-(function () {
-  var forms = document.querySelectorAll("form.march-form");
-  for (var i = 0; i < forms.length; i++) {
-    forms[i].addEventListener("submit", function (ev) {
-      var btn = ev.target.querySelector("button[type=submit]");
-      if (btn) { btn.disabled = true; }
-    });
-  }
-})();
-</script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {

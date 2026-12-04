@@ -32,7 +32,7 @@
 <a class="skip" href="#content">Skip to content</a>
 <header class="site-header">
 <div class="wrap header-in">
-<a class="brand" href="../." aria-label="God Knew Her Name March on Washington — home">
+<a class="brand" href="../.">
 <img class="brand-tree" src="../assets/phoenix-tree.png" alt="" width="1254" height="1254">
 <span class="wordmark"><span class="wm-1">God Knew <span class="wm-em">Her Name</span></span>
 <span class="wm-2">March on Washington</span>
@@ -215,10 +215,102 @@
 <input type="hidden" name="_form" value="attend">
 <input type="hidden" name="_token" value="gkhn-site-form-v1">
 <input type="hidden" name="_next" value="https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/attend/?sent=1">
+<input type="hidden" name="_idempotency_key" id="att-idempotency-key" value="">
 <p id="att-error" class="registration-error" role="alert" hidden>Select at least one free ticket to continue.</p><button class="btn primary" type="submit">Register</button>
 </form>
+<div class="btn-row" id="att-start-new-row" hidden>
+<button class="btn gold-outline" type="button" id="att-start-new">Start a new registration</button>
+</div>
 </section>
 </div>
+<script>
+/* Request-level duplicate protection (proposed, branch gkhn-registration-safeguards).
+   R2: the key belongs to one registration attempt and is kept in sessionStorage.
+   - On load, a stored valid key is reused. A new key is minted only when none
+     is stored (a first visit in this tab) or when the visitor clicks
+     "Start a new registration".
+   - Navigation type is not used to decide whether to mint a key. Firefox can
+     report a reload as a normal visit on both PerformanceNavigationTiming.type
+     and performance.navigation.type.
+   - Navigation type is used only for button visibility: a back/forward return
+     shows "Start a new registration". So does ?sent=1. A first visit hides it.
+   - The button issues a new key, resets the form, and hides itself. */
+(function () {
+  var input = document.getElementById("att-idempotency-key");
+  if (!input) return;
+  var KEY = "gkhn-attend-idempotency-key";
+  var startNew = document.getElementById("att-start-new");
+  var startNewRow = document.getElementById("att-start-new-row");
+  function newKey() {
+    if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
+    var s = "";
+    for (var i = 0; i < 32; i++) s += Math.floor(Math.random() * 16).toString(16);
+    return s;
+  }
+  // Used only to show "Start a new registration" after a back/forward return.
+  // Never used to decide whether to mint a new attempt key.
+  function navType() {
+    try {
+      if (window.performance && window.performance.navigation && window.performance.navigation.type === 2) return "back_forward";
+      var n = window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType("navigation")[0];
+      if (n && n.type === "back_forward") return "back_forward";
+    } catch (e) {}
+    return "other";
+  }
+  function showStartNew() {
+    if (startNewRow) startNewRow.hidden = false;
+  }
+  function hideStartNew() {
+    if (startNewRow) startNewRow.hidden = true;
+  }
+  var store = null;
+  try { store = window.sessionStorage; } catch (e) { store = null; }
+  var sent = window.location.search.indexOf("sent=1") >= 0;
+  var key = "";
+  try { key = store ? (store.getItem(KEY) || "") : ""; } catch (e) { key = ""; }
+  if (!/^[A-Za-z0-9_-]{16,80}$/.test(key)) {
+    key = newKey();
+    try { if (store) store.setItem(KEY, key); } catch (e) {}
+  }
+  input.value = key;
+  if (sent || navType() === "back_forward") showStartNew();
+  if (input.form) {
+    input.form.addEventListener("submit", function () { input.value = key; });
+  }
+  window.addEventListener("pageshow", function (ev) {
+    if (ev.persisted || navType() === "back_forward") showStartNew();
+  });
+  if (startNew) {
+    startNew.addEventListener("click", function () {
+      key = newKey();
+      try { if (store) store.setItem(KEY, key); } catch (e) {}
+      var form = input.form;
+      if (form) {
+        form.reset();
+        var submit = form.querySelector("button[type=submit]");
+        if (submit) submit.disabled = false;
+      }
+      input.value = key;
+      var note = document.getElementById("form-sent");
+      if (note) note.hidden = true;
+      function fireChange(el) {
+        if (!el) return;
+        var ev;
+        try { ev = new Event("change", { bubbles: true }); } catch (err) {
+          ev = document.createEvent("Event");
+          ev.initEvent("change", true, true);
+        }
+        el.dispatchEvent(ev);
+      }
+      fireChange(document.getElementById("att-tickets-vigil"));
+      fireChange(document.getElementById("att-tickets-march"));
+      hideStartNew();
+      var name = document.getElementById("att-name");
+      if (name && name.focus) name.focus();
+    });
+  }
+})();
+</script>
 <script>
 (function () {
   if (window.location.search.indexOf("sent=1") < 0) return;
@@ -253,17 +345,6 @@
 <p><a href="../privacy/">Privacy</a></p>
 </div>
 </footer>
-<script>
-(function () {
-  var forms = document.querySelectorAll("form.march-form");
-  for (var i = 0; i < forms.length; i++) {
-    forms[i].addEventListener("submit", function (ev) {
-      var btn = ev.target.querySelector("button[type=submit]");
-      if (btn) { btn.disabled = true; }
-    });
-  }
-})();
-</script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
