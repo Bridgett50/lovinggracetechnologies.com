@@ -847,6 +847,34 @@ test('R6.1: if privacy cannot be confirmed, the generated file is trashed, the r
   assert.equal(recovered[0].trashed, true, 'unconfirmed file was trashed');
   assert.equal(visitorMails(w, 'synthetic1@example.test').length, before, 'nothing sent to the attendee');
   assert.ok(filesBefore <= w.driveFiles.length);
+  const admin = delivery(w).find((r) => String(r[1]) === 'pdf_admin');
+  assert.equal(String(admin[5]), 'PDF_PRIVACY_UNCONFIRMED');
+  const details = rows(w, 'Errors').map((r) => String(r[2]));
+  assert.ok(details.some((d) => d.indexOf('the generated file was trashed') >= 0));
+});
+
+test('R6.1: if the unconfirmed file cannot be trashed, the log says it may remain and the status stays PDF_PRIVACY_UNCONFIRMED', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  w.state.pdfMode = 'fail';
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-pdf-trash-00001' }));
+  w.state.pdfMode = 'ok';
+  w.state.sharingMode = 'fail';
+  w.state.trashMode = 'fail';
+  const before = visitorMails(w, 'synthetic1@example.test').length;
+  const summary = w.sandbox.gkhnRecoverFailedConfirmations();
+  assert.equal(summary.pdfRegenerated, 0);
+  assert.equal(summary.pdfPrivacyUnconfirmed, 1);
+  assert.deepEqual(deliveryMap(w), { email: 'SENT', pdf: 'FAILED', pdf_admin: 'PDF_PRIVACY_UNCONFIRMED' });
+  const admin = delivery(w).find((r) => String(r[1]) === 'pdf_admin');
+  assert.equal(String(admin[5]), 'PDF_TRASH_FAILED', 'row notes that trash failed');
+  const recovered = w.driveFiles.filter((f) => String(f.name || '').indexOf('GKHN-recovered-tickets-') === 0);
+  assert.equal(recovered.length, 1);
+  assert.notEqual(recovered[0].trashed, true, 'file was not trashed');
+  const details = rows(w, 'Errors').map((r) => String(r[2]));
+  assert.ok(details.some((d) => d.indexOf('could not be trashed and may remain') >= 0), 'log says the file may remain');
+  assert.ok(details.every((d) => d.indexOf('the generated file was trashed') < 0), 'log does not claim the file was trashed');
+  assert.ok(details.some((d) => String(d).indexOf('synthetic trash failure') >= 0), 'Errors row for the trash failure is kept');
+  assert.equal(visitorMails(w, 'synthetic1@example.test').length, before, 'nothing sent to the attendee');
 });
 
 // ---------------- R8.1 ----------------

@@ -59,7 +59,7 @@ function loadProject(dir, options) {
   const driveFiles = [];
   const sharing = [];
   const trashed = [];
-  const state = { mailMode: 'ok', quota: 100, pdfMode: 'ok', sharingMode: 'ok' };
+  const state = { mailMode: 'ok', quota: 100, pdfMode: 'ok', sharingMode: 'ok', trashMode: 'ok' };
 
   const MailApp = {
     sendEmail(a, b, c, d) {
@@ -72,7 +72,7 @@ function loadProject(dir, options) {
   const fileObj = (id, content) => ({
     getId: () => id,
     setName(name) { const f = driveFiles.find((x) => x.id === id); if (f) f.name = name; return this; },
-    setTrashed() { const f = driveFiles.find((x) => x.id === id); if (f) f.trashed = true; trashed.push(id); return this; },
+    setTrashed() { if (state.trashMode === 'fail') throw new Error('synthetic trash failure'); const f = driveFiles.find((x) => x.id === id); if (f) f.trashed = true; trashed.push(id); return this; },
     setSharing(access, permission) {
       if (state.sharingMode === 'fail') throw new Error('synthetic sharing failure');
       sharing.push({ id, access, permission });

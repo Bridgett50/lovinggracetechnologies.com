@@ -689,11 +689,13 @@ function gkhnRecoverFailedConfirmations() {
 
     if (purpose === "pdf_admin") {
       // Never emails the attendee. The PDF is saved for the team only when
-      // privacy is confirmed. Otherwise the file is trashed and the row is
-      // not marked PDF_REGENERATED_FOR_TEAM.
+      // privacy is confirmed. Otherwise the row is not marked
+      // PDF_REGENERATED_FOR_TEAM. The trash helper's return value decides
+      // whether the log says the file was trashed or that it may remain.
       var pdfOnlyBuild = buildTicketEmail(tickets);
       var saved = null;
       var privateOk = false;
+      var trashed = false;
       if (pdfOnlyBuild.attachments && pdfOnlyBuild.attachments.length) {
         try {
           saved = DriveApp.createFile(pdfOnlyBuild.attachments[0]);
@@ -703,7 +705,7 @@ function gkhnRecoverFailedConfirmations() {
           logError("guard-recovery-pdf-save", String(err), "attend", sid);
         }
       }
-      if (saved && !privateOk) gkhnTrashUnconfirmedDriveFile_(saved, sid);
+      if (saved && !privateOk) trashed = gkhnTrashUnconfirmedDriveFile_(saved, sid);
       var adminState, errClass, note;
       if (privateOk) {
         adminState = "PDF_REGENERATED_FOR_TEAM";
@@ -712,8 +714,10 @@ function gkhnRecoverFailedConfirmations() {
         summary.pdfRegenerated++;
       } else if (saved) {
         adminState = "PDF_PRIVACY_UNCONFIRMED";
-        errClass = "PDF_PRIVACY_UNCONFIRMED";
-        note = "PDF privacy could not be confirmed; the generated file was trashed; nothing was sent to the attendee";
+        errClass = trashed ? "PDF_PRIVACY_UNCONFIRMED" : "PDF_TRASH_FAILED";
+        note = trashed
+          ? "PDF privacy could not be confirmed; the generated file was trashed; nothing was sent to the attendee"
+          : "PDF privacy could not be confirmed; the generated file could not be trashed and may remain; nothing was sent to the attendee";
         summary.pdfPrivacyUnconfirmed = (summary.pdfPrivacyUnconfirmed || 0) + 1;
         summary.failed++;
       } else {
