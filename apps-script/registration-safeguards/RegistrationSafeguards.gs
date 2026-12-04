@@ -173,6 +173,8 @@ var GkhnSafeguards = (function () {
   // its normalized content fingerprint. Within the window a repeat with the same
   // content is treated as a retry of the earlier attempt. After the window the
   // same content is a new registration, so there is no indefinite suppression.
+  // Current default: 10 minutes. This is the only copy of that duration; change
+  // this one named constant to adjust the window.
   var NOKEY_WINDOW_MS = 10 * 60 * 1000;
   // R2: the request key is the client attempt key only. It is scoped to one
   // registration attempt: kept for retries of that attempt, renewed by the
@@ -386,7 +388,7 @@ var GkhnSafeguards = (function () {
       updateLedger(services, entry, integrity.ok ? 'COMPLETED' : 'ALLOCATION_MISMATCH', JSON.stringify({ tickets: (outcome.tickets || []).length, integrity: integrity.ok }));
       recordDelivery(services, guard.submissionId, 'email', outcome.email === 'sent' ? 'SENT' : (outcome.email === 'unknown' ? 'UNKNOWN' : 'FAILED'));
       if (outcome.pdf && outcome.pdf !== 'not_applicable') {
-        recordDelivery(services, guard.submissionId, 'pdf', outcome.pdf === 'generated' ? 'SENT' : 'FAILED');
+        recordDelivery(services, guard.submissionId, 'pdf', outcome.pdf === 'generated' ? 'SENT' : (outcome.pdf === 'unknown' ? 'UNKNOWN' : 'FAILED'));
       }
       var safe = sanitizeResult(outcome.result || {});
       safe.submissionId = guard.submissionId;
@@ -527,7 +529,8 @@ var GkhnSafeguards = (function () {
     checkAllocationIntegrity: checkAllocationIntegrity,
     retryFailedDeliveries: retryFailedDeliveries,
     maskEmail: maskEmail,
-    sanitizeCell: sanitizeCell
+    sanitizeCell: sanitizeCell,
+    NOKEY_WINDOW_MS: NOKEY_WINDOW_MS
   };
 })();
 

@@ -348,18 +348,23 @@ function gkhnGuardExit_(ctx, out, observe, threw) {
   var visitorMails = obs.mails.filter(function (m) { return ctx.email && m.to.toLowerCase() === ctx.email.toLowerCase(); });
   if (visitorMails.length) {
     var okMail = visitorMails.filter(function (m) { return m.ok; });
-    email = okMail.length ? "sent" : "failed";
-    pdf = okMail.some(function (m) { return m.attachments; }) ? "generated" : "failed";
+    if (okMail.length) {
+      email = "sent";
+      pdf = okMail.some(function (m) { return m.attachments; }) ? "generated" : "failed";
+    } else {
+      // R3.2: V5's visitor confirmation threw. Classify with gkhnClassifySendError_.
+      // A quota refusal known to have happened before the send stays FAILED.
+      // Any other exception (including a timeout after the send call) is UNKNOWN
+      // and is never auto-resent.
+      var errText = "";
+      visitorMails.forEach(function (m) { if (m.error) errText = String(m.error); });
+      if (!errText) errText = gkhnConfirmationErrorText_(sid);
+      if (gkhnClassifySendError_(errText) === "not_sent") { email = "failed"; pdf = "failed"; }
+      else { email = "unknown"; pdf = "unknown"; }
+    }
   } else {
-    // No visitor email observed. If V5 queued a resend or logged a quota or
-    // confirmation failure for this submission, the email was not sent.
-    var resends = gkhnSheetRows_("Resends");
-    var queued = resends.some(function (r) { return String(r[1] || "") === sid; });
-    var errors = gkhnSheetRows_("Errors");
-    var failed = errors.some(function (r) {
-      return String(r[4] || "") === sid && /^(confirmation-failed|quota)$/.test(String(r[1] || ""));
-    });
-    if (queued || failed) { email = "failed"; pdf = "failed"; }
+    var classified = gkhnClassifyUnobservedSend_(sid);
+    if (classified) { email = classified; pdf = classified; }
     else if (!recorded) { email = "not_applicable"; pdf = "not_applicable"; }
   }
 
@@ -546,6 +551,31 @@ function gkhnFinishClaim_(sheet, sid, owner, newState, errorClass) {
 // - "not_sent": the service refused before sending (daily quota exhausted).
 // - "unknown": anything else (exception, timeout, ambiguous). The message may
 //   have been accepted, so it is never retried automatically.
+// Error text from a V5 "confirmation-failed" Errors row for this submission.
+function gkhnConfirmationErrorText_(sid) {
+  var text = "";
+  gkhnSheetRows_("Errors").forEach(function (r) {
+    if (String(r[4] || "") === sid && String(r[1] || "") === "confirmation-failed") text = String(r[2] || "");
+  });
+  return text;
+}
+
+// Classify a send that V5 did not observe as a visitor mail. Returns
+// "failed", "unknown", or "" if there is no send record to classify.
+function gkhnClassifyUnobservedSend_(sid) {
+  var errors = gkhnSheetRows_("Errors");
+  var quota = errors.some(function (r) {
+    return String(r[4] || "") === sid && String(r[1] || "") === "quota";
+  });
+  if (quota) return "failed";
+  var confirmText = gkhnConfirmationErrorText_(sid);
+  if (confirmText) return gkhnClassifySendError_(confirmText) === "not_sent" ? "failed" : "unknown";
+  var reasons = gkhnSheetRows_("Resends").filter(function (r) { return String(r[1] || "") === sid; })
+    .map(function (r) { return String(r[4] || ""); }).join(" ");
+  if (!reasons) return "";
+  return gkhnClassifySendError_(reasons) === "not_sent" ? "failed" : "unknown";
+}
+
 function gkhnClassifySendError_(err) {
   var m = String(err && err.message || err || "");
   // Apps Script quota message: "Service invoked too many times for one day: email".
