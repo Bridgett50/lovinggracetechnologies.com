@@ -58,7 +58,8 @@ function loadProject(dir, options) {
   const mails = [];
   const driveFiles = [];
   const sharing = [];
-  const state = { mailMode: 'ok', quota: 100, pdfMode: 'ok' };
+  const trashed = [];
+  const state = { mailMode: 'ok', quota: 100, pdfMode: 'ok', sharingMode: 'ok' };
 
   const MailApp = {
     sendEmail(a, b, c, d) {
@@ -70,14 +71,18 @@ function loadProject(dir, options) {
   };
   const fileObj = (id, content) => ({
     getId: () => id,
-    setName() { return this; },
-    setTrashed() { return this; },
-    setSharing(access, permission) { sharing.push({ id, access, permission }); return this; },
+    setName(name) { const f = driveFiles.find((x) => x.id === id); if (f) f.name = name; return this; },
+    setTrashed() { const f = driveFiles.find((x) => x.id === id); if (f) f.trashed = true; trashed.push(id); return this; },
+    setSharing(access, permission) {
+      if (state.sharingMode === 'fail') throw new Error('synthetic sharing failure');
+      sharing.push({ id, access, permission });
+      return this;
+    },
     getAs(mime) { if (state.pdfMode === 'fail') throw new Error('synthetic pdf failure'); return { mime, content, setName() { return this; } }; },
     getBlob() { return { content }; }
   });
   const DriveApp = {
-    createFile(blob) { const id = 'drive-' + (driveFiles.length + 1); driveFiles.push({ id, blob }); return fileObj(id, blob && blob.content); },
+    createFile(blob) { const id = 'drive-' + (driveFiles.length + 1); driveFiles.push({ id, blob, name: '', trashed: false }); return fileObj(id, blob && blob.content); },
     getFileById(id) { return fileObj(id, ''); }
   };
   const sandbox = {
@@ -108,7 +113,7 @@ function loadProject(dir, options) {
   }
   sandbox.DriveApp.Access = { PRIVATE: 'PRIVATE', ANYONE_WITH_LINK: 'ANYONE_WITH_LINK' };
   sandbox.DriveApp.Permission = { NONE: 'NONE', VIEW: 'VIEW' };
-  return { sandbox, logbook, lock, cache, props, mails, state, driveFiles, sharing, sheet: (n) => logbook.getSheetByName(n) };
+  return { sandbox, logbook, lock, cache, props, mails, state, driveFiles, sharing, trashed, sheet: (n) => logbook.getSheetByName(n) };
 }
 
 // Build an Apps Script POST event like a browser form post (all values arrays).
