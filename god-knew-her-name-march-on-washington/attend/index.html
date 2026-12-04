@@ -215,10 +215,42 @@
 <input type="hidden" name="_form" value="attend">
 <input type="hidden" name="_token" value="gkhn-site-form-v1">
 <input type="hidden" name="_next" value="https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/attend/?sent=1">
+<input type="hidden" name="_idempotency_key" id="att-idempotency-key" value="">
 <p id="att-error" class="registration-error" role="alert" hidden>Select at least one free ticket to continue.</p><button class="btn primary" type="submit">Register</button>
 </form>
 </section>
 </div>
+<script>
+/* Request-level duplicate protection (proposed, branch gkhn-registration-safeguards).
+   Gives this registration one idempotency key. A reload, a back-button resubmit
+   or a retry after a network error reuses the same key, so the server can return
+   the first result instead of issuing tickets twice. After a confirmed success
+   (?sent=1) the key is cleared so a new registration gets a new key. */
+(function () {
+  var input = document.getElementById("att-idempotency-key");
+  if (!input) return;
+  var KEY = "gkhn-attend-idempotency-key";
+  function newKey() {
+    if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
+    var s = "";
+    for (var i = 0; i < 32; i++) s += Math.floor(Math.random() * 16).toString(16);
+    return s;
+  }
+  var store = null;
+  try { store = window.sessionStorage; } catch (e) { store = null; }
+  var sent = window.location.search.indexOf("sent=1") >= 0;
+  var key = "";
+  try { key = store ? (store.getItem(KEY) || "") : ""; } catch (e) { key = ""; }
+  if (sent || !/^[A-Za-z0-9_-]{16,80}$/.test(key)) {
+    key = newKey();
+    try { if (store) store.setItem(KEY, key); } catch (e) {}
+  }
+  input.value = key;
+  if (input.form) {
+    input.form.addEventListener("submit", function () { input.value = key; });
+  }
+})();
+</script>
 <script>
 (function () {
   if (window.location.search.indexOf("sent=1") < 0) return;
@@ -253,17 +285,6 @@
 <p><a href="../privacy/">Privacy</a></p>
 </div>
 </footer>
-<script>
-(function () {
-  var forms = document.querySelectorAll("form.march-form");
-  for (var i = 0; i < forms.length; i++) {
-    forms[i].addEventListener("submit", function (ev) {
-      var btn = ev.target.querySelector("button[type=submit]");
-      if (btn) { btn.disabled = true; }
-    });
-  }
-})();
-</script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function () {
