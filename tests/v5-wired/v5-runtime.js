@@ -57,6 +57,7 @@ function loadProject(dir, options) {
   const props = new Map(Object.entries(Object.assign({ LOG_SHEET_ID: logbook.id }, options.props || {})));
   const mails = [];
   const driveFiles = [];
+  const sharing = [];
   const state = { mailMode: 'ok', quota: 100, pdfMode: 'ok' };
 
   const MailApp = {
@@ -71,6 +72,7 @@ function loadProject(dir, options) {
     getId: () => id,
     setName() { return this; },
     setTrashed() { return this; },
+    setSharing(access, permission) { sharing.push({ id, access, permission }); return this; },
     getAs(mime) { if (state.pdfMode === 'fail') throw new Error('synthetic pdf failure'); return { mime, content, setName() { return this; } }; },
     getBlob() { return { content }; }
   });
@@ -104,7 +106,9 @@ function loadProject(dir, options) {
     if (!present.includes(f)) continue;
     vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), sandbox, { filename: f });
   }
-  return { sandbox, logbook, lock, cache, props, mails, state, sheet: (n) => logbook.getSheetByName(n) };
+  sandbox.DriveApp.Access = { PRIVATE: 'PRIVATE', ANYONE_WITH_LINK: 'ANYONE_WITH_LINK' };
+  sandbox.DriveApp.Permission = { NONE: 'NONE', VIEW: 'VIEW' };
+  return { sandbox, logbook, lock, cache, props, mails, state, driveFiles, sharing, sheet: (n) => logbook.getSheetByName(n) };
 }
 
 // Build an Apps Script POST event like a browser form post (all values arrays).

@@ -50,11 +50,23 @@ function pageText(out) {
 function sidOfFirstSubmission(rt) { const c = col(rt, 'Submissions', 'Submission ID'); return String(submissions(rt)[0][c]); }
 
 // ---------------- source fidelity ----------------
-test('baseline: apps-script/v5-source is byte-identical to the supplied V5 source', { skip: !fs.existsSync('/workspace/gkhn-tech/v5-source') }, () => {
-  for (const f of ['Code.gs', 'p2.gs', 'p3.gs', 'p4.gs', 'p5.gs', 'p6.gs', 'p7.gs', 'p8.gs']) {
-    const a = crypto.createHash('sha256').update(fs.readFileSync(path.join('/workspace/gkhn-tech/v5-source', f))).digest('hex');
+// The V5 baseline is vendored in the repo at apps-script/v5-source. Its SHA-256
+// hashes are pinned here, so this test always runs (never skips) and fails if
+// any baseline file changes. The hashes equal those of the supplied V5 source.
+const V5_BASELINE_SHA256 = {
+  'Code.gs': '111e6e297f72d5f931717ce2db59d7a5fc7810771a1df200d7199100dbc99595',
+  'p2.gs': '8817899014e311d674912c172e7baa04280dd455511b82834eac4fefa9c1a170',
+  'p3.gs': '32760cdb31af81e67f5ba778f0d8edbc2860a9028f7ef899696e04ff0a88df4e',
+  'p4.gs': '326b72c52c5b12b7f638576a09d13767231389a508dd597c50a0ebbfb4acb817',
+  'p5.gs': 'f9592e0c10c04610f1e6fadb7be3d4e8b525450515d157bd5c31ae0abc1caf2e',
+  'p6.gs': '97943a60fc85766409181f19167aec3e625ba73c15d9246c3fae3ca98dba12cf',
+  'p7.gs': '20dfc09a47074b756109c824cb26af9919a76b026b1f2ef9b2b5ab1e8cfada6a',
+  'p8.gs': '164fc2c1c9eaf0a03aa8dfdb855e82e41a5c6922fbad8bb3238116207e26bef7'
+};
+test('baseline: apps-script/v5-source (vendored in the repo) matches the pinned V5 source hashes', () => {
+  for (const [f, expected] of Object.entries(V5_BASELINE_SHA256)) {
     const b = crypto.createHash('sha256').update(fs.readFileSync(path.join(BASE, f))).digest('hex');
-    assert.equal(b, a, f);
+    assert.equal(b, expected, f);
   }
 });
 
@@ -303,7 +315,8 @@ test('PDF failure: V5 sends the email without the PDF, the Delivery Log shows pd
   assert.equal(summary.pdfRegenerated, 1);
   vm = visitorMails(w, 'synthetic1@example.test');
   assert.equal(vm.length, 1, 'confirmation already delivered is not sent again (no duplicate delivery)');
-  assert.deepEqual(delivery(w).map((r) => [r[1], r[2]]).sort(), [['email', 'SENT'], ['pdf', 'PDF_REGENERATED_FOR_TEAM']]);
+  // R6.1: admin regeneration is a separate channel; the attendee pdf row stays FAILED.
+  assert.deepEqual(delivery(w).map((r) => [r[1], r[2]]).sort(), [['email', 'SENT'], ['pdf', 'FAILED'], ['pdf_admin', 'PDF_REGENERATED_FOR_TEAM']]);
   assert.equal(tickets(w).length, 3, 'recovery issues no tickets');
 });
 
@@ -498,11 +511,13 @@ test('R2: a deliberate new registration with a new attempt key is processed, eve
   assert.equal(tickets(w).length, 6);
 });
 
-test('R2: without a client key (stale page) no email-derived suppression: two identical posts are two registrations', () => {
+test('R2.1: without a client key, a repeat of the same content within the short window is a duplicate', () => {
   const w = loadProject(WIRED, { props: PROPS });
   w.sandbox.doPost(attend());
-  w.sandbox.doPost(attend());
-  assert.equal(submissions(w).length, 2);
+  const out = w.sandbox.doPost(attend());
+  assert.equal(submissions(w).length, 1);
+  assert.equal(tickets(w).length, 3);
+  assert.match(pageText(out), /Thank|sent/i);
   assert.ok(ledger(w).every((r) => String(r[0]).startsWith('nokey:')));
 });
 
@@ -566,4 +581,234 @@ test('R5: invalid email, missing name and malformed request key are refused befo
     assert.equal(w.mails.length, 0, JSON.stringify(extra));
     assert.match(pageText(out), /Something went wrong/);
   }
+});
+
+// =====================================================================
+// Round 2 corrections: R2.1, R3.1, R3.2, R4.1, R4.2, R6.1, R8.1
+// =====================================================================
+function setDelivery(w, channel, state) {
+  const sh = w.sheet('Delivery Log');
+  const rows = sh.rows;
+  for (let i = 1; i < rows.length; i++) if (String(rows[i][1]) === channel) sh.getRange(i + 1, 3).setValue(state);
+}
+function deliveryMap(w) { const m = {}; delivery(w).forEach((r) => { m[String(r[1])] = String(r[2]); }); return m; }
+function shiftLedgerTimes(w, minutes) {
+  const led = w.sheet('Idempotency Log');
+  for (let i = 1; i < led.rows.length; i++) {
+    for (const c of [5, 6]) {
+      const t = new Date(led.rows[i][c - 1]).getTime();
+      if (t) led.getRange(i + 1, c).setValue(new Date(t - minutes * 60000).toISOString());
+    }
+  }
+}
+
+// ---------------- R2.1 ----------------
+test('R2.1: without a client key, the same content after the short window is a new registration (no indefinite suppression)', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  w.sandbox.doPost(attend());
+  shiftLedgerTimes(w, 11);
+  w.sandbox.doPost(attend());
+  assert.equal(submissions(w).length, 2);
+  assert.equal(tickets(w).length, 6);
+});
+
+test('R2.1: without a client key, different content within the window is a separate registration', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  w.sandbox.doPost(attend());
+  w.sandbox.doPost(attend({ email: 'synthetic2@example.test' }));
+  assert.equal(submissions(w).length, 2);
+});
+
+test('R2.1: a deliberate new registration with a new client key is not blocked by the content window', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  w.sandbox.doPost(attend());
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-deliberate-00001' }));
+  assert.equal(submissions(w).length, 2);
+});
+
+// ---------------- R3.1 ----------------
+test('R3.1: a recovery run that overlaps another run does not send a second confirmation', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  const orig = w.sandbox.MailApp.sendEmail;
+  let fail = true;
+  let nested = null;
+  w.sandbox.MailApp.sendEmail = function (to) {
+    if (String(to) === 'synthetic1@example.test') {
+      if (fail) throw new Error('synthetic mail failure');
+      // While this send is in flight, a second recovery run starts.
+      if (!nested) { nested = { started: true }; nested.result = w.sandbox.gkhnRecoverFailedConfirmations(); }
+    }
+    return orig.apply(this, arguments);
+  };
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-claim-0000001' }));
+  fail = false;
+  const summary = w.sandbox.gkhnRecoverFailedConfirmations();
+  assert.equal(summary.sent, 1);
+  assert.ok(nested && nested.started, 'overlapping run happened');
+  assert.equal(nested.result.skippedClaimed, 1);
+  assert.equal(visitorMails(w, 'synthetic1@example.test').length, 1, 'one confirmation only');
+  assert.deepEqual(deliveryMap(w), { email: 'SENT', pdf: 'SENT' });
+});
+
+test('R3.1: a recovery claim left by a stopped execution becomes UNKNOWN and is not auto-resent', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  const orig = w.sandbox.MailApp.sendEmail;
+  w.sandbox.MailApp.sendEmail = function (to) { if (String(to) === 'synthetic1@example.test') throw new Error('synthetic mail failure'); return orig.apply(this, arguments); };
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-claim-0000002' }));
+  w.sandbox.MailApp.sendEmail = orig;
+  const dl = w.sheet('Delivery Log');
+  for (let i = 1; i < dl.rows.length; i++) {
+    dl.getRange(i + 1, 3).setValue('RECOVERY_IN_PROGRESS');
+    dl.getRange(i + 1, 8).setValue('recovery-stopped');
+    dl.getRange(i + 1, 9).setValue(new Date(Date.now() - 20 * 60000).toISOString());
+  }
+  const before = visitorMails(w, 'synthetic1@example.test').length;
+  const summary = w.sandbox.gkhnRecoverFailedConfirmations();
+  assert.equal(summary.staleClaimsMarkedUnknown, 2);
+  assert.equal(visitorMails(w, 'synthetic1@example.test').length, before, 'nothing sent');
+  assert.deepEqual(deliveryMap(w), { email: 'UNKNOWN', pdf: 'UNKNOWN' });
+});
+
+// ---------------- R3.2 ----------------
+test('R3.2: an exception from the recovery send call is UNKNOWN, not retryable FAILED, and is never auto-resent', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  const orig = w.sandbox.MailApp.sendEmail;
+  w.sandbox.MailApp.sendEmail = function (to) { if (String(to) === 'synthetic1@example.test') throw new Error('synthetic mail failure'); return orig.apply(this, arguments); };
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-unknown-000001' }));
+  let calls = 0;
+  w.sandbox.MailApp.sendEmail = function (to) {
+    if (String(to) === 'synthetic1@example.test') {
+      calls++;
+      orig.apply(this, arguments); // the message may have been accepted
+      throw new Error('synthetic timeout after send');
+    }
+    return orig.apply(this, arguments);
+  };
+  const s1 = w.sandbox.gkhnRecoverFailedConfirmations();
+  assert.equal(s1.unknown, 1);
+  assert.deepEqual(deliveryMap(w), { email: 'UNKNOWN', pdf: 'UNKNOWN' });
+  const s2 = w.sandbox.gkhnRecoverFailedConfirmations();
+  assert.equal(s2.sent, 0);
+  assert.equal(calls, 1, 'UNKNOWN is not retried automatically');
+});
+
+test('R3.2: a quota refusal before sending stays retryable FAILED', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  const orig = w.sandbox.MailApp.sendEmail;
+  w.sandbox.MailApp.sendEmail = function (to) { if (String(to) === 'synthetic1@example.test') throw new Error('synthetic mail failure'); return orig.apply(this, arguments); };
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-quota-0000001' }));
+  w.sandbox.MailApp.sendEmail = function (to) { if (String(to) === 'synthetic1@example.test') throw new Error('Service invoked too many times for one day: email'); return orig.apply(this, arguments); };
+  const s1 = w.sandbox.gkhnRecoverFailedConfirmations();
+  assert.equal(s1.failed, 1);
+  assert.deepEqual(deliveryMap(w), { email: 'FAILED', pdf: 'FAILED' });
+});
+
+// ---------------- R4.1 ----------------
+test('R4.1: stale reconciliation uses full allocation integrity: a duplicate ticket ID is ALLOCATION_MISMATCH', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-integ-00000001' }));
+  const tl = w.sheet('Ticket List');
+  tl.appendRow(tl.rows[tl.rows.length - 1].slice()); // same ticket number again, same submission
+  const led = w.sheet('Idempotency Log');
+  led.getRange(2, 3).setValue('IN_PROGRESS');
+  led.getRange(2, 6).setValue('2026-12-01T00:00:00.000Z');
+  const summary = w.sandbox.gkhnReconcileStaleRequests();
+  assert.equal(summary.mismatch, 1);
+  const note = JSON.parse(String(ledger(w)[0][6]));
+  assert.equal(note.allocation, 'ALLOCATION_MISMATCH');
+  assert.ok(note.allocationProblems.length > 0);
+});
+
+test('R4.1: stale reconciliation detects stored participation labels that do not match the quantities', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-integ-00000002' }));
+  const sub = w.sheet('Submissions');
+  const pc = sub.rows[0].indexOf('participation');
+  sub.getRange(2, pc + 1).setValue('');
+  const led = w.sheet('Idempotency Log');
+  led.getRange(2, 3).setValue('IN_PROGRESS');
+  led.getRange(2, 6).setValue('2026-12-01T00:00:00.000Z');
+  w.sandbox.gkhnReconcileStaleRequests();
+  const note = JSON.parse(String(ledger(w)[0][6]));
+  assert.equal(note.allocation, 'ALLOCATION_MISMATCH');
+  assert.ok(note.allocationProblems.includes('PARTICIPATION_LABELS_MISMATCH'));
+});
+
+test('R4.1: confirmation recovery is held when allocation integrity fails (duplicate ticket ID)', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  const orig = w.sandbox.MailApp.sendEmail;
+  w.sandbox.MailApp.sendEmail = function (to) { if (String(to) === 'synthetic1@example.test') throw new Error('synthetic mail failure'); return orig.apply(this, arguments); };
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-integ-00000003' }));
+  w.sandbox.MailApp.sendEmail = orig;
+  const tl = w.sheet('Ticket List');
+  tl.appendRow(tl.rows[tl.rows.length - 1].slice());
+  const before = visitorMails(w, 'synthetic1@example.test').length;
+  const summary = w.sandbox.gkhnRecoverFailedConfirmations();
+  assert.equal(summary.heldPartial, 1);
+  assert.equal(visitorMails(w, 'synthetic1@example.test').length, before);
+});
+
+// ---------------- R4.2 ----------------
+test('R4.2: allocation complete is recorded separately from delivery: COMPLETED allocation with failed delivery', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  const orig = w.sandbox.MailApp.sendEmail;
+  w.sandbox.MailApp.sendEmail = function (to) { if (String(to) === 'synthetic1@example.test') throw new Error('synthetic mail failure'); return orig.apply(this, arguments); };
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-deliv-00000001' }));
+  w.sandbox.MailApp.sendEmail = orig;
+  const led = w.sheet('Idempotency Log');
+  led.getRange(2, 3).setValue('IN_PROGRESS');
+  led.getRange(2, 6).setValue('2026-12-01T00:00:00.000Z');
+  const summary = w.sandbox.gkhnReconcileStaleRequests();
+  assert.equal(summary.completed, 1, 'allocation complete');
+  assert.equal(summary.deliveryNotComplete, 1);
+  const note = JSON.parse(String(ledger(w)[0][6]));
+  assert.equal(note.allocation, 'COMPLETED');
+  assert.equal(note.delivery.status, 'DELIVERY_FAILED');
+  assert.ok(note.delivery.resends >= 1, 'V5 Resends row read separately');
+});
+
+// ---------------- R6.1 ----------------
+test('R6.1: admin PDF regeneration saves a private Drive file; attendee PDF delivery is a separate, explicit step', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  w.state.pdfMode = 'fail';
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-pdf-000000001' }));
+  w.state.pdfMode = 'ok';
+  const before = visitorMails(w, 'synthetic1@example.test').length;
+  const summary = w.sandbox.gkhnRecoverFailedConfirmations();
+  assert.equal(summary.pdfRegenerated, 1);
+  assert.equal(visitorMails(w, 'synthetic1@example.test').length, before, 'admin regeneration sends nothing to the attendee');
+  assert.deepEqual(deliveryMap(w), { email: 'SENT', pdf: 'FAILED', pdf_admin: 'PDF_REGENERATED_FOR_TEAM' });
+  const recovered = w.driveFiles.filter((f) => true);
+  assert.ok(recovered.length >= 1);
+  assert.ok(w.sharing.length >= 1 && w.sharing.every((s) => s.access === 'PRIVATE' && s.permission === 'NONE'), 'Drive file set private');
+  const again = w.sandbox.gkhnRecoverFailedConfirmations();
+  assert.equal(again.pdfRegenerated, 0, 'no repeated admin regeneration');
+
+  const sid = sidOfFirstSubmission(w);
+  const r = w.sandbox.gkhnDeliverPdfToAttendee(sid);
+  assert.equal(r.delivered, true);
+  const vm = visitorMails(w, 'synthetic1@example.test');
+  assert.equal(vm.length, before + 1);
+  assert.ok(vm[vm.length - 1].options.attachments && vm[vm.length - 1].options.attachments.length === 1, 'PDF attached');
+  assert.deepEqual(deliveryMap(w), { email: 'SENT', pdf: 'PDF_DELIVERED_TO_ATTENDEE', pdf_admin: 'PDF_REGENERATED_FOR_TEAM' });
+  const r2 = w.sandbox.gkhnDeliverPdfToAttendee(sid);
+  assert.equal(r2.delivered, false, 'no second attendee delivery');
+});
+
+// ---------------- R8.1 ----------------
+test('R8.1: an exception from V5 after it wrote an admin recovery record keeps RECOVERY_PENDING', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  const ss = w.logbook;
+  const origInsert = ss.insertSheet.bind(ss);
+  ss.insertSheet = function (n) { const s = origInsert(n); if (n === 'Submissions') s.failAppend = 1; return s; };
+  const origResult = w.sandbox.resultPage;
+  w.sandbox.resultPage = function (next, kind) { if (kind === 'record-failed' || kind === 'error') throw new Error('synthetic exception after admin recovery'); return origResult(next, kind); };
+  const k = { _idempotency_key: 'attempt-key-r81-000000001' };
+  assert.throws(() => w.sandbox.doPost(attend(k)));
+  ss.insertSheet = origInsert;
+  w.sandbox.resultPage = origResult;
+  assert.equal(ledger(w)[0][2], 'RECOVERY_PENDING');
+  const out = w.sandbox.doPost(attend(k));
+  assert.equal(submissions(w).length, 0, 'retry not processed');
+  assert.match(pageText(out), /Something went wrong/);
 });

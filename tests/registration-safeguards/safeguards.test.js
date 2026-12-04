@@ -134,13 +134,13 @@ test('duplicate: same key with different data is rejected', () => {
 // R2 (review of a0c7754): the email-derived fallback suppressed legitimate
 // repeat registrations indefinitely and was removed. Without a client attempt
 // key there is no cross-request suppression.
-test('R2: without a client key, there is no email-derived suppression', () => {
+test('R2.1: without a client key, a repeat of the same content within the short window is a duplicate', () => {
   const { services, existing } = setup();
   const a = handleAttendPost(attend(), services, existing);
   const b = handleAttendPost(attend({ email: 'Synthetic.Tester@example.test ' }), services, existing);
   assert.equal(a.code, 'REGISTERED');
-  assert.equal(b.code, 'REGISTERED');
-  assert.equal(existing.submissions.rows.length - 1, 2); // minus header
+  assert.equal(b.code, 'DUPLICATE_REPLAY');
+  assert.equal(existing.submissions.rows.length - 1, 1); // minus header
 });
 
 test('duplicate: malformed client key is rejected', () => {
