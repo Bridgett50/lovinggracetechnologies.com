@@ -222,10 +222,12 @@
 </div>
 <script>
 /* Request-level duplicate protection (proposed, branch gkhn-registration-safeguards).
-   Gives this registration one idempotency key. A reload, a back-button resubmit
-   or a retry after a network error reuses the same key, so the server can return
-   the first result instead of issuing tickets twice. After a confirmed success
-   (?sent=1) the key is cleared so a new registration gets a new key. */
+   R2: the key belongs to one registration attempt.
+   - A retry of the same attempt keeps the key: a reload, a back/forward return
+     (including from the ticket page), or a retry after an error.
+   - A deliberate new registration gets a new key: a fresh navigation to this
+     page (for example "Continue to the march site", which opens attend/?sent=1,
+     or the site menu), a new tab or window, or after a confirmed success. */
 (function () {
   var input = document.getElementById("att-idempotency-key");
   if (!input) return;
@@ -236,12 +238,23 @@
     for (var i = 0; i < 32; i++) s += Math.floor(Math.random() * 16).toString(16);
     return s;
   }
+  function navType() {
+    try {
+      var n = window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType("navigation")[0];
+      if (n && n.type) return n.type;
+      if (window.performance && window.performance.navigation) {
+        return window.performance.navigation.type === 1 ? "reload" : (window.performance.navigation.type === 2 ? "back_forward" : "navigate");
+      }
+    } catch (e) {}
+    return "navigate";
+  }
   var store = null;
   try { store = window.sessionStorage; } catch (e) { store = null; }
   var sent = window.location.search.indexOf("sent=1") >= 0;
+  var freshNavigation = navType() === "navigate";
   var key = "";
   try { key = store ? (store.getItem(KEY) || "") : ""; } catch (e) { key = ""; }
-  if (sent || !/^[A-Za-z0-9_-]{16,80}$/.test(key)) {
+  if (sent || freshNavigation || !/^[A-Za-z0-9_-]{16,80}$/.test(key)) {
     key = newKey();
     try { if (store) store.setItem(KEY, key); } catch (e) {}
   }

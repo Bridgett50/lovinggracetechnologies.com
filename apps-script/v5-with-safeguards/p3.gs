@@ -235,6 +235,8 @@ function gkhnV5DoPost_(e, observe) {
     ticketsArr.reqVigil = issuance.requestedVigil;
     ticketsArr.reqMarch = issuance.requestedMarch;
     if (ticketsArr.length > 0) ticket = ticketsArr[0];
+    // GKHN SAFEGUARD WIRING: share the issued tickets with the guard.
+    if (observe) observe.tickets = ticketsArr;
     if (ticketsArr.length < issuance.requested) {
       // Partial or zero issuance (gate 4): the recovery record and
       // the ISSUANCE_RECOVERY alert go out now; every page and

@@ -58,7 +58,7 @@ test('baseline: apps-script/v5-source is byte-identical to the supplied V5 sourc
   }
 });
 
-test('wired copy: only p3.gs differs from V5, and only by the rename and three observation lines', () => {
+test('wired copy: only p3.gs differs from V5, and only by the rename and observation lines', () => {
   for (const f of ['Code.gs', 'p2.gs', 'p4.gs', 'p5.gs', 'p6.gs', 'p7.gs', 'p8.gs']) {
     assert.equal(fs.readFileSync(path.join(WIRED, f), 'utf8'), fs.readFileSync(path.join(BASE, f), 'utf8'), f);
   }
@@ -72,7 +72,8 @@ test('wired copy: only p3.gs differs from V5, and only by the rename and three o
     'function gkhnV5DoPost_(e, observe) {',
     'if (observe) observe.mails.push({ to: String(visitorEmail), ok: false });',
     'if (observe) observe.mails.push({ to: String(visitorEmail), ok: true, attachments: !!(mailOptions && mailOptions.attachments) });',
-    'if (observe) observe.submissionId = submissionId;'
+    'if (observe) observe.submissionId = submissionId;',
+    'if (observe) observe.tickets = ticketsArr;'
   ].sort());
 });
 
@@ -108,15 +109,16 @@ test('attend: a normal registration issues the same tickets, records and emails 
 });
 
 // ---------------- duplicates ----------------
-test('duplicate: V5 alone records a double submit twice; the wired copy records it once (derived key)', () => {
+test('duplicate: V5 alone records a double submit twice; the wired copy records a retry of the same attempt once (client attempt key)', () => {
   const b = loadProject(BASE, { props: PROPS });
   b.sandbox.doPost(attend()); b.sandbox.doPost(attend());
   assert.equal(submissions(b).length, 2);
   assert.equal(tickets(b).length, 6);
 
   const w = loadProject(WIRED, { props: PROPS });
-  w.sandbox.doPost(attend());
-  const second = w.sandbox.doPost(attend());
+  const k = { _idempotency_key: 'attempt-key-000000000001' };
+  w.sandbox.doPost(attend(k));
+  const second = w.sandbox.doPost(attend(k));
   assert.equal(submissions(w).length, 1);
   assert.equal(tickets(w).length, 3);
   assert.equal(visitorMails(w, 'synthetic1@example.test').length, 1);
@@ -157,10 +159,11 @@ test('duplicate: two different people with different emails both register', () =
 
 test('duplicate: a request abandoned between reservation and outcome is not processed again (IN_PROGRESS)', () => {
   const w = loadProject(WIRED, { props: PROPS });
-  w.sandbox.doPost(attend());
+  const k = { _idempotency_key: 'attempt-key-000000000002' };
+  w.sandbox.doPost(attend(k));
   // Simulate a crash after reservation: set the ledger state back to IN_PROGRESS.
   w.sheet('Idempotency Log').getRange(2, 3).setValue('IN_PROGRESS');
-  const out = w.sandbox.doPost(attend());
+  const out = w.sandbox.doPost(attend(k));
   assert.equal(submissions(w).length, 1);
   assert.equal(tickets(w).length, 3);
   assert.match(pageText(out), /Something went wrong/);
@@ -168,14 +171,22 @@ test('duplicate: a request abandoned between reservation and outcome is not proc
 
 // ---------------- quantities ----------------
 for (const [v, m, ok] of [['0', '0', false], ['7', '0', false], ['-1', '1', false], ['1.5', '1', false], ['6', '6', true], ['0', '1', true], ['', '', false]]) {
-  test(`quantities: vigil=${JSON.stringify(v)} march=${JSON.stringify(m)} handled as in V5 (${ok ? 'accepted' : 'not accepted'})`, () => {
+  test(`quantities: vigil=${JSON.stringify(v)} march=${JSON.stringify(m)} ${ok ? 'accepted as in V5' : 'refused by the guard before V5 (R5)'}`, () => {
     const b = loadProject(BASE, { props: PROPS });
     const w = loadProject(WIRED, { props: PROPS });
     const ob = b.sandbox.doPost(attend({ tickets_vigil: v, tickets_march: m, participation: [] }));
     const ow = w.sandbox.doPost(attend({ tickets_vigil: v, tickets_march: m, participation: [] }));
-    assert.equal(tickets(w).length, tickets(b).length);
-    assert.equal(submissions(w).length, submissions(b).length);
-    assert.equal(pageText(ow), pageText(ob));
+    assert.equal(tickets(w).length, 0 + (ok ? tickets(b).length : 0));
+    if (ok) {
+      assert.equal(submissions(w).length, submissions(b).length);
+      assert.equal(pageText(ow), pageText(ob));
+    } else {
+      // R5: no fallthrough. Nothing recorded, nothing forwarded, no ticket.
+      assert.equal(submissions(w).length, 0);
+      assert.equal(w.mails.length, 0);
+      assert.equal(ledger(w).length, 0);
+      assert.match(pageText(ow), /Something went wrong/);
+    }
     const received = submissions(w).filter((r) => String(r[col(w, 'Submissions', 'Status')]) === 'RECEIVED').length;
     assert.equal(received, ok ? 1 : 0);
   });
@@ -184,7 +195,7 @@ for (const [v, m, ok] of [['0', '0', false], ['7', '0', false], ['-1', '1', fals
 test('quantities: legacy "tickets" from a stale page maps to the March and Rally, same as V5', () => {
   const b = loadProject(BASE, { props: PROPS });
   const w = loadProject(WIRED, { props: PROPS });
-  const legacy = { tickets: '2', participation: [MARCH_LABEL] };
+  const legacy = { tickets: '2', participation: [MARCH_LABEL], _idempotency_key: 'attempt-key-legacy-00001' };
   const e1 = attend(legacy); delete e1.parameters.tickets_vigil; delete e1.parameters.tickets_march; delete e1.parameter.tickets_vigil; delete e1.parameter.tickets_march;
   const e2 = attend(legacy); delete e2.parameters.tickets_vigil; delete e2.parameters.tickets_march; delete e2.parameter.tickets_vigil; delete e2.parameter.tickets_march;
   b.sandbox.doPost(e1); w.sandbox.doPost(e2);
@@ -196,7 +207,7 @@ test('quantities: legacy "tickets" from a stale page maps to the March and Rally
   assert.equal(tickets(w).length, 2, 'legacy repeat is a duplicate');
 });
 
-test('quantities: mixed legacy and per-event fields follow the V5 INCOMPLETE path and are not reserved', () => {
+test('quantities: mixed legacy and per-event fields are refused by the guard before V5 (R5) and are not reserved', () => {
   const b = loadProject(BASE, { props: PROPS });
   const w = loadProject(WIRED, { props: PROPS });
   const ob = b.sandbox.doPost(attend({ tickets: '2' }));
@@ -218,13 +229,14 @@ test('participation: labels that contradict the quantities are reconciled before
   assert.deepEqual(tickets(w).map((r) => r[9]), ['Prayer Vigil', 'Prayer Vigil']);
 });
 
-test('participation: blank labels are left as submitted and duplicate protection still applies', () => {
+test('participation: blank labels are stored as the labels of the validated quantities (R7); a retry of the same attempt is a duplicate', () => {
   const w = loadProject(WIRED, { props: PROPS });
-  w.sandbox.doPost(attend({ participation: [] }));
-  w.sandbox.doPost(attend({ participation: [] }));
+  const k = { participation: [], _idempotency_key: 'attempt-key-000000000003' };
+  w.sandbox.doPost(attend(k));
+  w.sandbox.doPost(attend(k));
   const pc = col(w, 'Submissions', 'participation');
   assert.equal(submissions(w).length, 1);
-  if (pc >= 0) assert.equal(String(submissions(w)[0][pc] || ''), '');
+  assert.equal(submissions(w)[0][pc], VIGIL_LABEL + ', ' + MARCH_LABEL);
 });
 
 // ---------------- concurrency ----------------
@@ -268,47 +280,52 @@ test('email failure: a repeat of the same request does not issue tickets or queu
   const w = loadProject(WIRED, { props: PROPS });
   const orig = w.sandbox.MailApp.sendEmail;
   w.sandbox.MailApp.sendEmail = function (to) { if (String(to) === 'synthetic1@example.test') throw new Error('synthetic mail failure'); return orig.apply(this, arguments); };
-  w.sandbox.doPost(attend());
-  w.sandbox.doPost(attend());
+  const k = { _idempotency_key: 'attempt-key-000000000004' };
+  w.sandbox.doPost(attend(k));
+  w.sandbox.doPost(attend(k));
   assert.equal(tickets(w).length, 3);
   assert.equal(rows(w, 'Resends').length, 1);
 });
 
-test('PDF failure: email goes out without the PDF; Delivery Log shows pdf FAILED and email SENT', () => {
+test('PDF failure: V5 sends the email without the PDF, the Delivery Log shows pdf FAILED, and recovery sends the complete confirmation with the PDF once (R6)', () => {
   const w = loadProject(WIRED, { props: PROPS });
   w.state.pdfMode = 'fail';
-  w.sandbox.doPost(attend());
-  const vm = visitorMails(w, 'synthetic1@example.test');
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-000000000005' }));
+  let vm = visitorMails(w, 'synthetic1@example.test');
   assert.equal(vm.length, 1);
   assert.ok(!vm[0].options.attachments);
   assert.deepEqual(delivery(w).map((r) => [r[1], r[2]]).sort(), [['email', 'SENT'], ['pdf', 'FAILED']]);
-});
-
-test('quota exhausted: V5 quota path unchanged; Delivery Log marks the confirmation FAILED', () => {
-  const b = loadProject(BASE, { props: PROPS });
-  const w = loadProject(WIRED, { props: PROPS });
-  b.state.quota = 0; w.state.quota = 0;
-  const ob = b.sandbox.doPost(attend());
-  const ow = w.sandbox.doPost(attend());
-  assert.equal(pageText(ow).replace(/GKHN-\d{6}/g, 'N').replace(/[0-9a-f]{64}/g, 'K'), pageText(ob).replace(/GKHN-\d{6}/g, 'N').replace(/[0-9a-f]{64}/g, 'K'));
-  assert.equal(tickets(w).length, 3);
-  assert.deepEqual(delivery(w).map((r) => [r[1], r[2]]).sort(), [['email', 'FAILED'], ['pdf', 'FAILED']]);
+  w.state.pdfMode = 'ok';
+  const summary = w.sandbox.gkhnRecoverFailedConfirmations();
+  assert.equal(summary.pdfRegenerated, 1);
+  vm = visitorMails(w, 'synthetic1@example.test');
+  assert.equal(vm.length, 1, 'confirmation already delivered is not sent again (no duplicate delivery)');
+  assert.deepEqual(delivery(w).map((r) => [r[1], r[2]]).sort(), [['email', 'SENT'], ['pdf', 'PDF_REGENERATED_FOR_TEAM']]);
+  assert.equal(tickets(w).length, 3, 'recovery issues no tickets');
 });
 
 // ---------------- record failures ----------------
-test('record failure: when the Submissions write fails, the ledger allows a later retry', () => {
+test('record failure: when V5 leaves an administrative recovery record, a retry of the same attempt is held as RECOVERY_PENDING (R8)', () => {
   const w = loadProject(WIRED, { props: PROPS });
   const ss = w.logbook;
   const origInsert = ss.insertSheet.bind(ss);
   let created = null;
   ss.insertSheet = function (n) { const s = origInsert(n); if (n === 'Submissions') { s.failAppend = 1; created = s; } return s; };
-  w.sandbox.doPost(attend());
+  const k = { _idempotency_key: 'attempt-key-000000000006' };
+  w.sandbox.doPost(attend(k));
   assert.equal(submissions(w).length, 0);
-  assert.equal(ledger(w)[0][2], 'FAILED_BEFORE_ALLOCATION');
+  assert.equal(ledger(w)[0][2], 'RECOVERY_PENDING');
   ss.insertSheet = origInsert;
   if (created) created.failAppend = 0;
-  w.sandbox.doPost(attend());
-  assert.equal(submissions(w).length, 1, 'retry after a failed record is processed');
+  const out = w.sandbox.doPost(attend(k));
+  assert.equal(submissions(w).length, 0, 'retry not processed while the admin recovery record is open');
+  assert.equal(tickets(w).length, 0);
+  assert.match(pageText(out), /Something went wrong/);
+  // The team reconciles the admin record and discards it: one new attempt is allowed.
+  const sid = String(ledger(w)[0][1]);
+  assert.equal(w.sandbox.gkhnResolveRecoveryPending(sid, 'discarded'), 'FAILED_BEFORE_ALLOCATION');
+  w.sandbox.doPost(attend(k));
+  assert.equal(submissions(w).length, 1);
   assert.equal(tickets(w).length, 3);
   assert.equal(ledger(w)[0][2], 'COMPLETED');
 });
@@ -372,14 +389,35 @@ test('doGet claim page: unchanged in the wired copy (valid key opens record, bad
 });
 
 // ---------------- configuration and privacy ----------------
-test('configuration: without GKHN_FINGERPRINT_KEY the guard steps aside and V5 runs unchanged', () => {
-  const b = loadProject(BASE, { props: { TICKET_LIST_BACKFILL_V1: 'done' } });
+test('configuration: without GKHN_FINGERPRINT_KEY a valid Attend request fails closed: recoverable error, nothing recorded, no ticket (R1)', () => {
   const w = loadProject(WIRED, { props: { TICKET_LIST_BACKFILL_V1: 'done' } });
-  const ob = b.sandbox.doPost(attend()); const ow = w.sandbox.doPost(attend());
-  w.sandbox.doPost(attend());
-  assert.equal(submissions(w).length, 2, 'no duplicate protection without the key');
-  assert.equal(ledger(w).length, 0);
-  assert.equal(pageText(ow).includes('Your Free Ticket'), pageText(ob).includes('Your Free Ticket'));
+  const out = w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-000000000007' }));
+  assert.equal(submissions(w).length, 0);
+  assert.equal(tickets(w).length, 0);
+  assert.equal(w.mails.length, 0);
+  assert.match(pageText(out), /Something went wrong/);
+  const cfg = w.sandbox.gkhnCheckGuardConfiguration();
+  assert.equal(cfg.fingerprintKeySet, false);
+  assert.equal(cfg.ready, false);
+});
+
+test('configuration: a guard exception on a valid Attend request fails closed (R1)', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  const vm = require('vm');
+  vm.runInContext('gkhnGuardEnter_ = function () { throw new Error("synthetic guard failure"); };', w.sandbox);
+  const out = w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-000000000008' }));
+  assert.equal(submissions(w).length, 0);
+  assert.equal(tickets(w).length, 0);
+  assert.match(pageText(out), /Something went wrong/);
+});
+
+test('configuration: a guard exception on another form does not block that form', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  const vm = require('vm');
+  vm.runInContext('gkhnGuardEnter_ = function () { throw new Error("synthetic guard failure"); };', w.sandbox);
+  const next = w.sandbox.FORMS.contact.next;
+  w.sandbox.doPost(postEvent({ _form: 'contact', _token: 'gkhn-site-form-v1', _next: next, name: 'Synthetic', email: 'synthetic3@example.test', topic: 'General', message: 'Hello' }));
+  assert.equal(submissions(w).length, 1);
 });
 
 test('privacy: ledger, delivery log and guard Errors rows hold no email, name or claim key', () => {
@@ -410,17 +448,93 @@ test('recovery: V5 issueMissingTickets still works in the wired copy and issues 
   assert.ok(before < 3);
 });
 
-test('recovery: manual confirmation retry resends through V5 resendTicket only for FAILED rows', () => {
+test('recovery: a failed confirmation is recovered in full: every ticket and the PDF, one email, no new tickets (R3)', () => {
   const w = loadProject(WIRED, { props: PROPS });
   const orig = w.sandbox.MailApp.sendEmail;
   let fail = true;
   w.sandbox.MailApp.sendEmail = function (to) { if (fail && String(to) === 'synthetic1@example.test') throw new Error('synthetic mail failure'); return orig.apply(this, arguments); };
-  w.sandbox.doPost(attend());
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-000000000009' }));
   fail = false;
+  assert.equal(visitorMails(w, 'synthetic1@example.test').length, 0);
+  const summary = w.sandbox.gkhnRecoverFailedConfirmations();
+  assert.equal(summary.sent, 1);
+  const vm = visitorMails(w, 'synthetic1@example.test');
+  assert.equal(vm.length, 1, 'one complete confirmation');
+  assert.ok(vm[0].options.attachments && vm[0].options.attachments.length === 1, 'PDF attached');
+  const nums = tickets(w).map((r) => r[0]);
+  assert.equal(nums.length, 3);
+  for (const n of nums) assert.ok(vm[0].body.includes(n), 'lists ticket ' + n);
+  assert.equal(tickets(w).length, 3, 'recovery issues no new tickets');
+  assert.deepEqual(delivery(w).map((r) => [r[1], r[2]]).sort(), [['email', 'SENT'], ['pdf', 'SENT']]);
+  w.sandbox.gkhnRecoverFailedConfirmations();
+  assert.equal(visitorMails(w, 'synthetic1@example.test').length, 1, 'no duplicate delivery');
+});
+
+test('recovery: partial issuance is held for V5 issueMissingTickets, nothing is sent (R3)', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  const origInsert = w.logbook.insertSheet.bind(w.logbook);
+  w.logbook.insertSheet = function (n) { const s = origInsert(n); if (n === 'Ticket List') { const a = s.appendRow.bind(s); let calls = 0; s.appendRow = function (r) { calls++; if (calls === 3) throw new Error('synthetic ticket row failure'); return a(r); }; } return s; };
+  const orig = w.sandbox.MailApp.sendEmail;
+  w.sandbox.MailApp.sendEmail = function (to) { if (String(to) === 'synthetic1@example.test') throw new Error('synthetic mail failure'); return orig.apply(this, arguments); };
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-000000000010' }));
+  w.logbook.insertSheet = origInsert;
+  w.sandbox.MailApp.sendEmail = orig;
   const before = visitorMails(w, 'synthetic1@example.test').length;
-  const summary = w.sandbox.gkhnRetryFailedConfirmationEmails();
-  assert.equal(summary.resentOneTicket, 1);
-  assert.ok(visitorMails(w, 'synthetic1@example.test').length > before);
-  assert.equal(tickets(w).length, 3, 'retry issues no new tickets');
-  assert.deepEqual(delivery(w).filter((r) => r[1] === 'email').map((r) => r[2]), ['RESENT_ONE_TICKET']);
+  const summary = w.sandbox.gkhnRecoverFailedConfirmations();
+  assert.equal(summary.heldPartial, 1);
+  assert.equal(visitorMails(w, 'synthetic1@example.test').length, before);
+});
+
+// ---------------- R2: attempt scoping ----------------
+test('R2: a deliberate new registration with a new attempt key is processed, even with the same email and quantities', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-first-000001' }));
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-first-000001' })); // retry
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-second-00001' })); // deliberate new
+  assert.equal(submissions(w).length, 2);
+  assert.equal(tickets(w).length, 6);
+});
+
+test('R2: without a client key (stale page) no email-derived suppression: two identical posts are two registrations', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  w.sandbox.doPost(attend());
+  w.sandbox.doPost(attend());
+  assert.equal(submissions(w).length, 2);
+  assert.ok(ledger(w).every((r) => String(r[0]).startsWith('nokey:')));
+});
+
+// ---------------- R4: stale IN_PROGRESS ----------------
+test('R4: stale IN_PROGRESS is reconciled from the submission, ticket and delivery records without reissuing', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-stale-000001' }));
+  const led = w.sheet('Idempotency Log');
+  led.getRange(2, 3).setValue('IN_PROGRESS');
+  led.getRange(2, 6).setValue('2026-12-01T00:00:00.000Z');
+  const before = tickets(w).length;
+  const summary = w.sandbox.gkhnReconcileStaleRequests();
+  assert.equal(summary.checked, 1);
+  assert.equal(summary.completed, 1);
+  assert.equal(ledger(w)[0][2], 'COMPLETED');
+  assert.equal(tickets(w).length, before, 'no tickets issued by reconciliation');
+});
+
+test('R4: a recent IN_PROGRESS row is not touched', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-fresh-000001' }));
+  w.sheet('Idempotency Log').getRange(2, 3).setValue('IN_PROGRESS');
+  const summary = w.sandbox.gkhnReconcileStaleRequests();
+  assert.equal(summary.checked, 0);
+  assert.equal(ledger(w)[0][2], 'IN_PROGRESS');
+});
+
+// ---------------- R5: validation ----------------
+test('R5: invalid email, missing name and malformed request key are refused before V5', () => {
+  for (const extra of [{ email: 'not-an-email' }, { name: '' }, { _idempotency_key: 'bad key!' }, { special_event_tickets: 'The Ball' }]) {
+    const w = loadProject(WIRED, { props: PROPS });
+    const out = w.sandbox.doPost(attend(extra));
+    assert.equal(submissions(w).length, 0, JSON.stringify(extra));
+    assert.equal(tickets(w).length, 0, JSON.stringify(extra));
+    assert.equal(w.mails.length, 0, JSON.stringify(extra));
+    assert.match(pageText(out), /Something went wrong/);
+  }
 });

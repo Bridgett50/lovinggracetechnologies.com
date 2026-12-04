@@ -167,18 +167,19 @@ var GkhnSafeguards = (function () {
 
   // ---------- Request key ----------
   var KEY_RE = /^[A-Za-z0-9_-]{16,80}$/;
+  // R2: the request key is the client attempt key only. It is scoped to one
+  // registration attempt: kept for retries of that attempt, renewed by the
+  // Attend page for a deliberate new registration. The earlier email-derived
+  // fallback suppressed legitimate repeat registrations indefinitely and is
+  // removed. A request without a client key (a stale cached page) gets a fresh
+  // server nonce, so it is processed once and never suppresses a later request.
   function requestKey(params, services) {
     var k = str(first(params, '_idempotency_key')).trim();
     if (k) {
       if (!KEY_RE.test(k)) return { ok: false, error: { field: '_idempotency_key', code: 'IDEMPOTENCY_KEY_INVALID' } };
       return { ok: true, key: 'client:' + k, source: 'client' };
     }
-    // Fallback for pages that do not send a key: same email, same quantities and
-    // same labels within the ledger are treated as a retry of one request.
-    var parts = ['attend', str(first(params, 'email')).trim().toLowerCase()];
-    FREE_EVENTS.forEach(function (ev) { parts.push(ev.key + '=' + str(first(params, ev.qtyField))); });
-    parts.push('p=' + all(params, 'participation').map(String).sort().join(','));
-    return { ok: true, key: 'derived:' + digest(parts.join('|'), services), source: 'derived' };
+    return { ok: true, key: 'nokey:' + services.uuid(), source: 'none' };
   }
 
   function payloadFingerprint(params, services) {
@@ -283,10 +284,15 @@ var GkhnSafeguards = (function () {
         }
         if (prior.state === 'IN_PROGRESS') {
           // An earlier attempt stopped between reservation and outcome recording.
-          // Do not allocate again. No automatic recovery is built for this state:
-          // an administrator checks the Submissions and Ticket List sheets for
-          // this submission ID and sets the ledger state by hand.
+          // R4: a bounded reconciliation (reconcileStaleRequests) checks the
+          // submission, the ticket records and the delivery state, and moves the
+          // row to the matching state. It never issues tickets. Until then the
+          // retry is refused.
           return { proceed: false, response: response('retry', 'REQUEST_IN_PROGRESS', { submissionId: prior.submissionId }) };
+        }
+        if (prior.state === 'RECOVERY_PENDING') {
+          // R8: V5 holds an administrative recovery record for this attempt.
+          return { proceed: false, response: response('retry', 'RECOVERY_PENDING', { submissionId: prior.submissionId }) };
         }
         if (prior.state === 'FAILED_BEFORE_ALLOCATION') {
           // Nothing was allocated; allow this retry to proceed on the same row.
@@ -334,8 +340,12 @@ var GkhnSafeguards = (function () {
       var entry = ledger[guard.context.key];
       if (!entry) throw new Error('Ledger row missing for reserved request');
       if (!outcome.allocated) {
-        updateLedger(services, entry, 'FAILED_BEFORE_ALLOCATION');
-        return { state: 'FAILED_BEFORE_ALLOCATION' };
+        // R8: when V5 created an administrative recovery record (RECORDING FAILED
+        // email or a Resends row) the attempt is held as RECOVERY_PENDING. A retry
+        // is not processed until the team has reconciled that record.
+        var held = outcome.recoveryPending ? 'RECOVERY_PENDING' : 'FAILED_BEFORE_ALLOCATION';
+        updateLedger(services, entry, held);
+        return { state: held };
       }
       var integrity = checkAllocationIntegrity(guard.context.quantities, outcome.tickets || [], services);
       updateLedger(services, entry, integrity.ok ? 'COMPLETED' : 'ALLOCATION_MISMATCH', JSON.stringify({ tickets: (outcome.tickets || []).length, integrity: integrity.ok }));

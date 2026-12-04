@@ -38,30 +38,67 @@
  * (duplicate protection is skipped for that request and an Errors row says so).
  */
 
+// R1: fail closed. Every Attend post that passes the V5 honeypot and contract
+// checks is a guarded request. If the guard cannot run (exception, missing
+// configuration), the request is answered with the recoverable V5 error page
+// and V5 is not called, so nothing is recorded and no ticket is allocated.
 function doPost(e) {
+  var guarded = false;
+  try { guarded = gkhnIsGuardedAttend_(e); } catch (ignore) { guarded = false; }
   var ctx = null;
   try {
     ctx = gkhnGuardEnter_(e);
   } catch (err) {
+    try { logError("guard-enter", "safeguard failed: " + String(err) + (guarded ? "; Attend request refused (fail closed)" : ""), "attend", ""); } catch (ignore) {}
+    if (guarded) return gkhnRecoverableErrorPage_();
     ctx = null;
-    try { logError("guard-enter", "safeguard skipped: " + String(err), "attend", ""); } catch (ignore) {}
   }
   if (ctx && ctx.stop) return ctx.page;
+  if (guarded && !(ctx && ctx.guard)) {
+    // Guarded Attend request that the guard did not reserve or refuse.
+    try { logError("guard-enter", "guard did not reserve a guarded Attend request; refused (fail closed)", "attend", ""); } catch (ignore) {}
+    return gkhnRecoverableErrorPage_();
+  }
 
-  var observe = ctx ? { mails: [], pdfs: 0 } : null;
+  var observe = ctx ? { mails: [] } : null;
   var out;
   try {
     out = gkhnV5DoPost_(e, observe);
   } catch (err) {
-    if (ctx) { try { gkhnGuardExit_(ctx, null, observe, true); } catch (ignore) {} }
+    if (ctx && ctx.guard) { try { gkhnGuardExit_(ctx, null, observe, true); } catch (ignore) {} }
     throw err;
   }
-  if (ctx) {
+  if (ctx && ctx.guard) {
     try { gkhnGuardExit_(ctx, out, observe, false); } catch (err) {
-      try { logError("guard-exit", "safeguard outcome not recorded: " + String(err), "attend", ctx.submissionId); } catch (ignore) {}
+      try { logError("guard-exit", "safeguard outcome not recorded; stale IN_PROGRESS reconciliation will check it: " + String(err), "attend", ctx.submissionId); } catch (ignore) {}
     }
   }
   return out;
+}
+
+function gkhnIsGuardedAttend_(e) {
+  var p = (e && e.parameter) || {};
+  if (p._form !== "attend" || p._honey) return false;
+  var form = FORMS.attend;
+  return !!form && p._token === FORM_TOKEN && p._next === form.next;
+}
+
+function gkhnRecoverableErrorPage_() {
+  return resultPage(FORMS.attend ? FORMS.attend.next : FALLBACK_NEXT, "error");
+}
+
+/**
+ * Deployment pre-check (editor only, read-only). Confirms the guard
+ * configuration before any deployment. Reports presence only, never values.
+ */
+function gkhnCheckGuardConfiguration() {
+  var props = PropertiesService.getScriptProperties();
+  var report = {
+    fingerprintKeySet: !!props.getProperty("GKHN_FINGERPRINT_KEY"),
+    logBookSet: !!props.getProperty("LOG_SHEET_ID")
+  };
+  report.ready = report.fingerprintKeySet && report.logBookSet;
+  return report;
 }
 
 // ------------------------------------------------------------------
@@ -148,79 +185,77 @@ function gkhnCloneEvent_(e) {
 // Guard entry: runs before V5 doPost
 // ------------------------------------------------------------------
 function gkhnGuardEnter_(e) {
-  var p = (e && e.parameter) || {};
+  if (!gkhnIsGuardedAttend_(e)) return null; // other forms, honeypot and contract failures: V5 unchanged
   var all = (e && e.parameters) || {};
-  if (p._form !== "attend") return null;
-  if (p._honey) return null; // V5 honeypot path unchanged
-  var form = FORMS[p._form];
-  if (!form || p._token !== FORM_TOKEN || p._next !== form.next) return null; // V5 contract path unchanged
+  var form = FORMS.attend;
 
-  var q = gkhnAttendQuantities_(all);
-  if (!q.valid) return null; // V5 INCOMPLETE path records and forwards it
-
-  // Same email test as V5: a confirmation form without a usable email is not
-  // accepted by V5, so it is not reserved here either.
-  var email = "";
-  for (var key in all) {
-    if (/email/i.test(key) && !email) {
-      var val = gkhnValues_(all, key).join(", ");
-      if (EMAIL_RE.test(val)) email = val;
-    }
-  }
-  if (form.requireEmail && !email) return null;
-
+  // R1: required configuration is checked before anything is reserved.
   var services = gkhnGuardServices_();
   if (!services.props.getProperty("GKHN_FINGERPRINT_KEY")) {
-    logError("guard-config", "GKHN_FINGERPRINT_KEY script property not set; duplicate protection skipped", "attend", "");
-    return null;
+    logError("guard-config", "GKHN_FINGERPRINT_KEY script property not set; Attend request refused (fail closed)", "attend", "");
+    return { stop: true, page: gkhnRecoverableErrorPage_() };
   }
 
-  // Placeholder until V5 creates the real submission ID (shared through
-  // observe). The ledger row is re-pointed to the V5 ID after V5 returns.
-  var submissionId = "guard-pending-" + Utilities.getUuid();
+  // R5: mandatory validation, no fallthrough to V5 on validation failure.
+  // Quantities use the V5 rules, including the legacy "tickets" field from a
+  // stale page, which maps to the March and Rally. An invalid quantity is
+  // refused here without a record, as in the proposed safeguard design.
+  var q = gkhnAttendQuantities_(all);
+  var errors = [];
+  if (!q.valid) errors.push("QUANTITY_INVALID_" + q.representation.toUpperCase().replace("-", "_"));
+
+  // Email and contact checks, the same required fields as the Attend form.
+  var email = "";
+  var emailVals = gkhnValues_(all, "email");
+  if (emailVals) { var ev = emailVals.join(", ").trim(); if (EMAIL_RE.test(ev)) email = ev; }
+  if (!email) errors.push("EMAIL_INVALID");
+  ["name", "city", "state"].forEach(function (f) {
+    var v = gkhnValues_(all, f);
+    if (!v || !v.join(", ").trim()) errors.push("REQUIRED_" + f.toUpperCase());
+  });
+  if (gkhnValues_(all, "special_event_tickets")) errors.push("PAID_EVENT_ON_FREE_REGISTRATION");
+  var keyVals = gkhnValues_(all, "_idempotency_key");
+  var clientKey = keyVals ? keyVals.join("").trim() : "";
+  if (clientKey && !/^[A-Za-z0-9_-]{16,80}$/.test(clientKey)) errors.push("IDEMPOTENCY_KEY_INVALID");
+  if (errors.length) {
+    logError("guard-validation", "Attend request refused before V5: " + errors.join(","), "attend", "");
+    return { stop: true, page: gkhnRecoverableErrorPage_() };
+  }
+
   var view = gkhnCloneEvent_(e);
   view.parameters.tickets_vigil = [String(q.vigil)];
   view.parameters.tickets_march = [String(q.march)];
   delete view.parameters.tickets; // legacy representation already mapped above
 
-  // Participation-label reconciliation. Only rewrite when the request is
-  // valid apart from labels; otherwise V5 handles it as before.
-  var submittedLabels = gkhnValues_(all, "participation") || [];
+  // R7: stored participation labels always match the validated quantities,
+  // blank labels included. The canonical labels are written into the request
+  // that V5 stores.
+  var submittedLabels = (gkhnValues_(all, "participation") || []).map(function (v) { return String(v).trim(); }).filter(function (v) { return v !== ""; });
   var rec = GkhnSafeguards.reconcileParticipation({ participation: submittedLabels }, { vigil: q.vigil, march: q.march });
-  // The guard module treats blank labels as a mismatch. Give the guard's own
-  // copy of the request the canonical labels so blank labels do not disable
-  // duplicate protection. The request passed to V5 is not changed for blank
-  // labels: they are not a contradiction and the stored record stays as sent.
-  // Only labels that contradict the quantities are replaced in the V5 request.
-  if (!rec.ok && submittedLabels.length === 0) {
-    view.parameters.participation = rec.canonical.slice();
-  }
-  if (!rec.ok && submittedLabels.length > 0) {
-    var canonical = rec.canonical.slice();
-    view.parameters.participation = canonical.slice();
+  var canonical = rec.canonical.slice();
+  view.parameters.participation = canonical.slice();
+  if (!rec.ok) {
     e.parameters = e.parameters || {};
     e.parameters.participation = canonical.slice();
-    if (e.parameter && e.parameter.participation !== undefined) {
-      e.parameter.participation = canonical.length ? canonical[0] : "";
-    }
-    logError("guard-participation", "participation labels reconciled to quantities (submitted " +
-      submittedLabels.length + ", canonical " + canonical.length + ")", "attend", submissionId);
+    if (e.parameter) e.parameter.participation = canonical.length ? canonical[0] : "";
+    logError("guard-participation", "participation labels set to the validated quantities (submitted " +
+      submittedLabels.length + ", canonical " + canonical.length + ")", "attend", "");
   }
 
+  // Placeholder until V5 creates the real submission ID (shared through observe).
+  var submissionId = "guard-pending-" + Utilities.getUuid();
   var guard = GkhnSafeguards.beginRegistration(view.parameters, services, { submissionId: submissionId, releaseAfterReserve: true });
   if (!guard.proceed) {
     var code = guard.response && guard.response.code;
     if (guard.duplicate) {
-      // Completed earlier: answer without calling V5. No second record,
-      // ticket or email.
       return { stop: true, page: resultPage(form.next, "success") };
     }
-    if (code === "REQUEST_IN_PROGRESS" || code === "BUSY_TRY_AGAIN" ||
-        code === "IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_DATA" || code === "REQUEST_NEEDS_REVIEW") {
-      return { stop: true, page: resultPage(form.next, "error") };
+    if (code === "VALIDATION_FAILED") {
+      logError("guard-validation", "Attend request refused by guard validation before V5", "attend", "");
     }
-    // Validation differences between the guard and V5: let V5 decide.
-    return null;
+    // IN_PROGRESS, RECOVERY_PENDING, BUSY, key reused, needs review, validation:
+    // refused with the recoverable error page. V5 is not called.
+    return { stop: true, page: gkhnRecoverableErrorPage_() };
   }
   return { guard: guard, services: services, submissionId: guard.submissionId, quantities: q, form: form, email: email };
 }
@@ -240,6 +275,16 @@ function gkhnRepointLedger_(services, guard, submissionId) {
   for (var i = 1; i < values.length; i++) {
     if (String(values[i][0]) === guard.context.key) { services.idemSheet.getRange(i + 1, 2).setValue(submissionId); return; }
   }
+}
+
+// R8: V5 administrative recovery records for a submission whose Submissions
+// row could not be written: an Errors row "record-failed" or a Resends row with
+// the reason "registration record write failed".
+function gkhnHasAdminRecovery_(submissionId) {
+  var errors = gkhnSheetRows_("Errors");
+  if (errors.some(function (r) { return String(r[4] || "") === submissionId && String(r[1] || "") === "record-failed"; })) return true;
+  var resends = gkhnSheetRows_("Resends");
+  return resends.some(function (r) { return String(r[1] || "") === submissionId && /registration record write failed/.test(String(r[4] || "")); });
 }
 
 function gkhnSubmissionStatus_(submissionId) {
@@ -302,7 +347,9 @@ function gkhnGuardExit_(ctx, out, observe, threw) {
   var outcome;
   if (!recorded) {
     // V5 did not record the registration (record write failed, rejected, or threw).
-    outcome = { allocated: false };
+    // R8: if V5 left an administrative recovery record for this submission ID,
+    // hold the attempt as RECOVERY_PENDING instead of allowing a retry.
+    outcome = { allocated: false, recoveryPending: gkhnHasAdminRecovery_(sid) };
   } else {
     outcome = {
       allocated: true,
@@ -322,49 +369,236 @@ function gkhnGuardExit_(ctx, out, observe, threw) {
 }
 
 /**
- * Manual retry for confirmations that failed after tickets were issued.
- * Run from the Apps Script editor only. Never scheduled, never issues tickets.
+ * R3 and R6: recovery of failed confirmations and PDFs. Editor only, never
+ * scheduled. Never issues tickets.
  *
- * For each Delivery Log row with channel "email" and state FAILED (at most
- * MAX attempts):
- * - If this submission has issued tickets, V5 resendTicket is called for the
- *   first one. V5 resendTicket sends that ONE ticket, not every ticket of the
- *   registration, so the Delivery Log records the outcome as
- *   RESENT_ONE_TICKET for the team to check before marking the Resends row
- *   DONE. The row is not marked SENT automatically.
- * - If no ticket was issued, nothing is sent (V5 issueMissingTickets is the
- *   recovery for that case).
- * Rows in state UNKNOWN are never retried.
- *
- * The guard does not hold the script lock here: V5 resendTicket takes the
- * script lock itself and script locks are not re-entrant.
+ * For each submission with a FAILED email or PDF row in the Delivery Log:
+ * - Every issued ticket of the submission is loaded from the Ticket List.
+ * - If the issued tickets do not match the requested per-event quantities
+ *   (partial issuance), nothing is sent: V5 issueMissingTickets is the recovery
+ *   for missing tickets, and it emails the newly issued tickets itself.
+ * - The complete confirmation is built with V5 buildTicketEmail for all of the
+ *   submission's tickets (HTML, inline QR images, one PDF with every ticket)
+ *   and sent once to the Ticket List email. The same email carries the PDF, so
+ *   a failed PDF is recovered together with, or instead of, nothing else.
+ * - Duplicate delivery: a row is marked SENDING before the send. A row left in
+ *   SENDING (execution stopped during the send) or UNKNOWN is never retried
+ *   automatically. SENT rows are skipped. At most 5 attempts per row.
  */
-function gkhnRetryFailedConfirmationEmails() {
+var GKHN_RECOVERY_MAX_ATTEMPTS_ = 5;
+
+function gkhnRecoverFailedConfirmations() {
   var sheet = gkhnGuardSheet_("Delivery Log", GkhnSafeguards.DELIVERY_HEADERS);
   var values = sheet.getDataRange().getValues();
-  var summary = { checked: 0, resentOneTicket: 0, failed: 0, noTickets: 0, exhausted: 0 };
+  var summary = { checked: 0, sent: 0, failed: 0, heldPartial: 0, skippedUnknown: 0, exhausted: 0 };
+  var bySubmission = {};
   for (var i = 1; i < values.length; i++) {
-    var submissionId = String(values[i][0] || "");
-    var channel = String(values[i][1] || "");
-    var state = String(values[i][2] || "");
-    var attempts = Number(values[i][3] || 0);
-    if (!submissionId || channel !== "email" || state !== "FAILED") continue;
-    summary.checked++;
-    if (attempts >= 5) { summary.exhausted++; continue; }
-    var t = gkhnTicketsForSubmission_(submissionId);
-    var outcome;
-    if (!t.mine.length) {
-      summary.noTickets++;
-      continue;
+    var sid = String(values[i][0] || "");
+    if (!sid) continue;
+    if (!bySubmission[sid]) bySubmission[sid] = [];
+    bySubmission[sid].push({ row: i + 1, channel: String(values[i][1] || ""), state: String(values[i][2] || ""), attempts: Number(values[i][3] || 0) });
+  }
+  Object.keys(bySubmission).forEach(function (sid) {
+    var rows = bySubmission[sid];
+    var failedRows = rows.filter(function (r) { return r.state === "FAILED"; });
+    if (rows.some(function (r) { return r.state === "SENDING" || r.state === "UNKNOWN"; })) {
+      if (failedRows.length) summary.skippedUnknown++;
+      return;
     }
-    var r = resendTicket(t.mine[0].number);
-    if (r === "RESENT") { outcome = "RESENT_ONE_TICKET"; summary.resentOneTicket++; }
-    else { outcome = "FAILED"; summary.failed++; }
+    if (!failedRows.length) return;
+    summary.checked++;
+    if (failedRows.some(function (r) { return r.attempts >= GKHN_RECOVERY_MAX_ATTEMPTS_; })) { summary.exhausted++; return; }
+
+    var tickets = gkhnFullTicketsForSubmission_(sid);
+    var requested = gkhnRequestedQuantities_(sid);
+    if (!tickets.length || !requested.ok || !gkhnCountsMatch_(tickets, requested)) {
+      summary.heldPartial++;
+      logError("guard-recovery", "confirmation recovery held: issued tickets do not match the requested quantities; use issueMissingTickets", "attend", sid);
+      return;
+    }
+    var to = String(tickets[0].email || "");
+    if (!to || !EMAIL_RE.test(to)) { summary.failed++; return; }
+
+    // R6: the confirmation email was already delivered and only the PDF failed.
+    // Do not send the confirmation again (no duplicate delivery). Regenerate the
+    // PDF independently and record it for the team.
+    var emailRow = rows.filter(function (r) { return r.channel === "email"; })[0];
+    if (emailRow && emailRow.state === "SENT") {
+      var pdfRows = failedRows.filter(function (r) { return r.channel === "pdf"; });
+      var pdfOnly = buildTicketEmail(tickets);
+      var made = false;
+      if (pdfOnly.attachments && pdfOnly.attachments.length) {
+        try {
+          var saved = DriveApp.createFile(pdfOnly.attachments[0]);
+          saved.setName("GKHN-recovered-tickets-" + sid + ".pdf");
+          made = true;
+        } catch (err) {
+          logError("guard-recovery-pdf-save", String(err), "attend", sid);
+        }
+      }
+      var t0 = new Date();
+      pdfRows.forEach(function (r) {
+        sheet.getRange(r.row, 3).setValue(made ? "PDF_REGENERATED_FOR_TEAM" : "FAILED");
+        sheet.getRange(r.row, 4).setValue(r.attempts + 1);
+        sheet.getRange(r.row, 5).setValue(t0);
+        sheet.getRange(r.row, 7).setValue(t0);
+      });
+      if (made) summary.pdfRegenerated = (summary.pdfRegenerated || 0) + 1; else summary.failed++;
+      logError("guard-recovery-pdf", made
+        ? "PDF regenerated for the team; confirmation email already delivered, not resent"
+        : "PDF could not be regenerated", "attend", sid);
+      return;
+    }
+
+    failedRows.forEach(function (r) { sheet.getRange(r.row, 3).setValue("SENDING"); });
+    var enrich = buildTicketEmail(tickets);
+    var pdfOk = !!(enrich.attachments && enrich.attachments.length);
+    var sent = false;
+    if (pdfOk) {
+      try {
+        var body = ATTEND_CONFIRMATION + "\n\nTicket numbers:\n" +
+          tickets.map(function (t) { return t.number + " - " + (t.event || "March and Rally"); }).join("\n");
+        var mailOptions = { name: SENDER_NAME };
+        if (enrich.htmlBody) mailOptions.htmlBody = enrich.htmlBody;
+        if (enrich.inlineImages) mailOptions.inlineImages = enrich.inlineImages;
+        mailOptions.attachments = enrich.attachments;
+        MailApp.sendEmail(to, ATTEND_CONFIRMATION.split("\n")[0].trim(), body, mailOptions);
+        sent = true;
+      } catch (err) {
+        logError("guard-recovery-email", String(err), "attend", sid);
+      }
+    } else {
+      logError("guard-recovery-pdf", "PDF could not be generated; complete confirmation not sent", "attend", sid);
+    }
     var now = new Date();
-    sheet.getRange(i + 1, 3).setValue(outcome);
-    sheet.getRange(i + 1, 4).setValue(attempts + 1);
-    sheet.getRange(i + 1, 5).setValue(now);
-    sheet.getRange(i + 1, 7).setValue(now);
+    failedRows.forEach(function (r) {
+      sheet.getRange(r.row, 3).setValue(sent ? "SENT" : "FAILED");
+      sheet.getRange(r.row, 4).setValue(r.attempts + 1);
+      sheet.getRange(r.row, 5).setValue(now);
+      sheet.getRange(r.row, 7).setValue(now);
+    });
+    if (sent) summary.sent++; else summary.failed++;
+  });
+  return summary;
+}
+
+// Compatibility name from the earlier draft; same behaviour.
+function gkhnRetryFailedConfirmationEmails() { return gkhnRecoverFailedConfirmations(); }
+
+// Full ticket objects (with claim key, name, place and email) for one submission.
+function gkhnFullTicketsForSubmission_(submissionId) {
+  var rows = readTicketListRows(ticketListSheet());
+  var out = [];
+  rows.forEach(function (r) {
+    if (r.submissionId !== String(submissionId)) return;
+    var city = String(r.city || ""), state = String(r.state || "");
+    out.push({ number: r.number, name: String(r.name || ""), city: city, state: state,
+      place: city ? (state ? city + ", " + state : city) : state,
+      key: r.key, event: r.event, email: String(r.email || "") });
+  });
+  return out;
+}
+
+// Requested per-event quantities from the Submissions record (V5 v3.9 rules).
+function gkhnRequestedQuantities_(submissionId) {
+  var rows = gkhnSheetRows_("Submissions");
+  if (!rows.length) return { ok: false };
+  var h = rows[0].map(function (x) { return String(x || ""); });
+  var idc = h.indexOf("Submission ID");
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][idc] || "") !== String(submissionId)) continue;
+    var get = function (name) { var c = h.indexOf(name); return c < 0 ? null : String(rows[i][c] === undefined || rows[i][c] === null ? "" : rows[i][c]).trim(); };
+    var v = get("tickets_vigil"), m = get("tickets_march"), l = get("tickets");
+    if ((v !== null && v !== "") || (m !== null && m !== "")) {
+      if (!/^[0-6]$/.test(v || "") || !/^[0-6]$/.test(m || "")) return { ok: false };
+      return { ok: true, vigil: parseInt(v, 10), march: parseInt(m, 10) };
+    }
+    if (l && /^[1-6]$/.test(l)) return { ok: true, vigil: 0, march: parseInt(l, 10) };
+    return { ok: false };
+  }
+  return { ok: false };
+}
+
+function gkhnCountsMatch_(tickets, requested) {
+  var vigil = tickets.filter(function (t) { return t.event === EVENT_VIGIL; }).length;
+  var march = tickets.length - vigil;
+  return vigil === requested.vigil && march === requested.march;
+}
+
+/**
+ * R4: bounded reconciliation of stale IN_PROGRESS ledger rows (editor only).
+ * A row is stale when it has been IN_PROGRESS for at least 15 minutes (longer
+ * than the Apps Script execution limit). For each stale row, at most 50 per run:
+ * - Submissions RECEIVED and ticket counts match: COMPLETED. Delivery state is
+ *   read from the Delivery Log, Resends and Errors.
+ * - Submissions RECEIVED and ticket counts differ: ALLOCATION_MISMATCH (review;
+ *   V5 issueMissingTickets handles a shortfall).
+ * - No Submissions row, V5 administrative recovery record exists: RECOVERY_PENDING.
+ * - No Submissions row and no recovery record: FAILED_BEFORE_ALLOCATION.
+ * Never issues or sends anything.
+ */
+var GKHN_STALE_MINUTES_ = 15;
+var GKHN_RECONCILE_BATCH_ = 50;
+
+function gkhnReconcileStaleRequests() {
+  var services = gkhnGuardServices_();
+  var sheet = services.idemSheet;
+  var values = sheet.getDataRange().getValues();
+  var now = services.now().getTime();
+  var summary = { checked: 0, completed: 0, mismatch: 0, recoveryPending: 0, failedBeforeAllocation: 0 };
+  for (var i = 1; i < values.length && summary.checked < GKHN_RECONCILE_BATCH_; i++) {
+    if (String(values[i][2] || "") !== "IN_PROGRESS") continue;
+    var updated = new Date(values[i][5] || values[i][4] || 0).getTime();
+    if (!(now - updated >= GKHN_STALE_MINUTES_ * 60000)) continue;
+    summary.checked++;
+    var sid = String(values[i][1] || "");
+    var sub = gkhnSubmissionStatus_(sid);
+    var recorded = sub.found && /^RECEIVED/.test(sub.status);
+    var state;
+    if (recorded) {
+      var tickets = gkhnFullTicketsForSubmission_(sid);
+      var req = gkhnRequestedQuantities_(sid);
+      state = (req.ok && gkhnCountsMatch_(tickets, req)) ? "COMPLETED" : "ALLOCATION_MISMATCH";
+    } else if (gkhnHasAdminRecovery_(sid)) {
+      state = "RECOVERY_PENDING";
+    } else {
+      state = "FAILED_BEFORE_ALLOCATION";
+    }
+    sheet.getRange(i + 1, 3).setValue(state);
+    sheet.getRange(i + 1, 6).setValue(services.now().toISOString());
+    sheet.getRange(i + 1, 7).setValue(JSON.stringify({ reconciled: true, delivery: gkhnDeliveryStateFor_(sid) }));
+    if (state === "COMPLETED") summary.completed++;
+    else if (state === "ALLOCATION_MISMATCH") summary.mismatch++;
+    else if (state === "RECOVERY_PENDING") summary.recoveryPending++;
+    else summary.failedBeforeAllocation++;
   }
   return summary;
+}
+
+function gkhnDeliveryStateFor_(sid) {
+  var out = {};
+  gkhnSheetRows_("Delivery Log").slice(1).forEach(function (r) {
+    if (String(r[0] || "") === sid) out[String(r[1] || "")] = String(r[2] || "");
+  });
+  return out;
+}
+
+/**
+ * R8: the team marks an administrative recovery record as reconciled after it
+ * has either entered the registration by hand or decided to discard it.
+ * decision: "entered" (registration now in Submissions) or "discarded".
+ * Only RECOVERY_PENDING rows can be released. "discarded" allows one new
+ * attempt with the same request key; "entered" treats the key as completed.
+ */
+function gkhnResolveRecoveryPending(submissionId, decision) {
+  var sheet = gkhnGuardSheet_("Idempotency Log", GkhnSafeguards.IDEMPOTENCY_HEADERS);
+  var values = sheet.getDataRange().getValues();
+  for (var i = 1; i < values.length; i++) {
+    if (String(values[i][1] || "") !== String(submissionId) || String(values[i][2] || "") !== "RECOVERY_PENDING") continue;
+    var state = decision === "entered" ? "COMPLETED" : (decision === "discarded" ? "FAILED_BEFORE_ALLOCATION" : null);
+    if (!state) return "UNKNOWN DECISION";
+    sheet.getRange(i + 1, 3).setValue(state);
+    return state;
+  }
+  return "NOT FOUND";
 }
