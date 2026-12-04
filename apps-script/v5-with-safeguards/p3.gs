@@ -363,7 +363,7 @@ function gkhnV5DoPost_(e, observe) {
       // GKHN SAFEGUARD WIRING: observe the visitor confirmation outcome.
       if (observe) observe.mails.push({ to: String(visitorEmail), ok: true, attachments: !!(mailOptions && mailOptions.attachments) });
     } catch (err) {
-      if (observe) observe.mails.push({ to: String(visitorEmail), ok: false });
+      if (observe) observe.mails.push({ to: String(visitorEmail), ok: false, error: String(err) });
       logError("confirmation-failed", String(err), p._form, submissionId);
       var alertedF = queueResend(form, visitorEmail, submissionId, "confirmation send failed: " + String(err));
       if (ticket && alertedF) return ticketPage(form.next, ticketsArr, "queued");

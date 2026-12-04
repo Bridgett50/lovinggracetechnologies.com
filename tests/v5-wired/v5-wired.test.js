@@ -82,7 +82,7 @@ test('wired copy: only p3.gs differs from V5, and only by the rename and observa
   const code = added.filter((l) => l.trim() && !l.trim().startsWith('//'));
   assert.deepEqual(code.map((l) => l.trim()).sort(), [
     'function gkhnV5DoPost_(e, observe) {',
-    'if (observe) observe.mails.push({ to: String(visitorEmail), ok: false });',
+    'if (observe) observe.mails.push({ to: String(visitorEmail), ok: false, error: String(err) });',
     'if (observe) observe.mails.push({ to: String(visitorEmail), ok: true, attachments: !!(mailOptions && mailOptions.attachments) });',
     'if (observe) observe.submissionId = submissionId;',
     'if (observe) observe.tickets = ticketsArr;',
@@ -277,7 +277,7 @@ test('concurrency: the guard does not hold the script lock while V5 runs', () =>
 });
 
 // ---------------- email and PDF failures ----------------
-test('email failure: V5 queues a resend; the wired copy logs email FAILED in the Delivery Log', () => {
+test('email failure: V5 queues a resend; the wired copy logs email UNKNOWN for an uncertain send exception (R3.2)', () => {
   const w = loadProject(WIRED, { props: PROPS });
   const orig = w.sandbox.MailApp.sendEmail;
   w.sandbox.MailApp.sendEmail = function (to) { if (String(to) === 'synthetic1@example.test') throw new Error('synthetic mail failure'); return orig.apply(this, arguments); };
@@ -286,8 +286,8 @@ test('email failure: V5 queues a resend; the wired copy logs email FAILED in the
   assert.equal(tickets(w).length, 3, 'tickets issued');
   assert.equal(rows(w, 'Resends').length, 1, 'V5 resend queue row');
   const d = delivery(w).map((r) => [r[1], r[2]]).sort();
-  assert.deepEqual(d, [['email', 'FAILED'], ['pdf', 'FAILED']]);
-  assert.equal(ledger(w)[0][2], 'COMPLETED', 'allocation completed even though the email failed');
+  assert.deepEqual(d, [['email', 'UNKNOWN'], ['pdf', 'UNKNOWN']]);
+  assert.equal(ledger(w)[0][2], 'COMPLETED', 'allocation completed even though the email outcome is unknown');
   assert.match(pageText(out), /confirmation email could not be sent|has not been sent yet/);
 });
 
@@ -472,6 +472,9 @@ test('recovery: a failed confirmation is recovered in full: every ticket and the
   w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-000000000009' }));
   fail = false;
   assert.equal(visitorMails(w, 'synthetic1@example.test').length, 0);
+  assert.deepEqual(delivery(w).map((r) => [r[1], r[2]]).sort(), [['email', 'UNKNOWN'], ['pdf', 'UNKNOWN']]);
+  // R3.2: UNKNOWN is not auto-resent. The admin marks it not delivered first.
+  assert.equal(w.sandbox.gkhnResolveUnknownDelivery(sidOfFirstSubmission(w), 'not_delivered'), 'RESOLVED 2');
   const summary = w.sandbox.gkhnRecoverFailedConfirmations();
   assert.equal(summary.sent, 1);
   const vm = visitorMails(w, 'synthetic1@example.test');
@@ -495,6 +498,7 @@ test('recovery: partial issuance is held for V5 issueMissingTickets, nothing is 
   w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-000000000010' }));
   w.logbook.insertSheet = origInsert;
   w.sandbox.MailApp.sendEmail = orig;
+  assert.equal(w.sandbox.gkhnResolveUnknownDelivery(sidOfFirstSubmission(w), 'not_delivered'), 'RESOLVED 2');
   const before = visitorMails(w, 'synthetic1@example.test').length;
   const summary = w.sandbox.gkhnRecoverFailedConfirmations();
   assert.equal(summary.heldPartial, 1);
@@ -606,7 +610,8 @@ function shiftLedgerTimes(w, minutes) {
 test('R2.1: without a client key, the same content after the short window is a new registration (no indefinite suppression)', () => {
   const w = loadProject(WIRED, { props: PROPS });
   w.sandbox.doPost(attend());
-  shiftLedgerTimes(w, 11);
+  const windowMinutes = w.sandbox.GkhnSafeguards.NOKEY_WINDOW_MS / 60000;
+  shiftLedgerTimes(w, windowMinutes + 1);
   w.sandbox.doPost(attend());
   assert.equal(submissions(w).length, 2);
   assert.equal(tickets(w).length, 6);
@@ -642,6 +647,7 @@ test('R3.1: a recovery run that overlaps another run does not send a second conf
   };
   w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-claim-0000001' }));
   fail = false;
+  assert.equal(w.sandbox.gkhnResolveUnknownDelivery(sidOfFirstSubmission(w), 'not_delivered'), 'RESOLVED 2');
   const summary = w.sandbox.gkhnRecoverFailedConfirmations();
   assert.equal(summary.sent, 1);
   assert.ok(nested && nested.started, 'overlapping run happened');
@@ -675,6 +681,7 @@ test('R3.2: an exception from the recovery send call is UNKNOWN, not retryable F
   const orig = w.sandbox.MailApp.sendEmail;
   w.sandbox.MailApp.sendEmail = function (to) { if (String(to) === 'synthetic1@example.test') throw new Error('synthetic mail failure'); return orig.apply(this, arguments); };
   w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-unknown-000001' }));
+  assert.equal(w.sandbox.gkhnResolveUnknownDelivery(sidOfFirstSubmission(w), 'not_delivered'), 'RESOLVED 2');
   let calls = 0;
   w.sandbox.MailApp.sendEmail = function (to) {
     if (String(to) === 'synthetic1@example.test') {
@@ -697,6 +704,7 @@ test('R3.2: a quota refusal before sending stays retryable FAILED', () => {
   const orig = w.sandbox.MailApp.sendEmail;
   w.sandbox.MailApp.sendEmail = function (to) { if (String(to) === 'synthetic1@example.test') throw new Error('synthetic mail failure'); return orig.apply(this, arguments); };
   w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-quota-0000001' }));
+  assert.equal(w.sandbox.gkhnResolveUnknownDelivery(sidOfFirstSubmission(w), 'not_delivered'), 'RESOLVED 2');
   w.sandbox.MailApp.sendEmail = function (to) { if (String(to) === 'synthetic1@example.test') throw new Error('Service invoked too many times for one day: email'); return orig.apply(this, arguments); };
   const s1 = w.sandbox.gkhnRecoverFailedConfirmations();
   assert.equal(s1.failed, 1);
@@ -740,6 +748,7 @@ test('R4.1: confirmation recovery is held when allocation integrity fails (dupli
   w.sandbox.MailApp.sendEmail = function (to) { if (String(to) === 'synthetic1@example.test') throw new Error('synthetic mail failure'); return orig.apply(this, arguments); };
   w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-integ-00000003' }));
   w.sandbox.MailApp.sendEmail = orig;
+  assert.equal(w.sandbox.gkhnResolveUnknownDelivery(sidOfFirstSubmission(w), 'not_delivered'), 'RESOLVED 2');
   const tl = w.sheet('Ticket List');
   tl.appendRow(tl.rows[tl.rows.length - 1].slice());
   const before = visitorMails(w, 'synthetic1@example.test').length;
@@ -763,7 +772,9 @@ test('R4.2: allocation complete is recorded separately from delivery: COMPLETED 
   assert.equal(summary.deliveryNotComplete, 1);
   const note = JSON.parse(String(ledger(w)[0][6]));
   assert.equal(note.allocation, 'COMPLETED');
-  assert.equal(note.delivery.status, 'DELIVERY_FAILED');
+  // The original confirmation threw an uncertain exception, so delivery is UNKNOWN,
+  // not FAILED. Allocation complete does not mean delivery complete.
+  assert.equal(note.delivery.status, 'DELIVERY_UNKNOWN');
   assert.ok(note.delivery.resends >= 1, 'V5 Resends row read separately');
 });
 
@@ -813,13 +824,43 @@ test('R8.1: an exception from V5 after it wrote an admin recovery record keeps R
   assert.match(pageText(out), /Something went wrong/);
 });
 
+test('R3.2: an exception from V5\'s original visitor confirmation is UNKNOWN and is not auto-resent', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  const orig = w.sandbox.MailApp.sendEmail;
+  let visitorSends = 0;
+  w.sandbox.MailApp.sendEmail = function (to) {
+    if (String(to) === 'synthetic1@example.test') {
+      visitorSends++;
+      throw new Error('synthetic mail failure');
+    }
+    return orig.apply(this, arguments);
+  };
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-orig-unknown-01' }));
+  assert.deepEqual(deliveryMap(w), { email: 'UNKNOWN', pdf: 'UNKNOWN' });
+  assert.equal(visitorSends, 1);
+  const after = w.sandbox.gkhnRecoverFailedConfirmations();
+  assert.equal(after.sent, 0, 'UNKNOWN is not auto-resent');
+  assert.equal(visitorSends, 1, 'recovery did not call send again');
+  assert.deepEqual(deliveryMap(w), { email: 'UNKNOWN', pdf: 'UNKNOWN' });
+});
+
+test('R3.2: a quota refusal on V5\'s original visitor confirmation stays retryable FAILED', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  const orig = w.sandbox.MailApp.sendEmail;
+  w.sandbox.MailApp.sendEmail = function (to) {
+    if (String(to) === 'synthetic1@example.test') throw new Error('Service invoked too many times for one day: email');
+    return orig.apply(this, arguments);
+  };
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-orig-quota-0001' }));
+  assert.deepEqual(deliveryMap(w), { email: 'FAILED', pdf: 'FAILED' });
+});
+
 test('R3.2: UNKNOWN delivery rows change only by admin resolution', () => {
   const w = loadProject(WIRED, { props: PROPS });
   const orig = w.sandbox.MailApp.sendEmail;
   w.sandbox.MailApp.sendEmail = function (to) { if (String(to) === 'synthetic1@example.test') throw new Error('synthetic mail failure'); return orig.apply(this, arguments); };
   w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-resolve-000001' }));
-  w.sandbox.MailApp.sendEmail = function (to) { if (String(to) === 'synthetic1@example.test') throw new Error('synthetic timeout after send'); return orig.apply(this, arguments); };
-  w.sandbox.gkhnRecoverFailedConfirmations();
+  // The original send threw, so the rows are already UNKNOWN (R3.2).
   assert.deepEqual(deliveryMap(w), { email: 'UNKNOWN', pdf: 'UNKNOWN' });
   const sid = sidOfFirstSubmission(w);
   assert.equal(w.sandbox.gkhnResolveUnknownDelivery(sid, 'maybe'), 'UNKNOWN DECISION');
