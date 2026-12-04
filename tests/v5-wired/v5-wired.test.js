@@ -830,6 +830,25 @@ test('R6.1: admin PDF regeneration saves a private Drive file; attendee PDF deli
   assert.equal(r2.delivered, false, 'no second attendee delivery');
 });
 
+test('R6.1: if privacy cannot be confirmed, the generated file is trashed, the row is not marked regenerated, and the attendee is not emailed', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  w.state.pdfMode = 'fail';
+  w.sandbox.doPost(attend({ _idempotency_key: 'attempt-key-pdf-privacy-001' }));
+  w.state.pdfMode = 'ok';
+  w.state.sharingMode = 'fail';
+  const before = visitorMails(w, 'synthetic1@example.test').length;
+  const filesBefore = w.driveFiles.length;
+  const summary = w.sandbox.gkhnRecoverFailedConfirmations();
+  assert.equal(summary.pdfRegenerated, 0, 'privacy was not confirmed');
+  assert.equal(summary.pdfPrivacyUnconfirmed, 1);
+  assert.deepEqual(deliveryMap(w), { email: 'SENT', pdf: 'FAILED', pdf_admin: 'PDF_PRIVACY_UNCONFIRMED' });
+  const recovered = w.driveFiles.filter((f) => String(f.name || '').indexOf('GKHN-recovered-tickets-') === 0);
+  assert.equal(recovered.length, 1);
+  assert.equal(recovered[0].trashed, true, 'unconfirmed file was trashed');
+  assert.equal(visitorMails(w, 'synthetic1@example.test').length, before, 'nothing sent to the attendee');
+  assert.ok(filesBefore <= w.driveFiles.length);
+});
+
 // ---------------- R8.1 ----------------
 test('R8.1: an exception from V5 after it wrote an admin recovery record keeps RECOVERY_PENDING', () => {
   const w = loadProject(WIRED, { props: PROPS });

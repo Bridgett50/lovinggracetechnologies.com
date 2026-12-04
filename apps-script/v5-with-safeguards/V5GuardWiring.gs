@@ -522,7 +522,7 @@ function gkhnClaimRecovery_(sheet, sid, purpose) {
 }
 
 // Finish a claim: only rows still owned by this run are updated.
-// newState: SENT, FAILED, UNKNOWN, PDF_REGENERATED_FOR_TEAM.
+// newState: SENT, FAILED, UNKNOWN, PDF_REGENERATED_FOR_TEAM, PDF_PRIVACY_UNCONFIRMED.
 function gkhnFinishClaim_(sheet, sid, owner, newState, errorClass) {
   var lock = LockService.getScriptLock();
   try { lock.waitLock(20000); } catch (err) { return false; }
@@ -583,9 +583,10 @@ function gkhnClassifySendError_(err) {
   return "unknown";
 }
 
-// R6.1: keep a Drive file private to its owner. DriveApp.createFile already
-// creates a private file; this makes it explicit and reports whether the
+// R6.1: keep a Drive file private to its owner. Returns true only when the
 // private setting was confirmed. No sharing link is created or returned.
+// DriveApp.createFile is usually private already, but that is not treated as
+// confirmation unless setSharing succeeds.
 function gkhnKeepDriveFilePrivate_(file) {
   try {
     if (file && typeof file.setSharing === "function") {
@@ -594,6 +595,20 @@ function gkhnKeepDriveFilePrivate_(file) {
     }
   } catch (err) {
     logError("guard-recovery-pdf-sharing", String(err), "attend", "");
+  }
+  return false;
+}
+
+// R6.1: remove a generated file whose private setting could not be confirmed,
+// so no possibly-shared copy is left.
+function gkhnTrashUnconfirmedDriveFile_(file, sid) {
+  try {
+    if (file && typeof file.setTrashed === "function") {
+      file.setTrashed(true);
+      return true;
+    }
+  } catch (err) {
+    logError("guard-recovery-pdf-trash", String(err), "attend", sid || "");
   }
   return false;
 }
@@ -673,23 +688,42 @@ function gkhnRecoverFailedConfirmations() {
     }
 
     if (purpose === "pdf_admin") {
+      // Never emails the attendee. The PDF is saved for the team only when
+      // privacy is confirmed. Otherwise the file is trashed and the row is
+      // not marked PDF_REGENERATED_FOR_TEAM.
       var pdfOnlyBuild = buildTicketEmail(tickets);
-      var made = false;
+      var saved = null;
+      var privateOk = false;
       if (pdfOnlyBuild.attachments && pdfOnlyBuild.attachments.length) {
         try {
-          var saved = DriveApp.createFile(pdfOnlyBuild.attachments[0]);
+          saved = DriveApp.createFile(pdfOnlyBuild.attachments[0]);
           saved.setName("GKHN-recovered-tickets-" + sid + ".pdf");
-          gkhnKeepDriveFilePrivate_(saved);
-          made = true;
+          privateOk = gkhnKeepDriveFilePrivate_(saved);
         } catch (err) {
           logError("guard-recovery-pdf-save", String(err), "attend", sid);
         }
       }
-      gkhnFinishClaim_(sheet, sid, claim.owner, made ? "PDF_REGENERATED_FOR_TEAM" : "FAILED", made ? "" : "PDF_NOT_BUILT");
-      if (made) summary.pdfRegenerated++; else summary.failed++;
-      logError("guard-recovery-pdf", made
-        ? "PDF regenerated and saved privately for the team; attendee PDF delivery is separate (gkhnDeliverPdfToAttendee)"
-        : "PDF could not be regenerated", "attend", sid);
+      if (saved && !privateOk) gkhnTrashUnconfirmedDriveFile_(saved, sid);
+      var adminState, errClass, note;
+      if (privateOk) {
+        adminState = "PDF_REGENERATED_FOR_TEAM";
+        errClass = "";
+        note = "PDF regenerated and saved privately for the team; attendee PDF delivery is separate (gkhnDeliverPdfToAttendee)";
+        summary.pdfRegenerated++;
+      } else if (saved) {
+        adminState = "PDF_PRIVACY_UNCONFIRMED";
+        errClass = "PDF_PRIVACY_UNCONFIRMED";
+        note = "PDF privacy could not be confirmed; the generated file was trashed; nothing was sent to the attendee";
+        summary.pdfPrivacyUnconfirmed = (summary.pdfPrivacyUnconfirmed || 0) + 1;
+        summary.failed++;
+      } else {
+        adminState = "FAILED";
+        errClass = "PDF_NOT_BUILT";
+        note = "PDF could not be regenerated";
+        summary.failed++;
+      }
+      gkhnFinishClaim_(sheet, sid, claim.owner, adminState, errClass);
+      logError("guard-recovery-pdf", note, "attend", sid);
       return;
     }
 
