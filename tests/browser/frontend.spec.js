@@ -107,16 +107,17 @@ for (const engine of engines) {
       await page.goto(origin + BASE + 'attend/');
       const key1 = await page.inputValue('#att-idempotency-key');
       assert.match(key1, /^[A-Za-z0-9_-]{16,80}$/);
+      const startNew = page.getByRole('button', { name: 'Start a new registration' });
+      assert.equal(await startNew.isVisible(), false, 'button hidden on a fresh visit');
+      // Real reload. Do not stub or force the navigation type. This must pass
+      // when Firefox reports timing=navigate and legacy=0.
       await page.reload();
       const key2 = await page.inputValue('#att-idempotency-key');
       const nav = await page.evaluate(() => ({
         timing: (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type || '',
         legacy: (performance.navigation && performance.navigation.type)
       }));
-      // Firefox can report PerformanceNavigationTiming.type as "navigate" on a
-      // reload. The page must still keep the key, using the legacy type when it
-      // says reload. This assertion covers Firefox, Chromium and WebKit.
-      assert.equal(key2, key1, 'reload reuses key (timing=' + nav.timing + ', legacy=' + nav.legacy + ')');
+      assert.equal(key2, key1, 'reload reuses the stored key even if both navigation APIs look like a fresh visit (timing=' + nav.timing + ', legacy=' + nav.legacy + ')');
       await page.reload();
       const key2b = await page.inputValue('#att-idempotency-key');
       assert.equal(key2b, key1, 'a second reload still reuses the key');
@@ -132,8 +133,9 @@ for (const engine of engines) {
       assert.equal(sent._form, 'attend');
       await page.goto(origin + BASE + 'attend/?sent=1');
       const key3 = await page.inputValue('#att-idempotency-key');
-      assert.notEqual(key3, key1, 'new key after confirmed success');
-      evidence.runs.push({ browser: name, check: 'idempotency key stable across reload, new after success', result: 'PASS' });
+      assert.equal(key3, key1, 'stored key is reused after ?sent=1; a new key comes only from the button');
+      assert.equal(await startNew.isVisible(), true, 'button visible after ?sent=1');
+      evidence.runs.push({ browser: name, check: 'idempotency key stable across reload, button after success', result: 'PASS' });
     });
   });
 

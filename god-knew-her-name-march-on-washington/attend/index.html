@@ -225,13 +225,16 @@
 </div>
 <script>
 /* Request-level duplicate protection (proposed, branch gkhn-registration-safeguards).
-   R2: the key belongs to one registration attempt.
-   - A retry of the same attempt keeps the key: a reload, a back/forward return
-     (including from the ticket page), or a retry after an error.
-   - "Start a new registration" issues a new key and clears the form. A fresh
-     navigation to this page (for example Continue to the march site, which
-     opens attend/?sent=1, or the site menu), a new tab or window, or a
-     confirmed success also starts a new key. */
+   R2: the key belongs to one registration attempt and is kept in sessionStorage.
+   - On load, a stored valid key is reused. A new key is minted only when none
+     is stored (a first visit in this tab) or when the visitor clicks
+     "Start a new registration".
+   - Navigation type is not used to decide whether to mint a key. Firefox can
+     report a reload as a normal visit on both PerformanceNavigationTiming.type
+     and performance.navigation.type.
+   - Navigation type is used only for button visibility: a back/forward return
+     shows "Start a new registration". So does ?sent=1. A first visit hides it.
+   - The button issues a new key, resets the form, and hides itself. */
 (function () {
   var input = document.getElementById("att-idempotency-key");
   if (!input) return;
@@ -244,24 +247,15 @@
     for (var i = 0; i < 32; i++) s += Math.floor(Math.random() * 16).toString(16);
     return s;
   }
+  // Used only to show "Start a new registration" after a back/forward return.
+  // Never used to decide whether to mint a new attempt key.
   function navType() {
     try {
-      // Firefox can report a reload as "navigate" on PerformanceNavigationTiming.type,
-      // so that value alone is not enough. Prefer the legacy
-      // performance.navigation.type when it says reload or back_forward; it is
-      // still set correctly on Firefox, Chromium and WebKit. Only then fall back
-      // to PerformanceNavigationTiming.type.
-      if (window.performance && window.performance.navigation) {
-        var legacy = window.performance.navigation.type;
-        if (legacy === 1) return "reload";
-        if (legacy === 2) return "back_forward";
-      }
+      if (window.performance && window.performance.navigation && window.performance.navigation.type === 2) return "back_forward";
       var n = window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType("navigation")[0];
-      if (n && n.type === "reload") return "reload";
       if (n && n.type === "back_forward") return "back_forward";
-      if (n && n.type) return n.type;
     } catch (e) {}
-    return "navigate";
+    return "other";
   }
   function showStartNew() {
     if (startNewRow) startNewRow.hidden = false;
@@ -272,16 +266,14 @@
   var store = null;
   try { store = window.sessionStorage; } catch (e) { store = null; }
   var sent = window.location.search.indexOf("sent=1") >= 0;
-  var type = navType();
-  var freshNavigation = type === "navigate";
   var key = "";
   try { key = store ? (store.getItem(KEY) || "") : ""; } catch (e) { key = ""; }
-  if (sent || freshNavigation || !/^[A-Za-z0-9_-]{16,80}$/.test(key)) {
+  if (!/^[A-Za-z0-9_-]{16,80}$/.test(key)) {
     key = newKey();
     try { if (store) store.setItem(KEY, key); } catch (e) {}
   }
   input.value = key;
-  if (sent || type === "back_forward") showStartNew();
+  if (sent || navType() === "back_forward") showStartNew();
   if (input.form) {
     input.form.addEventListener("submit", function () { input.value = key; });
   }
