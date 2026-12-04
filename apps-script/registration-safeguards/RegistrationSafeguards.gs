@@ -316,7 +316,7 @@ var GkhnSafeguards = (function () {
           return { proceed: false, response: response('error', 'IDEMPOTENCY_KEY_REUSED_WITH_DIFFERENT_DATA') };
         }
         if (prior.state === 'COMPLETED') {
-          var cached = cachedResult(services, rk.key) || { submissionId: prior.submissionId };
+          var cached = cachedResult(services, prior.key) || { submissionId: prior.submissionId };
           return { proceed: false, duplicate: true, response: response('ok', 'DUPLICATE_REPLAY', cached) };
         }
         if (prior.state === 'IN_PROGRESS') {
@@ -341,7 +341,10 @@ var GkhnSafeguards = (function () {
             prior.submissionId = options.submissionId;
           }
           keepLock = !releaseAfterReserve;
-          return { proceed: true, submissionId: prior.submissionId, context: { key: rk.key, quantities: tickets.quantities, participation: canonical, lockHeld: !releaseAfterReserve, keySource: rk.source } };
+          // Use the existing ledger row id, not a freshly minted nokey: id.
+          // completeRegistration looks up context.key; a new id would miss the
+          // row, throw, and let a second V5 allocation stand.
+          return { proceed: true, submissionId: prior.submissionId, context: { key: prior.key, quantities: tickets.quantities, participation: canonical, lockHeld: !releaseAfterReserve, keySource: rk.source } };
         }
         return { proceed: false, response: response('retry', 'REQUEST_NEEDS_REVIEW', { submissionId: prior.submissionId }) };
       }

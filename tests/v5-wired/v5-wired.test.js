@@ -631,6 +631,30 @@ test('R2.1: a deliberate new registration with a new client key is not blocked b
   assert.equal(submissions(w).length, 2);
 });
 
+test('R2.1: a no-key retry of FAILED_BEFORE_ALLOCATION reuses the ledger row and does not issue a second submission or a second set of tickets', () => {
+  const w = loadProject(WIRED, { props: PROPS });
+  const orig = w.sandbox.logSubmission;
+  w.sandbox.logSubmission = function () { throw new Error('synthetic throw before the Submissions write'); };
+  assert.throws(() => w.sandbox.doPost(attend()));
+  w.sandbox.logSubmission = orig;
+  assert.equal(submissions(w).length, 0);
+  assert.equal(tickets(w).length, 0);
+  assert.equal(ledger(w).length, 1);
+  assert.equal(ledger(w)[0][2], 'FAILED_BEFORE_ALLOCATION');
+  const firstKey = String(ledger(w)[0][0]);
+  assert.ok(firstKey.startsWith('nokey:'));
+  w.sandbox.doPost(attend());
+  assert.equal(submissions(w).length, 1, 'one submission after the retry');
+  assert.equal(tickets(w).length, 3, 'one set of tickets after the retry');
+  assert.equal(ledger(w).length, 1, 'still one ledger row');
+  assert.equal(String(ledger(w)[0][0]), firstKey, 'same ledger request key');
+  assert.equal(ledger(w)[0][2], 'COMPLETED');
+  assert.ok(!String(ledger(w)[0][1]).startsWith('guard-pending-'));
+  w.sandbox.doPost(attend());
+  assert.equal(submissions(w).length, 1, 'a later no-key repeat in the window is a duplicate');
+  assert.equal(tickets(w).length, 3);
+});
+
 // ---------------- R3.1 ----------------
 test('R3.1: a recovery run that overlaps another run does not send a second confirmation', () => {
   const w = loadProject(WIRED, { props: PROPS });

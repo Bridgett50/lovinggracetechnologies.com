@@ -246,11 +246,20 @@
   }
   function navType() {
     try {
-      var n = window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType("navigation")[0];
-      if (n && n.type) return n.type;
+      // Firefox can report a reload as "navigate" on PerformanceNavigationTiming.type,
+      // so that value alone is not enough. Prefer the legacy
+      // performance.navigation.type when it says reload or back_forward; it is
+      // still set correctly on Firefox, Chromium and WebKit. Only then fall back
+      // to PerformanceNavigationTiming.type.
       if (window.performance && window.performance.navigation) {
-        return window.performance.navigation.type === 1 ? "reload" : (window.performance.navigation.type === 2 ? "back_forward" : "navigate");
+        var legacy = window.performance.navigation.type;
+        if (legacy === 1) return "reload";
+        if (legacy === 2) return "back_forward";
       }
+      var n = window.performance && window.performance.getEntriesByType && window.performance.getEntriesByType("navigation")[0];
+      if (n && n.type === "reload") return "reload";
+      if (n && n.type === "back_forward") return "back_forward";
+      if (n && n.type) return n.type;
     } catch (e) {}
     return "navigate";
   }
