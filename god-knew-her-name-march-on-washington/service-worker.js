@@ -79,7 +79,7 @@
 /* v58: editorial, registration and visitor readability improvements. */
 /* v59: attendee resource center and printable planning tools. */
 /* v60: Phase 1 public event-policy consistency. */
-var CACHE = "gkn-march-v61";
+var CACHE = "gkn-march-v62";
 var CORE = [
   "./",
   "./index.html",
@@ -87,7 +87,7 @@ var CORE = [
   "./manifest.webmanifest",
   "./styles/brand-tokens.css",
   "./styles/march.css",
-  "./styles/march.css?v=59",
+  "./styles/march.css?v=60",
   "./assets/fonts/cormorant-garamond-latin.woff2",
   "./assets/fonts/cormorant-garamond-italic-latin.woff2",
   "./assets/fonts/dm-sans-latin.woff2",

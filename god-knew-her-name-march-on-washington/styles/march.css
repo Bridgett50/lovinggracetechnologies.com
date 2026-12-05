@@ -826,3 +826,14 @@ main .journey-item label {display:flex;align-items:center;gap:8px;min-height:44p
 main .journey-item input {width:20px;height:20px;accent-color:var(--gkn-wing-bronze);}
 main .journey-item a {min-height:44px;display:inline-flex;align-items:center;}
 @media print { .site-header,.site-footer,.print-control,.skip,.visitor-jumps {display:none!important;} body,main,.page-head,.wrap {background:#fff!important;color:#000!important;} main {font-size:11pt;line-height:1.4;} .visitor-layout,.page-head {padding:0!important;} main h2 {break-after:avoid;} main p,main li {orphans:2;widows:2;} a {color:#000!important;} }
+/* Flyer download sections (homepage band and Media page), Dec 5, 2026. */
+.flyers-band { background: var(--gkn-cream-band); }
+.flyer-grid { display: grid; grid-template-columns: 1fr; gap: var(--gkn-space-lg); margin-top: var(--gkn-space-xl); }
+.flyer-card { background: var(--gkn-white); border: 1px solid var(--gkn-border); border-radius: var(--gkn-radius-card); padding: var(--gkn-space-md); }
+.flyer-card img { display: block; width: 100%; height: auto; border-radius: var(--gkn-radius-card); }
+.flyer-card h3 { margin: var(--gkn-space-md) 0 0; }
+.flyer-actions { display: flex; flex-direction: column; gap: var(--gkn-space-sm); margin-top: var(--gkn-space-md); }
+.flyer-actions .btn { text-align: center; }
+@media (min-width: 900px) {
+  .flyer-grid { grid-template-columns: repeat(3, 1fr); }
+}
