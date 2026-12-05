@@ -79,7 +79,8 @@
 /* v58: editorial, registration and visitor readability improvements. */
 /* v59: attendee resource center and printable planning tools. */
 /* v60: Phase 1 public event-policy consistency. */
-var CACHE = "gkn-march-v62";
+/* v63: flyer downloads moved to the Media page only. */
+var CACHE = "gkn-march-v63";
 var CORE = [
   "./",
   "./index.html",
