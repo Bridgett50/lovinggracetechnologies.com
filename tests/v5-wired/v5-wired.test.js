@@ -52,7 +52,7 @@ function sidOfFirstSubmission(rt) { const c = col(rt, 'Submissions', 'Submission
 // ---------------- source fidelity ----------------
 // The V5 baseline is vendored in the repo at apps-script/v5-source. Its SHA-256
 // hashes are pinned here, so this test always runs (never skips) and fails if
-// any baseline file changes. The hashes equal those of the supplied V5 source.
+// any baseline source changes. Canonical LF matches Git blobs across checkouts.
 const V5_BASELINE_SHA256 = {
   'Code.gs': '111e6e297f72d5f931717ce2db59d7a5fc7810771a1df200d7199100dbc99595',
   'p2.gs': '8817899014e311d674912c172e7baa04280dd455511b82834eac4fefa9c1a170',
@@ -65,7 +65,8 @@ const V5_BASELINE_SHA256 = {
 };
 test('baseline: apps-script/v5-source (vendored in the repo) matches the pinned V5 source hashes', () => {
   for (const [f, expected] of Object.entries(V5_BASELINE_SHA256)) {
-    const b = crypto.createHash('sha256').update(fs.readFileSync(path.join(BASE, f))).digest('hex');
+    const source = fs.readFileSync(path.join(BASE, f), 'utf8').replace(/\r\n/g, '\n');
+    const b = crypto.createHash('sha256').update(source, 'utf8').digest('hex');
     assert.equal(b, expected, f);
   }
 });

@@ -37,7 +37,7 @@ function startServer() {
 }
 
 const engines = [
-  ['chromium', chromium, { channel: 'chrome' }],
+  ['chromium', chromium, process.env.MARCH_BUNDLED_CHROMIUM ? {} : { channel: 'chrome' }],
   ['firefox', firefox, {}],
   ['webkit', webkit, {}]
 ];
@@ -53,13 +53,16 @@ test.after(async () => {
 async function withPage(engine, opts, fn) {
   const [, type, launch] = engine;
   const browser = await type.launch(launch);
-  const context = await browser.newContext(opts || {});
+  const context = await browser.newContext({ ...opts, serviceWorkers: 'block' });
   const captured = [];
   await context.route(ENDPOINT, async (route) => {
     const req = route.request();
     captured.push({ method: req.method(), body: req.postData() || '' });
     await route.fulfill({ status: 200, contentType: 'text/html', body: '<html><body>intercepted locally</body></html>' });
   });
+  await context.route('**/*', (route) =>
+    new URL(route.request().url()).origin === origin ? route.continue() :
+      ENDPOINT.test(route.request().url()) ? route.fallback() : route.abort());
   const page = await context.newPage();
   const consoleErrors = [];
   page.on('pageerror', (e) => consoleErrors.push(String(e.message)));
@@ -73,8 +76,40 @@ function parseBody(body) {
   return out;
 }
 
-for (const engine of engines) {
+const selectedEngines = engines.filter(([name]) => !process.env.MARCH_BROWSER || process.env.MARCH_BROWSER === name);
+assert.ok(selectedEngines.length, 'MARCH_BROWSER must name a supported browser');
+for (const engine of selectedEngines) {
   const name = engine[0];
+
+  test(`${name}: March homepage free-registration entry fits the first viewport`, async () => {
+    await withPage(engine, {}, async (page, captured, consoleErrors) => {
+      for (const [width, height] of [[320, 568], [390, 844], [1440, 900]]) {
+        await page.setViewportSize({width, height});
+        await page.goto(origin + BASE);
+        const entry = page.getByRole('link', {name: 'Register for the free March', exact: true});
+        const bounds = await entry.boundingBox();
+        assert.ok(bounds && bounds.y >= 0 && bounds.y + bounds.height <= height,
+          'free registration must fit at ' + width + 'px');
+        assert.equal(await entry.getAttribute('href'), 'attend/');
+        assert.equal(await page.locator('main [id^="story-chapter-"]').count(), 8);
+        const nav = await page.evaluate(() => {
+          const mark = document.querySelector('.wm-1');
+          const button = document.querySelector('.nav-menu-button');
+          const range = document.createRange();
+          range.selectNodeContents(mark);
+          return {brandRight:range.getBoundingClientRect().right,
+            menuLeft:button.getBoundingClientRect().left, menuVisible:button.offsetWidth > 0};
+        });
+        if (nav.menuVisible) assert.ok(nav.brandRight <= nav.menuLeft, 'wordmark overlaps menu');
+      }
+      await page.getByRole('link', {name: 'Register for the free March', exact: true}).focus();
+      await page.keyboard.press('Enter');
+      await page.waitForURL(origin + BASE + 'attend/');
+      assert.equal(captured.length, 0, 'navigation must never submit');
+      assert.deepEqual(consoleErrors, []);
+      evidence.runs.push({browser:name, check:'free-registration entry and menu spacing at 320, 390 and 1440px', result:'PASS'});
+    });
+  });
 
   test(`${name}: Attend ticket boundaries and participation sync`, async () => {
     await withPage(engine, {}, async (page) => {

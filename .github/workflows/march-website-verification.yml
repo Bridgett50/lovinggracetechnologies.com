@@ -1,0 +1,55 @@
+name: March website verification
+
+on:
+  push:
+    branches: [codex/march-public-ci-675000e]
+
+permissions:
+  contents: read
+
+jobs:
+  technical:
+    if: github.repository == 'Bridgett50/lovinggracetechnologies.com'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Bind source and check static routes
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --version
+          python3 -B .github/march-ci/preflight.py --baseline .github/march-ci/static-baseline.json --report "$RUNNER_TEMP/march-source.json"
+      - name: Run synthetic registration tests
+        run: node --test tests/registration-safeguards/form-routing.test.js tests/registration-safeguards/safeguards.test.js tests/v5-wired/v5-wired.test.js
+
+  browser:
+    if: github.repository == 'Bridgett50/lovinggracetechnologies.com'
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
+    env:
+      NODE_PATH: ${{ github.workspace }}/.github/march-ci/node_modules
+      MARCH_BROWSER: ${{ matrix.engine }}
+      MARCH_BUNDLED_CHROMIUM: "1"
+      MARCH_BROWSER_BASELINE: .github/march-ci/browser-baseline.json
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install locked browser tools
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          npm ci --prefix .github/march-ci --ignore-scripts --no-audit --no-fund
+          node .github/march-ci/node_modules/playwright/cli.js install --with-deps "$MARCH_BROWSER"
+      - name: Run local synthetic frontend suite
+        run: node --test tests/browser/frontend.spec.js
+      - name: Check layouts and chapter preservation
+        if: matrix.engine == 'chromium'
+        run: |
+          python3 -B .github/march-ci/preflight.py --report "$RUNNER_TEMP/march-source.json"
+          node .github/march-ci/browser.cjs . "$RUNNER_TEMP/march-source.json" "$RUNNER_TEMP/march-browser.json"

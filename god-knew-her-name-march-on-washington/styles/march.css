@@ -179,6 +179,11 @@ select:focus-visible, textarea:focus-visible {
    stays "Menu" via the button's aria-label. The bars take the banner's
    illuminated gold, the color the retired caret used. */
 .nav-burger { display: block; color: var(--gkn-gold-primary); }
+.home-registration-entry {
+  display: flex;
+  justify-content: center;
+  padding-block-start: var(--gkn-space-sm);
+}
 .nav-caret {
   width: 0; height: 0; flex: none;
   border-left: 5px solid transparent; border-right: 5px solid transparent;
@@ -447,10 +452,13 @@ dl.facts dd { margin: 2px 0 0; }
   body { font-size: 16px; }
   .header-in { padding-top: var(--gkn-space-sm); padding-bottom: var(--gkn-space-sm); gap: var(--gkn-space-sm); }
   .brand { gap: var(--gkn-space-sm); min-width: 0; }
+  .site-header.js .brand { flex: 1; }
+  .site-header.js .wm-1 { font-size: clamp(16px, 5vw, 30px); }
+  .site-header.js .wm-2 { font-size: clamp(9px, 2.55vw, 13px); letter-spacing: .22em; }
   /* With the menu button sharing the banner row, the date line (the
      widest of the three wordmark lines) sizes a step smaller on the
      phone so brand, gap and button seat inside the row at 320px. */
-  .wm-3 { font-size: clamp(9.5px, 3vw, 13px); }
+  .wm-3 { font-size: clamp(9.5px, 2.75vw, 13px); }
   .brand .brand-tree { width: clamp(38px, 11vw, 48px); }
   .site-header.js .nav-menu-button {
     display: flex; flex: none; box-sizing: border-box;
@@ -493,6 +501,11 @@ dl.facts dd { margin: 2px 0 0; }
     align-items: center; justify-content: center;
   }
   .march-form { padding: var(--gkn-space-md); }
+}
+
+@media (max-width: 360px) {
+  .site-header .header-in { padding-inline: 12px; }
+  .site-header .brand .brand-tree { width: 34px; }
 }
 
 .privacy-updated { font-size: 14px; color: var(--gkn-muted); }
