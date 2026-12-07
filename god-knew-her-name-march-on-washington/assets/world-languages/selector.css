@@ -1,0 +1,11 @@
+.gkhn-language-fallback[hidden] { display: none; }
+.gkhn-language { position: relative; margin: 0 auto; padding: .5rem 1rem; max-width: 69rem; color: #283b30; }
+.gkhn-language summary { display: inline-flex; align-items: center; min-height: 2.75rem; cursor: pointer; color: #153b2c; background: #fffdf6; border: 1px solid #a8986b; border-radius: .25rem; padding: .2rem .75rem; font-weight: 700; }
+.gkhn-language summary::after { content: "▾"; margin-inline-start: .55rem; }
+.gkhn-language :focus-visible { outline: 3px solid #782d4b; outline-offset: 3px; }
+.gkhn-language-panel { max-width: 33rem; box-sizing: border-box; padding: .75rem; margin-top: .35rem; border: 1px solid #a8986b; background: #fffdf6; border-radius: .25rem; }
+.gkhn-language-panel label { display: block; margin-top: .35rem; font-weight: 600; }
+.gkhn-language-panel input, .gkhn-language-panel select { width: 100%; margin-bottom: .4rem; font: inherit; color: #283b30; background: white; padding: .42rem; box-sizing: border-box; }
+.gkhn-language-panel button { min-height: 2.75rem; color: white; background: #174b36; padding: .4rem .75rem; border: 0; border-radius: .2rem; font: inherit; cursor: pointer; }
+.gkhn-language-status { margin: .3rem 0; font-size: .9rem; color: #513146; }
+.gkhn-language-status:empty { display: none; }

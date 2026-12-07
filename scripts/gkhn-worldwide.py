@@ -4,6 +4,7 @@ import json
 import re
 from datetime import datetime, timezone
 from pathlib import Path
+from gkhn_world_language import inject
 from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent.parent / 'god-knew-her-name-march-on-washington'
@@ -227,14 +228,14 @@ def build():
     for code, copy in LOCALES.items():
         output = WORLD if code == 'en' else WORLD / code
         output.mkdir(parents=True, exist_ok=True)
-        (output / 'index.html').write_text(page(code, copy['title'], copy['intro'], locale_url(code),
-                                                directory(code, records), locale_links=True), encoding='utf-8')
+        (output / 'index.html').write_text(inject(page(code, copy['title'], copy['intro'], locale_url(code),
+                                                       directory(code, records), locale_links=True)), encoding='utf-8')
     (WORLD / 'events.ics').write_bytes(calendar(records))
     entries = [f'<url><loc>{locale_url(code)}</loc></url>' for code in LOCALES]
     for event in records:
         output = WORLD / 'gatherings' / event['slug']
         output.mkdir(parents=True, exist_ok=True)
-        (output / 'index.html').write_text(event_page(event), encoding='utf-8')
+        (output / 'index.html').write_text(inject(event_page(event)), encoding='utf-8')
         entries.append(f'<url><loc>{event_url(event)}</loc></url>')
     stale = (WORLD / 'gatherings').glob('*/index.html')
     for f in stale:

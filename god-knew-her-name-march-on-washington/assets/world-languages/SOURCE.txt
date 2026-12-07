@@ -1,0 +1,3 @@
+Wikimedia language-data, repository revision ff55e54921e20c2d5b23d1c98c6d8a93672d7e99
+https://github.com/wikimedia/language-data/tree/ff55e54921e20c2d5b23d1c98c6d8a93672d7e99
+The adjacent JSON is the unmodified data/language-data.json. See WIKIMEDIA-COPYING.
