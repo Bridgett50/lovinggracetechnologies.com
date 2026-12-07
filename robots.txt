@@ -5,3 +5,4 @@ Disallow: /serve.py
 Disallow: /test_lateral.py
 
 Sitemap: https://lovinggracetechnologies.com/sitemap.xml
+Sitemap: https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/worldwide/sitemap.xml
