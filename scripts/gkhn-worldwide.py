@@ -20,7 +20,7 @@ LOCALES = {
         'register': 'Register for Washington (English)', 'host': 'Apply to host (English)',
         'local': 'Find a local gathering', 'empty': 'No local gatherings are listed yet. Confirmed public gatherings will appear here by country and city.',
         'search': 'Search by city, region or country', 'no_match': 'No gatherings match your search.',
-        'calendar': 'Subscribe to local gathering dates', 'wash_calendar': 'Download planned Washington dates',
+        'calendar': 'Subscribe to the event calendar', 'wash_calendar': 'Download planned Washington dates',
         'languages': 'Languages', 'skip': 'Skip to content', 'privacy': 'Privacy (English)',
     },
     'es': {
@@ -31,7 +31,7 @@ LOCALES = {
         'register': 'Inscríbete para Washington (en inglés)', 'host': 'Solicita organizar un encuentro (en inglés)',
         'local': 'Encuentra un encuentro cerca de ti', 'empty': 'Todavía no hay encuentros locales en el listado. Los encuentros públicos confirmados aparecerán aquí por país y ciudad.',
         'search': 'Busca por ciudad, región o país', 'no_match': 'No hay encuentros que coincidan con tu búsqueda.',
-        'calendar': 'Suscríbete al calendario de encuentros', 'wash_calendar': 'Descarga las fechas previstas en Washington',
+        'calendar': 'Suscríbete al calendario de eventos', 'wash_calendar': 'Descarga las fechas previstas en Washington',
         'languages': 'Idiomas', 'skip': 'Ir al contenido', 'privacy': 'Privacidad (en inglés)',
     },
     'fr': {
@@ -42,7 +42,7 @@ LOCALES = {
         'register': 'Inscription pour Washington (en anglais)', 'host': 'Proposer une rencontre (en anglais)',
         'local': 'Trouver une rencontre près de chez vous', 'empty': 'Aucune rencontre locale ne figure encore dans le répertoire. Les rencontres publiques confirmées seront affichées ici par pays et par ville.',
         'search': 'Rechercher par ville, région ou pays', 'no_match': 'Aucune rencontre ne correspond à votre recherche.',
-        'calendar': 'S’abonner au calendrier des rencontres', 'wash_calendar': 'Télécharger les dates prévues à Washington',
+        'calendar': 'S’abonner au calendrier des événements', 'wash_calendar': 'Télécharger les dates prévues à Washington',
         'languages': 'Langues', 'skip': 'Aller au contenu', 'privacy': 'Confidentialité (en anglais)',
     },
     'pt': {
@@ -53,7 +53,7 @@ LOCALES = {
         'register': 'Inscreva-se para Washington (em inglês)', 'host': 'Candidate-se para organizar um encontro (em inglês)',
         'local': 'Encontre um encontro perto de você', 'empty': 'Ainda não há encontros locais na lista. Os encontros públicos confirmados aparecerão aqui por país e cidade.',
         'search': 'Pesquise por cidade, região ou país', 'no_match': 'Nenhum encontro corresponde à sua pesquisa.',
-        'calendar': 'Assine o calendário de encontros', 'wash_calendar': 'Baixe as datas previstas em Washington',
+        'calendar': 'Assine o calendário de eventos', 'wash_calendar': 'Baixe as datas previstas em Washington',
         'languages': 'Idiomas', 'skip': 'Ir para o conteúdo', 'privacy': 'Privacidade (em inglês)',
     },
 }
@@ -118,7 +118,7 @@ def page(code, title, summary, url, content, *, locale_links=False, schema=None)
 <link rel="canonical" href="{url}">
 {alt}
 <link rel="stylesheet" href="{BASE}worldwide/worldwide.css">
-<link rel="alternate" type="text/calendar" title="One Human Family" href="{BASE}worldwide/gatherings.ics">
+<link rel="alternate" type="text/calendar" title="One Human Family" href="{BASE}worldwide/events.ics">
 {markup}
 </head>
 <body>
@@ -158,7 +158,7 @@ def directory(code, records):
 <p><a href="{BASE}worldwide/washington.ics" download>{t['wash_calendar']}</a></p></section>
 <section aria-labelledby="local"><h2 id="local">{t['local']}</h2>{search}
 <a class="action" href="{BASE}host-a-gathering/" hreflang="en">{t['host']}</a>
-<p><a href="{BASE}worldwide/gatherings.ics">{t['calendar']}</a></p></section>
+<p><a href="{BASE}worldwide/events.ics">{t['calendar']}</a></p></section>
 </div>'''
 
 
@@ -204,7 +204,15 @@ def fold(line):
 
 
 def calendar(records):
-    lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//GKHN//One Human Family//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:One Human Family']
+    lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//GKHN//March and One Human Family//EN',
+             'CALSCALE:GREGORIAN', 'X-WR-CALNAME:God Knew Her Name March on Washington']
+    # Keep the source Washington entries tentative. The confirmed local event list may be empty.
+    washington = re.sub(r'\r?\n[ \t]', '', (WORLD / 'washington.ics').read_bytes().decode())
+    parts = re.findall(r'BEGIN:VEVENT\r?\n.*?\r?\nEND:VEVENT', washington, flags=re.DOTALL)
+    if len(parts) != 2 or any('STATUS:TENTATIVE' not in event for event in parts):
+        raise ValueError('Expected the two tentative Washington entries.')
+    for part in parts:
+        lines.extend(part.splitlines())
     for e in records:
         lines.extend(['BEGIN:VEVENT', f'UID:ohf-{e["slug"]}@lovinggracetechnologies.com',
                       f'DTSTAMP:{utc(e["updated"])}', f'DTSTART:{utc(e["start"])}', f'DTEND:{utc(e["end"])}',
@@ -220,7 +228,7 @@ def build():
         output.mkdir(parents=True, exist_ok=True)
         (output / 'index.html').write_text(page(code, copy['title'], copy['intro'], locale_url(code),
                                                 directory(code, records), locale_links=True), encoding='utf-8')
-    (WORLD / 'gatherings.ics').write_bytes(calendar(records))
+    (WORLD / 'events.ics').write_bytes(calendar(records))
     entries = [f'<url><loc>{locale_url(code)}</loc></url>' for code in LOCALES]
     for event in records:
         output = WORLD / 'gatherings' / event['slug']

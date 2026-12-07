@@ -1,0 +1,34 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//GKHN//March and One Human Family//EN
+CALSCALE:GREGORIAN
+X-WR-CALNAME:God Knew Her Name March on Washington
+BEGIN:VEVENT
+UID:vigil-20271022@lovinggracetechnologies.com
+DTSTAMP:20261207T183000Z
+DTSTART:20271022T210000Z
+DTEND:20271023T010000Z
+STATUS:TENTATIVE
+SUMMARY:Prayer Vigil | God Knew Her Name March on Washington
+LOCATION:Washington\, D.C.
+DESCRIPTION:Free event. Planned time 5 to 9 p.m. ET. See the official site 
+ for free registration and updates. The National Park Service permit applic
+ ation is under review. No permit has been issued. Times and final location
+ s remain subject to confirmation.
+URL:https://lovinggracetechnologies.com/march
+END:VEVENT
+BEGIN:VEVENT
+UID:march-20271023@lovinggracetechnologies.com
+DTSTAMP:20261207T183000Z
+DTSTART:20271023T140000Z
+DTEND:20271023T190000Z
+STATUS:TENTATIVE
+SUMMARY:March and Rally | God Knew Her Name March on Washington
+LOCATION:Washington\, D.C.
+DESCRIPTION:Free event. Planned time 10 a.m. to 3 p.m. ET. See the official
+  site for free registration and updates. The National Park Service permit 
+ application is under review. No permit has been issued. Times and final lo
+ cations remain subject to confirmation.
+URL:https://lovinggracetechnologies.com/march
+END:VEVENT
+END:VCALENDAR
