@@ -2,7 +2,11 @@
   'use strict';
 
   const scriptUrl = document.currentScript.src;
-  document.addEventListener('DOMContentLoaded', initialize, {once: true});
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initialize, {once: true});
+  } else {
+    initialize();
+  }
 
   function initialize() {
 
@@ -69,11 +73,28 @@
     let originals;
     let catalog;
     const url = new URL(window.location.href);
+    const originalLinks = new WeakMap();
     try { requested = canonical(url.searchParams.get('lang') || localStorage.getItem(storedLanguage)); }
     catch { requested = canonical(url.searchParams.get('lang')); }
 
     function persist(code) {
       try { localStorage.setItem(storedLanguage, code); } catch { /* URL links still preserve language. */ }
+    }
+
+    function setLanguageLinks(code) {
+      if (!code) return;
+      for (const anchor of document.querySelectorAll('a[href]:not([download])')) {
+        const href = originalLinks.get(anchor) ?? anchor.getAttribute('href');
+        if (!href || href.startsWith('#')) continue;
+        const path = new URL(href, document.baseURI);
+        if (path.origin !== location.origin) continue;
+        if (/^\/march\/?$/.test(path.pathname)) path.pathname = marchRoot;
+        if (!path.pathname.startsWith(marchRoot) ||
+            (/\.[a-z0-9]+$/i.test(path.pathname) && !path.pathname.endsWith('.html'))) continue;
+        originalLinks.set(anchor, href);
+        path.searchParams.set('lang', code);
+        anchor.href = path.href;
+      }
     }
 
     function showOptions() {
@@ -165,6 +186,12 @@
     async function translate(code, explicit) {
       if (!code) return;
       requested = code;
+      if (explicit) {
+        url.searchParams.set('lang', code);
+        history.replaceState(history.state, '', url);
+        persist(code);
+      }
+      setLanguageLinks(code);
       const job = ++task;
       const native = languages.find((item) => item.code === code);
       summary.textContent = labels[0] + ' · ' + (native?.name || code);
@@ -246,18 +273,6 @@
     mobileNavButton?.addEventListener('click', () => {
       if (mobileNavButton.getAttribute('aria-expanded') === 'true') details.open = false;
     });
-    document.addEventListener('click', (event) => {
-      const anchor = event.target.closest?.('a[href]');
-      if (!anchor || widget.contains(anchor) || !requested || event.defaultPrevented || anchor.download ||
-          event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const path = new URL(anchor.href, window.location.href);
-      if (path.origin === window.location.origin && /^\/march\/?$/.test(path.pathname)) path.pathname = marchRoot;
-      if (path.origin !== window.location.origin || !path.pathname.startsWith(marchRoot) || path.pathname === url.pathname ||
-          (/\.[a-z0-9]+$/i.test(path.pathname) && !path.pathname.endsWith('.html'))) return;
-      path.searchParams.set('lang', requested);
-      anchor.href = path.href;
-    });
-
     showOptions();
     if (requested && requested !== originalLanguage) {
       loadCatalog().then(() => translate(requested, false));
@@ -266,5 +281,6 @@
       persist(originalLanguage);
       showOptions();
     }
+    setLanguageLinks(requested);
   }
 })();
