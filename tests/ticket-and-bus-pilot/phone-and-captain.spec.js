@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const test = require('node:test');
-const { chromium } = require('playwright');
+const { chromium, webkit, devices } = require('playwright');
 const { loadProject, postEvent } = require('../v5-wired/v5-runtime.js');
 
 const project = path.join(__dirname, '../../apps-script/v5-with-safeguards');
@@ -13,6 +13,10 @@ const view = fs.readFileSync(path.join(project, 'BusCaptainView.html'), 'utf8');
 const contentTypes = { '.html': 'text/html', '.css': 'text/css', '.png': 'image/png',
   '.js': 'text/javascript', '.webmanifest': 'application/manifest+json' };
 const launch = () => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--no-sandbox'] });
+const phoneProfiles = {
+  android: { profile: devices['Pixel 7'], engine: 'Chromium', launch },
+  iphone: { profile: devices['iPhone 13'], engine: 'WebKit', launch: () => webkit.launch() }
+};
 
 function pilot() {
   const rt = loadProject(project, { props: {
@@ -27,7 +31,9 @@ function pilot() {
 }
 
 async function server() {
+  let disconnected = false;
   const instance = http.createServer((req, res) => {
+    if (disconnected) { req.socket.destroy(); return; }
     const url = new URL(req.url, 'http://127.0.0.1');
     if (url.pathname === '/captain/') {
       res.setHeader('Content-Type', 'text/html');
@@ -44,15 +50,17 @@ async function server() {
     fs.createReadStream(file).pipe(res);
   });
   await new Promise((resolve) => instance.listen(0, '127.0.0.1', resolve));
-  return { base: 'http://127.0.0.1:' + instance.address().port, close: () => instance.close() };
+  return { base: 'http://127.0.0.1:' + instance.address().port,
+    setDisconnected: (value) => { disconnected = value; }, close: () => instance.close() };
 }
 
-test('registration saves all 12 original-design website tickets offline without email or an app install', async () => {
+async function testPhoneTickets({ profile, engine, launch: launchPhone }, t) {
   const rt = pilot();
   rt.state.mailMode = 'fail';
-  const browser = await launch();
+  const browser = await launchPhone();
   const site = await server();
   try {
+    t.diagnostic(engine + " " + browser.version() + " using " + profile.userAgent);
     rt.sandbox.SITE_BASE = site.base + '/';
     const result = rt.sandbox.doPost(postEvent({
       _form: 'attend', _token: rt.sandbox.FORM_TOKEN, _next: rt.sandbox.FORMS.attend.next,
@@ -62,7 +70,7 @@ test('registration saves all 12 original-design website tickets offline without 
     const target = /href="([^"]+)" target="_top" rel="noreferrer">Save in My Tickets/.exec(result)[1];
     assert.doesNotMatch(target, /Synthetic|example\.test|Chicago/);
     assert.equal(rt.mails.length, 0);
-    const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const context = await browser.newContext(profile);
     const page = await context.newPage();
     await page.goto(target);
     assert.equal(await page.locator('link[rel="manifest"]').count(), 0);
@@ -81,7 +89,10 @@ test('registration saves all 12 original-design website tickets offline without 
     ]);
     const data = fs.readFileSync(await exported.path());
     assert.doesNotMatch(data.toString(), /Synthetic|example\.test|Chicago/);
-    await context.setOffline(true);
+    // Drop the origin connection rather than rely on a simulated device flag.
+    // A new tab can only read the ticket page and artwork from offline storage.
+    site.setDisconnected(true);
+    await assert.rejects(fetch(site.base + '/my-tickets/'));
     const reopened = await context.newPage();
     await reopened.goto(site.base + '/my-tickets/');
     assert.equal(await reopened.locator('article svg').count(), 12);
@@ -100,14 +111,20 @@ test('registration saves all 12 original-design website tickets offline without 
     }), false);
     const firstCode = await reopened.locator('article svg').first().getAttribute('aria-label');
     assert.match(firstCode, /GKHN-\d+/);
-    if (process.env.GKHN_QR_RENDER) {
-      await reopened.locator('article svg').first().screenshot({ path: process.env.GKHN_QR_RENDER });
-      const initial = rt.sheet('Ticket List').rows[1];
-      fs.writeFileSync(process.env.GKHN_QR_RENDER + '.expected', rt.sandbox.claimUrlFor({ number: initial[0], key: initial[8] }));
+    const initial = rt.sheet('Ticket List').rows[1];
+    const expectedQr = rt.sandbox.claimUrlFor({ number: initial[0], key: initial[8] });
+    if (process.env.GKHN_VERIFY_RENDERED_QR === 'true') {
+      const jsQR = require('jsqr');
+      const { PNG } = require('pngjs');
+      const bytes = await reopened.locator('article svg').first().screenshot();
+      const pixels = PNG.sync.read(bytes);
+      const decoded = jsQR(Uint8ClampedArray.from(pixels.data), pixels.width, pixels.height);
+      assert.equal(decoded?.data, expectedQr, 'the saved offline QR must decode to the original ticket');
     }
     await reopened.getByRole('button', { name: /Remove GKHN-/ }).first().click();
     assert.equal(await reopened.locator('article svg').count(), 11);
 
+    site.setDisconnected(false);
     const isolated = await browser.newContext();
     const imported = await isolated.newPage();
     await imported.goto(site.base + '/my-tickets/');
@@ -125,7 +142,13 @@ test('registration saves all 12 original-design website tickets offline without 
     assert.equal(await imported.locator('article svg').count(), 12);
     await isolated.close();
   } finally { await browser.close(); site.close(); }
-});
+}
+
+for (const target of (process.env.GKHN_PHONE_PROFILES || 'android').split(',')) {
+  if (!Object.hasOwn(phoneProfiles, target)) throw new Error('Unknown phone profile: ' + target);
+  test(target + ': registration saves all 12 original-design website tickets offline without email or an app install',
+    (t) => testPhoneTickets(phoneProfiles[target], t));
+}
 
 test('captain permissions, simultaneous edits, persistence, late arrivals and revocation', () => {
   const { sandbox: s, sheet, props, lock } = pilot();

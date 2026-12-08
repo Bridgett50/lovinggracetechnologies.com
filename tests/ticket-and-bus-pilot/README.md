@@ -75,3 +75,26 @@ before using real names.
   scan rehearsal, production-size capacity evidence, and the independent
   evidence and challenge receipts required by the internal pilot remain open.
   The producer's review is unsigned and supplies no release certification.
+
+## Mobile browser rehearsal
+
+Run the browser checks with Playwright, Chromium, WebKit, jsQR and pngjs
+installed.
+
+```sh
+GKHN_PHONE_PROFILES=android,iphone GKHN_VERIFY_RENDERED_QR=true node --test tests/ticket-and-bus-pilot/phone-and-captain.spec.js
+```
+
+The December 8, 2026 run passed with Chromium 158 (Pixel 7 profile) and
+WebKit 26.5 (iPhone 13 profile) on Linux. Each run issued 12 synthetic
+tickets with email delivery forced to fail, saved them on the website,
+made the origin unreachable and reopened the page in a new tab. The
+tickets, event details, Phoenix Tree and printable layout were verified.
+A QR decoded from the saved view matched the original issued claim URL
+in both profiles. Import and export were also checked.
+
+The test removes access to the local origin instead of relying on
+Playwright's offline toggle. This verifies the website's offline cache
+in both engines. It does not exercise the OS share sheet, phone camera,
+or the device's real airplane-mode and browser-relaunch behavior. The
+physical-phone and independent Double No-Slop release checks remain open.
