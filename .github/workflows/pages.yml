@@ -33,7 +33,7 @@ jobs:
           rm -f serve.py test_lateral.py requirements.txt render.yaml
           rm -rf .github __pycache__
           # Keep Apps Script source and test files out of the public site.
-          rm -rf apps-script tests
+          rm -rf apps-script tests registration-surge million-readiness
 
       - name: Upload the public site
         uses: actions/upload-pages-artifact@v3

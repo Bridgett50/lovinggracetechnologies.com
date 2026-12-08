@@ -87,7 +87,7 @@ function loadProject(dir, options) {
   };
   const sandbox = {
     console,
-    SpreadsheetApp: { openById: (id) => { if (id === logbook.id) return logbook; throw new Error('unknown spreadsheet'); }, create: () => logbook },
+    SpreadsheetApp: { flush() {}, openById: (id) => { if (id === logbook.id) return logbook; throw new Error('unknown spreadsheet'); }, create: () => logbook },
     LockService: { getScriptLock: () => lock, getDocumentLock: () => lock },
     CacheService: { getScriptCache: () => ({ get: (k) => (cache.has(k) ? cache.get(k) : null), put: (k, v) => cache.set(k, String(v)), remove: (k) => cache.delete(k) }) },
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (props.has(k) ? props.get(k) : null), setProperty: (k, v) => props.set(k, String(v)), deleteProperty: (k) => props.delete(k) }) },
@@ -105,7 +105,7 @@ function loadProject(dir, options) {
     }
   };
   vm.createContext(sandbox);
-  const order = ['Code.gs', 'p2.gs', 'p3.gs', 'p4.gs', 'p5.gs', 'p6.gs', 'p7.gs', 'p8.gs', 'RegistrationSafeguards.gs', 'V5GuardWiring.gs'];
+  const order = ['Code.gs', 'p2.gs', 'p3.gs', 'p4.gs', 'p5.gs', 'p6.gs', 'p7.gs', 'p8.gs', 'RegistrationSafeguards.gs', 'V5GuardWiring.gs', 'BusCaptain.gs'];
   const present = fs.readdirSync(dir);
   for (const f of order) {
     if (!present.includes(f)) continue;

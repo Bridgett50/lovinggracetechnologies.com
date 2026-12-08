@@ -99,14 +99,82 @@ function ticketBlockHtml(ticket) {
     "</div>";
 }
 
+// Enabled only in the isolated rehearsal deployment.
+function ticketDownloadPilotEnabled_() {
+  return PropertiesService.getScriptProperties().getProperty("GKHN_TICKET_DOWNLOAD_PILOT") === "true";
+}
+
+// Pass only the ticket number, event and QR bitmap to the app. The URL
+// fragment is consumed by the browser and never sent to the web server.
+function ticketAppHref_(tickets) {
+  try {
+    var cards = tickets.map(function (ticket) {
+      if (!ticket.key || !/^GKHN-\d+$/.test(ticket.number)) throw new Error("Ticket credential is unavailable");
+      var qr = qrcode(0, "M");
+      qr.addData(claimUrlFor(ticket));
+      qr.make();
+      var size = qr.getModuleCount(), bytes = [], value = 0, bit = 0;
+      for (var y = 0; y < size; y++) {
+        for (var x = 0; x < size; x++) {
+          value = (value << 1) | (qr.isDark(y, x) ? 1 : 0);
+          if (++bit === 8) { bytes.push(value > 127 ? value - 256 : value); value = 0; bit = 0; }
+        }
+      }
+      if (bit) { value <<= 8 - bit; bytes.push(value > 127 ? value - 256 : value); }
+      return [ticket.number, ticket.event === EVENT_VIGIL ? "vigil" : "march", size, Utilities.base64Encode(bytes)];
+    });
+    return SITE_BASE + "my-tickets/#save=" + encodeURIComponent(JSON.stringify(cards));
+  } catch (err) {
+    logError("ticket-app-handoff", "Ticket app transfer unavailable", "attend", "");
+    return "";
+  }
+}
+
+function ticketPilotHeading_(tickets) {
+  var appHref = ticketAppHref_(tickets);
+  return '<div class="printrow noprint"><h1>Your free ticket is ready</h1>' +
+    '<p>Save your ticket now so you can show it without internet access. Keep your copy private.</p>' +
+    (appHref ? '<a class="printbtn" href="' + esc(appHref) + '" target="_top" rel="noreferrer">Save in My Tickets</a> ' : '') +
+    '<button class="printbtn" id="save-ticket" type="button" hidden>Download offline ticket</button> ' +
+    '<button class="printbtn" type="button" onclick="window.print()">Print / Save as PDF</button></div>';
+}
+
+function ticketPilotScript_() {
+  var offlineHead = '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+    "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'\">" +
+    '<title>God Knew Her Name March Tickets</title><style>';
+  return '<script>(function () {' +
+    'var button = document.getElementById("save-ticket");' +
+    'if (!button || !window.Blob || !window.URL || !URL.createObjectURL) return;' +
+    'button.hidden = false;' +
+    'button.addEventListener("click", function () {' +
+    'var contents = "";' +
+    'document.querySelectorAll(".ticket").forEach(function (ticket) {' +
+    'var copy = ticket.cloneNode(true);' +
+    'copy.querySelectorAll(".art").forEach(function (art) { art.remove(); });' +
+    'contents += copy.outerHTML;' +
+    '});' +
+    'var css = document.querySelector("style").textContent;' +
+    'var file = new Blob([' + JSON.stringify(offlineHead) + ', css,' +
+    '"</style></head><body>", contents, "</body></html>"], { type: "text/html;charset=utf-8" });' +
+    'var url = URL.createObjectURL(file);' +
+    'var link = document.createElement("a");' +
+    'link.href = url; link.download = "GKHN-Offline-Tickets.html";' +
+    'document.body.appendChild(link); link.click(); link.remove();' +
+    'setTimeout(function () { URL.revokeObjectURL(url); }, 30000);' +
+    '});})();</script>';
+}
+
 function ticketPage(next, tickets, noteState) {
+  var pilot = ticketDownloadPilotEnabled_();
   var safe = String(next).replace(/"/g, "%22");
   var blocks = "";
   for (var i = 0; i < tickets.length; i++) blocks += ticketBlockHtml(tickets[i]);
   var partial = "";
   if (tickets.requested && tickets.length < tickets.requested) {
     partial = "<p class=\"note noprint\">You requested " + tickets.requested + " tickets. " + tickets.length +
-      " were issued above. The organizing team has been notified and will send the remaining ticket(s). " +
+      " were issued above. " + (pilot ? "Save the issued tickets and contact the organizing team about any missing tickets. " : "The organizing team has been notified and will send the remaining ticket(s). ") +
       "You do not need to register again.</p>";
   }
   var html =
@@ -114,19 +182,22 @@ function ticketPage(next, tickets, noteState) {
     "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
     "<title>Your Free Ticket — God Knew Her Name March on Washington</title>" +
     "<style>" + TICKET_PAGE_CSS + "</style></head><body>" +
-    "<div class=\"printrow noprint\"><button class=\"printbtn\" onclick=\"window.print()\">Print / Save as PDF</button></div>" +
+    (pilot ? ticketPilotHeading_(tickets) : "<div class=\"printrow noprint\"><button class=\"printbtn\" onclick=\"window.print()\">Print / Save as PDF</button></div>") +
     blocks +
     partial +
+    (pilot ? "<p class=\"note noprint\">" + (noteState === "sent"
+      ? "A backup copy was sent by email."
+      : "Your ticket is ready to use. The backup email has not been confirmed.") + "</p>" :
     "<p class=\"note noprint\">Keep this ticket. " + (noteState === "queued"
       ? "Your confirmation email has not been sent yet. A note has been left for the organizing team to send it. Please keep an eye on your inbox and spam folder, and contact the organizing team through the Contact page if it does not arrive."
       : noteState === "none"
       ? "Your confirmation email has not been sent yet, and a note could not be left for the organizing team automatically. Please contact the organizing team through the Contact page so they can send it."
       : "A copy has been sent to your email address.") +
-    " Your registration confirmation is your free ticket.</p>" +
+    " Your registration confirmation is your free ticket.</p>") +
     "<p class=\"note noprint\">God Knew Her Name March on Washington takes its name from 'God Knew Her Name,' the song by Toni Green. It is a testimony for people who prayed, served, and carried pain quietly and were still seen by God. This gathering carries that testimony to Washington.</p>" +
     "<p class=\"note noprint\"><a href=\"" + SITE_BASE + "\" target=\"_top\" rel=\"noreferrer\">God Knew Her Name March on Washington</a> · <a href=\"" + SITE_BASE + "special-events/\" target=\"_top\" rel=\"noreferrer\">Special Events page</a></p>" +
     "<p class=\"note noprint\"><a href=\"" + safe + "\" target=\"_top\">Continue to the march site</a></p>" +
-    "</body></html>";
+    (pilot ? ticketPilotScript_() : "") + "</body></html>";
   return HtmlService.createHtmlOutput(html);
 }
 
@@ -156,6 +227,7 @@ function checkInDisplay(v) {
 }
 
 function claimPage(row) {
+  var pilot = ticketDownloadPilotEnabled_();
   var place = row.city ? (row.state ? row.city + ", " + row.state : String(row.city)) : String(row.state || "");
   var ticket = { number: row.number, name: String(row.name || ""), place: place,
     city: String(row.city || ""), state: String(row.state || ""), key: row.key, event: row.event };
@@ -164,7 +236,7 @@ function claimPage(row) {
     "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
     "<title>Registration Record — God Knew Her Name March on Washington</title>" +
     "<style>" + TICKET_PAGE_CSS + "</style></head><body>" +
-    "<div class=\"printrow noprint\"><button class=\"printbtn\" onclick=\"window.print()\">Print / Save as PDF</button></div>" +
+    (pilot ? ticketPilotHeading_([ticket]) : "<div class=\"printrow noprint\"><button class=\"printbtn\" onclick=\"window.print()\">Print / Save as PDF</button></div>") +
     ticketBlockHtml(ticket) +
     "<div class=\"record noprint\">" +
     "<h2>Registration record</h2>" +
@@ -178,7 +250,7 @@ function claimPage(row) {
     "<p class=\"note noprint\">This page shows the record for this ticket. It does not identify the person viewing it.</p>" +
     "<p class=\"note noprint\">This page opens from the code printed on the ticket. Keep your ticket like a ticket.</p>" +
     "<p class=\"note noprint\"><a href=\"" + SITE_BASE + "\" target=\"_top\" rel=\"noreferrer\">God Knew Her Name March on Washington</a> · <a href=\"" + SITE_BASE + "special-events/\" target=\"_top\" rel=\"noreferrer\">Special Events page</a></p>" +
-    "</body></html>";
+    (pilot ? ticketPilotScript_() : "") + "</body></html>";
   return HtmlService.createHtmlOutput(html);
 }
 

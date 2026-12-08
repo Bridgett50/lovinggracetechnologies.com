@@ -1,0 +1,8 @@
+name = "gkhn-paid-staging"
+main = "worker.mjs"
+compatibility_date = "2026-07-30"
+
+[vars]
+PAID_TEST_OPEN = "false"
+PAID_TEST_CATALOG = ""
+# STRIPE_TEST_SECRET belongs in the Worker secret store.

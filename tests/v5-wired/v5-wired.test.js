@@ -70,18 +70,20 @@ test('baseline: apps-script/v5-source (vendored in the repo) matches the pinned 
   }
 });
 
-test('wired copy: only p3.gs differs from V5, and only by the rename and observation lines', () => {
-  for (const f of ['Code.gs', 'p2.gs', 'p4.gs', 'p5.gs', 'p6.gs', 'p7.gs', 'p8.gs']) {
+test('wired copy: only p3.gs and the opt-in ticket presentation differ from V5', () => {
+  for (const f of ['Code.gs', 'p2.gs', 'p4.gs', 'p5.gs', 'p7.gs', 'p8.gs']) {
     assert.equal(fs.readFileSync(path.join(WIRED, f), 'utf8'), fs.readFileSync(path.join(BASE, f), 'utf8'), f);
   }
   const base = fs.readFileSync(path.join(BASE, 'p3.gs'), 'utf8').split('\n');
   const wired = fs.readFileSync(path.join(WIRED, 'p3.gs'), 'utf8').split('\n');
   const added = wired.filter((l, i) => !base.includes(l));
   const removed = base.filter((l) => !wired.includes(l));
-  assert.deepEqual(removed.map((l) => l.trim()), ['function doPost(e) {']);
+  assert.deepEqual(removed.map((l) => l.trim()), ['function doPost(e) {', 'if (ticket && alertedF) return ticketPage(form.next, ticketsArr, "queued");']);
   const code = added.filter((l) => l.trim() && !l.trim().startsWith('//'));
   assert.deepEqual(code.map((l) => l.trim()).sort(), [
     'function gkhnV5DoPost_(e, observe) {',
+    'if (p.captain === "1") return gkhnBusCaptainPage_();',
+    'if (ticket && (alertedF || ticketDownloadPilotEnabled_())) return ticketPage(form.next, ticketsArr, alertedF ? "queued" : "none");',
     'if (observe) observe.mails.push({ to: String(visitorEmail), ok: false, error: String(err) });',
     'if (observe) observe.mails.push({ to: String(visitorEmail), ok: true, attachments: !!(mailOptions && mailOptions.attachments) });',
     'if (observe) observe.submissionId = submissionId;',

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<title>Bus check-in rehearsal | God Knew Her Name March on Washington</title>
+<style>
+:root { color-scheme: light; font: 100% system-ui, sans-serif; color: #25201c; background: #fbf7ef; }
+body { margin: 0; }
+main { max-width: 42rem; margin: 2rem auto; padding: 0 1rem 2rem; }
+h1, h2 { font-family: Georgia, serif; color: #701d32; }
+h1 { font-size: clamp(2rem, 8vw, 3rem); margin: .4rem 0; }
+.notice { background: #f4e9ce; padding: .8rem; border-radius: .5rem; }
+input, button { font: inherit; }
+input[type="text"] { max-width: 100%; padding: .6rem; box-sizing: border-box; }
+button { background: #701d32; color: white; border: 0; padding: .7rem 1rem; border-radius: .4rem; margin: .25rem 0; }
+button:disabled { opacity: .6; }
+:focus-visible { outline: 3px solid #224e41; outline-offset: 3px; }
+fieldset { border: 1px solid #a08c72; border-radius: .5rem; margin: 1rem 0; background: #fff; }
+fieldset label { display: block; padding: .55rem 0; }
+fieldset input { margin-right: .6rem; }
+[hidden] { display: none !important; }
+@media print { .screen-only { display: none !important; } main { margin: 0; } }
+</style>
+</head>
+<body>
+<main>
+  <p>God Knew Her Name March on Washington</p>
+  <h1>Bus check-in rehearsal</h1>
+  <p class="notice">Test passengers only. This rehearsal records bus arrivals in this tab for this session.</p>
+  <form id="find" class="screen-only">
+    <label for="bus-code">Bus captain’s group code</label><br>
+    <input id="bus-code" type="text" autocomplete="off" required>
+    <button>Open roster</button>
+    <p>Rehearsal code <strong>VIGIL-01</strong></p>
+    <p id="error" role="alert"></p>
+  </form>
+  <section id="roster" aria-labelledby="roster-title" hidden>
+    <h2 id="roster-title" tabindex="-1">Vigil rehearsal bus</h2>
+    <p>Bus arrival checklist</p>
+    <p>Mark each passenger who is present. Their event tickets are checked separately.</p>
+    <form id="arrival" class="screen-only">
+      <fieldset id="names"><legend>Passengers present</legend></fieldset>
+      <p id="selection" role="status">0 of 5 selected</p>
+      <button id="record" disabled>Record passengers present</button>
+    </form>
+    <p id="result" role="status"></p>
+    <button id="print" class="screen-only">Print roster</button>
+    <ul id="print-list" hidden></ul>
+  </section>
+</main>
+<script>
+'use strict';
+const names = ['Test Passenger 01', 'Test Passenger 02', 'Test Passenger 03', 'Test Passenger 04', 'Test Passenger 05'];
+const present = new Set();
+const byId = (id) => document.getElementById(id);
+const roster = byId('roster');
+const fieldset = byId('names');
+const record = byId('record');
+const printList = byId('print-list');
+
+for (const [index, name] of names.entries()) {
+  const label = document.createElement('label');
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.value = String(index);
+  label.append(checkbox, name);
+  fieldset.append(label);
+}
+
+function selectedPassengers() {
+  return [...fieldset.querySelectorAll('input:checked:not(:disabled)')];
+}
+
+function render() {
+  const selectedCount = selectedPassengers().length;
+  byId('selection').textContent = selectedCount + ' of ' + (names.length - present.size) + ' remaining selected';
+  record.disabled = selectedCount === 0;
+  printList.replaceChildren();
+  for (const [index, name] of names.entries()) {
+    const item = document.createElement('li');
+    item.textContent = name + ' | ' + (present.has(index) ? 'Present' : 'Unmarked');
+    printList.append(item);
+  }
+}
+
+byId('find').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const matches = byId('bus-code').value.trim().toUpperCase() === 'VIGIL-01';
+  roster.hidden = !matches;
+  byId('error').textContent = matches ? '' : 'That group code did not match the rehearsal bus.';
+  if (matches) {
+    render();
+    byId('roster-title').focus();
+  }
+});
+fieldset.addEventListener('change', render);
+byId('arrival').addEventListener('submit', (event) => {
+  event.preventDefault();
+  for (const checkbox of selectedPassengers()) {
+    present.add(Number(checkbox.value));
+    checkbox.disabled = true;
+    checkbox.nextSibling.textContent += ' (present)';
+  }
+  byId('result').textContent = present.size + ' of ' + names.length + ' passengers recorded present.';
+  render();
+});
+window.addEventListener('beforeprint', () => { printList.hidden = false; });
+window.addEventListener('afterprint', () => { printList.hidden = true; });
+byId('print').addEventListener('click', () => window.print());
+</script>
+</body>
+</html>

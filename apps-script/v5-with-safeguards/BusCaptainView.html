@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<style>
+  body { margin: 0; background: #fbf7ef; color: #282019; font: 1rem system-ui, sans-serif; }
+  main { max-width: 42rem; margin: 2rem auto; padding: 0 1rem 2rem; }
+  h1, h2 { font-family: Georgia, serif; color: #701d32; }
+  label, legend { font-weight: 600; }
+  fieldset label { display: block; padding: .55rem 0; }
+  fieldset { background: white; border: 1px solid #aa927a; border-radius: .5rem; margin: 1rem 0; }
+  button, input { font: inherit; }
+  button, input[type=password] { max-width: 100%; padding: .65rem; }
+  button { margin: .45rem .15rem; background: #701d32; color: white; border: 0; border-radius: .35rem; }
+  button:disabled { opacity: .6; }
+  :focus-visible { outline: 3px solid #224e41; outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  @media print { .screen { display: none !important; } #print-list { display: block !important; } }
+</style>
+</head>
+<body>
+<main>
+  <p>God Knew Her Name March on Washington</p>
+  <h1>Bus captain check-in</h1>
+  <form id="open" class="screen">
+    <label for="code">Private captain code</label>
+    <input id="code" type="password" required autocomplete="off" maxlength="64" spellcheck="false">
+    <button>Open roster</button>
+  </form>
+  <p id="message" class="screen" role="status"></p>
+  <section id="roster" hidden>
+    <h2 id="bus" tabindex="-1"></h2>
+    <p id="summary"></p>
+    <p class="screen">Check each rider who is present and save. Bus arrival is recorded separately from event admission.</p>
+    <form id="save" class="screen">
+      <fieldset id="people"><legend>Passengers present</legend></fieldset>
+      <button>Save arrivals</button>
+      <button type="button" id="print">Print last saved roster</button>
+      <button type="button" id="close">Close roster</button>
+    </form>
+    <ul id="print-list" hidden></ul>
+  </section>
+</main>
+<script>
+'use strict';
+const el = (id) => document.getElementById(id);
+let code = '';
+let roster;
+let pending = false;
+const message = (text) => { el('message').textContent = text; };
+function busy(value) {
+  pending = value;
+  document.querySelectorAll('button, input').forEach((input) => { input.disabled = value; });
+}
+function loginFailure() {
+  busy(false);
+  message('Could not reach check-in. Reconnect and try again.');
+}
+function saveFailure() {
+  busy(false);
+  message('Save could not be confirmed. Reconnect and retry. Use a printed roster if service stays down.');
+}
+function display(data) {
+  roster = data;
+  el('bus').textContent = data.bus;
+  el('summary').textContent = data.riders.filter((rider) => rider.present).length +
+    ' present of ' + data.riders.length + ' on the roster. Bus capacity ' + data.capacity + '.';
+  el('people').querySelectorAll('label').forEach((label) => label.remove());
+  el('print-list').replaceChildren();
+  for (const rider of data.riders) {
+    const label = document.createElement('label');
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    check.value = rider.id;
+    check.checked = rider.present;
+    label.append(check, ' ' + rider.name);
+    el('people').append(label);
+    const item = document.createElement('li');
+    item.textContent = rider.name + ' | ' + (rider.present ? 'Present' : 'Unmarked');
+    el('print-list').append(item);
+  }
+  el('roster').hidden = false;
+}
+el('open').addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (pending) return;
+  code = el('code').value.trim().toLowerCase();
+  busy(true);
+  google.script.run.withFailureHandler(loginFailure).withSuccessHandler((result) => {
+    busy(false);
+    if (!result.ok) { message(result.message); return; }
+    el('code').value = '';
+    el('open').hidden = true;
+    display(result);
+    el('bus').focus();
+    message('Roster opened.');
+  }).gkhnBusCaptainOpen(code);
+});
+el('save').addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (pending || !roster) return;
+  const selected = [...el('people').querySelectorAll('input:checked')].map((input) => input.value);
+  busy(true);
+  google.script.run.withFailureHandler(saveFailure).withSuccessHandler((result) => {
+    busy(false);
+    if (result.ok || result.conflict) display(result);
+    message(result.ok ? 'Arrivals saved.' : result.message);
+  }).gkhnBusCaptainSave(code, roster.version, selected);
+});
+el('close').addEventListener('click', () => {
+  code = '';
+  roster = undefined;
+  el('roster').hidden = true;
+  el('people').querySelectorAll('label').forEach((label) => label.remove());
+  el('print-list').replaceChildren();
+  el('bus').textContent = '';
+  el('summary').textContent = '';
+  el('open').hidden = false;
+  el('code').focus();
+  message('Roster closed.');
+});
+el('print').addEventListener('click', () => window.print());
+</script>
+</body>
+</html>
