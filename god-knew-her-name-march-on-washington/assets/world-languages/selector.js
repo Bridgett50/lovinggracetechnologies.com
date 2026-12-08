@@ -2,11 +2,7 @@
   'use strict';
 
   const scriptUrl = document.currentScript.src;
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initialize, {once: true});
-  } else {
-    initialize();
-  }
+  document.addEventListener('DOMContentLoaded', initialize, {once: true});
 
   function initialize() {
 
