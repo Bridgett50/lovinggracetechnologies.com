@@ -237,7 +237,15 @@
 
     search.addEventListener('input', showOptions);
     apply.addEventListener('click', () => translate(select.value, true));
-    details.addEventListener('toggle', () => { if (details.open) loadCatalog(); });
+    const mobileNavButton = header.querySelector('.nav-menu-button');
+    details.addEventListener('toggle', () => {
+      if (!details.open) return;
+      if (mobileNavButton?.getAttribute('aria-expanded') === 'true') mobileNavButton.click();
+      loadCatalog();
+    });
+    mobileNavButton?.addEventListener('click', () => {
+      if (mobileNavButton.getAttribute('aria-expanded') === 'true') details.open = false;
+    });
     document.addEventListener('click', (event) => {
       const anchor = event.target.closest?.('a[href]');
       if (!anchor || widget.contains(anchor) || !requested || event.defaultPrevented || anchor.download ||

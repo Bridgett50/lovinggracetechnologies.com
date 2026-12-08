@@ -9,3 +9,19 @@
 .gkhn-language-panel button { min-height: 2.75rem; color: white; background: #174b36; padding: .4rem .75rem; border: 0; border-radius: .2rem; font: inherit; cursor: pointer; }
 .gkhn-language-status { margin: .3rem 0; font-size: .9rem; color: #513146; }
 .gkhn-language-status:empty { display: none; }
+
+@media (max-width: 640px) {
+  .site-header:has(.gkhn-language) .site-nav.js ul.nav-list {
+    max-height: 53vh;
+    max-height: 53dvh;
+  }
+  .gkhn-language-panel {
+    position: absolute;
+    inset-inline: 1rem;
+    z-index: 41;
+    max-height: 53vh;
+    max-height: 53dvh;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+}

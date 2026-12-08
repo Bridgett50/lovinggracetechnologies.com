@@ -82,7 +82,7 @@
    roles now use Deep Bronze Black; primary and submit buttons are
    black with Illuminated Gold text. */
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 10rem; }
 body {
   margin: 0;
   background: var(--gkn-background);
@@ -96,7 +96,7 @@ body {
 .skip {
   position: absolute; left: -9999px; top: 0;
   background: var(--gkn-cinematic-black); color: var(--gkn-foliage-light);
-  padding: var(--gkn-space-sm) var(--gkn-space-md); z-index: 10;
+  padding: var(--gkn-space-sm) var(--gkn-space-md); z-index: 50;
 }
 .skip:focus { left: 0; }
 a { color: var(--gkn-cinematic-black); }
@@ -114,6 +114,11 @@ select:focus-visible, textarea:focus-visible {
 .site-header {
   background: var(--gkn-background); color: var(--gkn-ink);
   border-bottom: 1px solid var(--gkn-branch-gold);
+}
+.site-header.js {
+  position: sticky;
+  top: 0;
+  z-index: 40;
 }
 .header-in {
   padding-top: var(--gkn-space-md); padding-bottom: var(--gkn-space-md);
@@ -461,6 +466,13 @@ dl.facts dd { margin: 2px 0 0; }
      row, the nav strip carries only the list, and while the list is
      tucked away the strip takes no space at all. */
   .site-nav { border-top: 0; }
+  html { scroll-padding-top: 6rem; }
+  .site-nav.js ul.nav-list {
+    max-height: 64vh;
+    max-height: min(64dvh, calc(100dvh - 5rem));
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
   .site-nav.js ul.nav-list[hidden] { display: none; }
   .site-nav ul.nav-list {
     flex-direction: column; flex-wrap: nowrap; align-items: stretch;
