@@ -4,10 +4,13 @@ compatibility_date = "2026-07-30"
 
 [vars]
 SCROLL_OPEN = "false"
+SCROLL_DATABASE_COUNT = "8"
 TURNSTILE_SITE_KEY = ""
 
-# Before staging, add all sixteen D1 bindings SCROLL_0 through SCROLL_15.
-# Apply 0001_scroll.sql to every staging database.
+# Before starting, use generate-free-config.mjs with provisioned D1 IDs,
+# or provide contiguous bindings SCROLL_0 through SCROLL_7 for this example.
+# Apply 0001_scroll.sql to every database. Keep OPEN=false until release.
+# Do not change the database count while accepting entries.
 
 [[d1_databases]]
 binding = "SCROLL_0"

@@ -3,9 +3,10 @@ import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
-import scroll, { SHARD_COUNT } from './scroll/worker.mjs';
+import scroll, { SHARD_COUNT, shardIndex } from './scroll/worker.mjs';
 import paid from './paid/worker.mjs';
 import { createTestLinks } from './paid/setup-test-links.mjs';
+import { freeConfig } from './scroll/generate-free-config.mjs';
 
 const origin = 'https://gkhn-private.example.workers.dev';
 const schema = readFileSync(new URL('./scroll/0001_scroll.sql', import.meta.url), 'utf8');
@@ -43,7 +44,7 @@ test('one million synthetic entries are retained in 16 independent stores and re
     return db;
   });
   t.after(() => shards.forEach((db) => db.close()));
-  const env = { SCROLL_OPEN: 'true', TURNSTILE_SECRET: 'synthetic', TURNSTILE_SITE_KEY: 'synthetic' };
+  const env = { SCROLL_DATABASE_COUNT: '16', SCROLL_OPEN: 'true', TURNSTILE_SECRET: 'synthetic', TURNSTILE_SITE_KEY: 'synthetic' };
   for (const [index, db] of shards.entries()) {
     env['SCROLL_' + index] = dbBinding(db);
     const insert = db.prepare('INSERT INTO scroll_entries VALUES (?, ?, ?)');
@@ -74,6 +75,43 @@ test('one million synthetic entries are retained in 16 independent stores and re
   assert.equal((await scroll.fetch(new Request(origin + '/api/scroll', { method:'POST' }), {})).status, 503);
   assert.equal((await scroll.fetch(new Request(origin + '/api/register', { method:'POST' }), env)).status, 404);
   t.diagnostic('Seeded 1,000,000 rows across 16 local SQLite stores and added a synthetic burst of 1,600 without touching ticket inventory.');
+});
+
+test('the free launch profile fits eight databases, keeps all logical shards, and closes if one binding is missing', async (t) => {
+  const ids = Array.from({ length: 8 }, () => randomUUID());
+  const config = freeConfig(ids, 'gkhn-scroll-free-staging');
+  assert.equal((config.match(/\[\[d1_databases\]\]/g) || []).length, 8);
+  assert.match(config, /SCROLL_OPEN = "false"/);
+  assert.match(config, /SCROLL_DATABASE_COUNT = "8"/);
+  assert.throws(() => freeConfig([...ids.slice(1), ids[1]]), /distinct/);
+  assert.throws(() => freeConfig(Array.from({ length: 16 }, () => randomUUID())), /1, 2, 4 or 8/);
+
+  const env = { SCROLL_DATABASE_COUNT: '8', SCROLL_OPEN: 'true',
+    TURNSTILE_SECRET: 'synthetic', TURNSTILE_SITE_KEY: 'synthetic' };
+  const dbs = Array.from({ length: 8 }, (_, index) => {
+    const db = new DatabaseSync(':memory:');
+    db.exec(schema);
+    env['SCROLL_' + index] = dbBinding(db);
+    return db;
+  });
+  t.after(() => dbs.forEach((db) => db.close()));
+  t.mock.method(globalThis, 'fetch', async () => Response.json({
+    success: true, action: 'gkhn-scroll', hostname: 'gkhn-private.example.workers.dev'
+  }));
+  const post = (attempt) => scroll.fetch(new Request(origin + '/api/scroll', { method: 'POST',
+    headers: { origin, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ attempt, name: 'Synthetic', challenge: 'valid' }) }), env);
+  for (let logical = 0; logical < 16; logical++) {
+    const attempt = logical.toString(16) + randomUUID().slice(1);
+    assert.equal(shardIndex(attempt, 8), logical % 8);
+    assert.equal((await post(attempt)).status, 201);
+    assert.equal((await post(attempt)).status, 200);
+  }
+  for (const db of dbs) assert.equal(db.prepare('SELECT COUNT(*) AS n FROM scroll_entries').get().n, 2);
+  delete env.SCROLL_7;
+  const state = await scroll.fetch(new Request(origin + '/api/config'), env);
+  assert.equal((await state.json()).open, false);
+  assert.equal((await post(randomUUID())).status, 503);
 });
 
 test('paid setup rejects live keys and creates three capped, fixed-quantity, test-only links', async () => {

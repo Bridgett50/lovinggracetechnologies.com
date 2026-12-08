@@ -21,15 +21,39 @@ capacity. No real names were used. There is no claim that a million people can
 attend in person, or that a million Scroll entries are a million distinct
 confirmed people. Retries are deduplicated per attempt.
 
-Even with one new row per successful entry, one million submissions require
-at least one million database writes. The current entry page also calls the
-configuration API before submission, so one million people completing the
-journey imply about two million dynamic requests before retries and other
-traffic. The Free plan's 100,000 daily writes, 100,000 daily dynamic requests,
-and ten-database account limit do not support a sixteen-database same-day
-million launch. A no-cost staging run can bind multiple shard names to one
-synthetic database. Production hosting and any paid plan are separate decisions.
-The existing free March/Vigil inventory can be released in confirmed waves.
+### Free-first profile
+
+Start with up to eight physical Scroll databases and one separate free-ticket
+database. Eight Scroll databases preserve all sixteen logical partitions by
+pairing partitions on each database. A smaller setup can use one, two, or four
+Scroll databases if the account already uses some of its ten database slots.
+Verify the actual account's remaining slots before creating resources. Missing
+bindings keep the Scroll closed. The example config is closed by default.
+
+Generate the closed config with real database IDs from the assigned Free
+account, and apply the migration to each database. No IDs are included here.
+
+```sh
+cd million-readiness/scroll
+node generate-free-config.mjs <database-id-0> <database-id-1> > wrangler.toml
+```
+
+Even with one new row per successful entry, one million submissions require at
+least one million database writes. One million people completing the current
+entry form imply about two million dynamic requests before retries and other
+traffic. The Free plan's 100,000 daily writes and 100,000 daily dynamic requests
+are shared with the account's other activity. They do not support a same-day
+million-entry launch. Open in measured waves, track actual Worker requests and
+D1 usage during the hosted rehearsal, and budget for online QR lookups as well
+as registration. A successful local load check does not establish an operating
+ceiling for the hosted system.
+
+If measurements justify an upgrade, the first option is more quota on the same
+eight databases. Changing the plan does not require changing shard routing.
+Do not change the database count with active writes or without migrating and
+reconciling existing entries. For a later move from eight to sixteen, freeze
+writes, move each record to its original logical partition, verify counts and
+duplicate retries, then reopen. Any paid plan change still requires approval.
 
 - [Worker limits](https://developers.cloudflare.com/workers/platform/limits/)
 - [D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/)
@@ -82,5 +106,4 @@ traffic model and capture errors, throughput and quota usage. Run the exact
 release on physical iPhone and Android devices. Save and reopen the free ticket
 without internet or email, exercise captain arrival check-in, and complete a
 test checkout for each special event. Retain independent Double No-Slop evidence
-and challenge receipts on the exact release. Producer test results below do
-not satisfy those gates.
+and challenge receipts on the exact release. Producer test results do not satisfy those gates.

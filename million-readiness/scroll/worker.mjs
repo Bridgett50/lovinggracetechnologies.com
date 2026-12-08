@@ -3,7 +3,16 @@ import { scrollClient } from './client.mjs';
 
 export const SHARD_COUNT = 16;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
-export function shardIndex(attempt) { return Number.parseInt(attempt[0], 16); }
+export function shardIndex(attempt, databaseCount) {
+  return Number.parseInt(attempt[0], 16) % databaseCount;
+}
+
+function databasesFor(env) {
+  const count = Number(env.SCROLL_DATABASE_COUNT || '8');
+  if (![1, 2, 4, 8, SHARD_COUNT].includes(count)) return null;
+  const databases = Array.from({ length: count }, (_, index) => env['SCROLL_' + index]);
+  return databases.every(Boolean) ? databases : null;
+}
 
 async function checked(env, url, token) {
   const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
@@ -18,7 +27,8 @@ async function checked(env, url, token) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const open = env.SCROLL_OPEN === 'true' && !!env.TURNSTILE_SECRET && !!env.TURNSTILE_SITE_KEY;
+    const databases = databasesFor(env);
+    const open = env.SCROLL_OPEN === 'true' && !!env.TURNSTILE_SECRET && !!env.TURNSTILE_SITE_KEY && !!databases;
     if (request.method === 'GET' && url.pathname === '/') {
       return page('Add Your Name', `<h1>Add Your Name</h1><p>Join the God Knew Her Name Scroll from wherever you are.</p><p>A Scroll entry does not reserve a place at the March or Prayer Vigil.</p><p id="status" role="status">${open ? 'Loading the form.' : 'The Scroll is closed.'}</p><form id="scroll" hidden><label for="name">Name you want to add</label><br><input id="name" maxlength="100" required><p>Your name is saved privately during this pilot.</p><div id="verify"></div><button id="submit" disabled>Add my name</button></form><script src="/scroll.js" defer></script>`);
     }
@@ -36,8 +46,7 @@ export default {
     if (typeof attempt !== 'string' || !uuid.test(attempt) || !name || name.length > 100 || /[\x00-\x1f\x7f]/.test(name)) {
       return reply({ error: 'Enter a name and try again.' }, 400);
     }
-    const database = env['SCROLL_' + shardIndex(attempt)];
-    if (!database) return reply({ error: 'The Scroll is busy. Please retry.' }, 503);
+    const database = databases[shardIndex(attempt, databases.length)];
     try {
       // A retry routes to the same small database. The attempt is random and
       // unrelated to the guest’s name or their eligibility for free tickets.
