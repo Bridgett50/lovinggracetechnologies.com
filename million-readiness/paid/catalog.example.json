@@ -1,0 +1,5 @@
+{
+  "fireside": { "cents": null, "capacity": null, "venue": "", "priceId": "" },
+  "ball": { "cents": null, "capacity": null, "venue": "", "priceId": "" },
+  "brunch": { "cents": null, "capacity": null, "venue": "", "priceId": "" }
+}

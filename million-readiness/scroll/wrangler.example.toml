@@ -1,0 +1,15 @@
+name = "gkhn-scroll-staging"
+main = "worker.mjs"
+compatibility_date = "2026-07-30"
+
+[vars]
+SCROLL_OPEN = "false"
+TURNSTILE_SITE_KEY = ""
+
+# Before staging, add all sixteen D1 bindings SCROLL_0 through SCROLL_15.
+# Apply 0001_scroll.sql to every staging database.
+
+[[d1_databases]]
+binding = "SCROLL_0"
+database_name = "gkhn-scroll-staging-00"
+database_id = "REPLACE_WITH_STAGING_DATABASE_ID"
