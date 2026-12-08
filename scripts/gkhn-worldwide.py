@@ -17,7 +17,7 @@ LOCALES = {
         'intro': 'Join the God Knew Her Name March on Washington in Washington, D.C., or take part in a free One Human Family gathering in your community.',
         'dc': 'The Washington gathering', 'dates': 'October 21 to 24, 2027',
         'program': 'Free Prayer Vigil on October 22 and free March and Rally on October 23. Dates and plans are subject to confirmation. The National Park Service permit application remains under review.',
-        'register': 'Register for Washington (English)', 'host': 'Apply to host',
+        'register': 'Register for Washington (English)', 'host': 'Apply to host (English)',
         'local': 'Find a local gathering', 'empty': 'No local gatherings are listed yet. Confirmed public gatherings will appear here by country and city.',
         'search': 'Search by city, region or country', 'no_match': 'No gatherings match your search.',
         'calendar': 'Subscribe to the event calendar', 'wash_calendar': 'Download planned Washington dates',
@@ -28,7 +28,7 @@ LOCALES = {
         'intro': 'Únete a God Knew Her Name March on Washington en Washington, D. C., o participa en un encuentro gratuito de One Human Family en tu comunidad.',
         'dc': 'El encuentro de Washington', 'dates': 'Del 21 al 24 de octubre de 2027',
         'program': 'Vigilia de oración gratuita el 22 de octubre y marcha y concentración gratuitas el 23 de octubre. Las fechas y los planes están sujetos a confirmación. La solicitud de permiso sigue bajo revisión del Servicio de Parques Nacionales.',
-        'register': 'Inscríbete para Washington (en inglés)', 'host': 'Solicita organizar un encuentro',
+        'register': 'Inscríbete para Washington (en inglés)', 'host': 'Solicita organizar un encuentro (en inglés)',
         'local': 'Encuentra un encuentro cerca de ti', 'empty': 'Todavía no hay encuentros locales en el listado. Los encuentros públicos confirmados aparecerán aquí por país y ciudad.',
         'search': 'Busca por ciudad, región o país', 'no_match': 'No hay encuentros que coincidan con tu búsqueda.',
         'calendar': 'Suscríbete al calendario de eventos', 'wash_calendar': 'Descarga las fechas previstas en Washington',
@@ -39,7 +39,7 @@ LOCALES = {
         'intro': 'Rejoignez God Knew Her Name March on Washington à Washington, D.C., ou participez à une rencontre gratuite One Human Family dans votre communauté.',
         'dc': 'Le rassemblement de Washington', 'dates': 'Du 21 au 24 octobre 2027',
         'program': 'Veillée de prière gratuite le 22 octobre, marche et rassemblement gratuits le 23 octobre. Les dates et le programme restent à confirmer. La demande de permis est toujours à l’étude par le National Park Service.',
-        'register': 'Inscription pour Washington (en anglais)', 'host': 'Proposer une rencontre',
+        'register': 'Inscription pour Washington (en anglais)', 'host': 'Proposer une rencontre (en anglais)',
         'local': 'Trouver une rencontre près de chez vous', 'empty': 'Aucune rencontre locale ne figure encore dans le répertoire. Les rencontres publiques confirmées seront affichées ici par pays et par ville.',
         'search': 'Rechercher par ville, région ou pays', 'no_match': 'Aucune rencontre ne correspond à votre recherche.',
         'calendar': 'S’abonner au calendrier des événements', 'wash_calendar': 'Télécharger les dates prévues à Washington',
@@ -50,7 +50,7 @@ LOCALES = {
         'intro': 'Junte-se à God Knew Her Name March on Washington em Washington, D.C., ou participe de um encontro gratuito One Human Family na sua comunidade.',
         'dc': 'O encontro de Washington', 'dates': 'De 21 a 24 de outubro de 2027',
         'program': 'Vigília de oração gratuita em 22 de outubro, marcha e concentração gratuitas em 23 de outubro. As datas e os planos estão sujeitos a confirmação. O pedido de autorização continua em análise pelo National Park Service.',
-        'register': 'Inscreva-se para Washington (em inglês)', 'host': 'Candidate-se para organizar um encontro',
+        'register': 'Inscreva-se para Washington (em inglês)', 'host': 'Candidate-se para organizar um encontro (em inglês)',
         'local': 'Encontre um encontro perto de você', 'empty': 'Ainda não há encontros locais na lista. Os encontros públicos confirmados aparecerão aqui por país e cidade.',
         'search': 'Pesquise por cidade, região ou país', 'no_match': 'Nenhum encontro corresponde à sua pesquisa.',
         'calendar': 'Assine o calendário de eventos', 'wash_calendar': 'Baixe as datas previstas em Washington',
@@ -149,7 +149,6 @@ def directory(code, records):
 <input type="search" id="gathering-search" autocomplete="off">
 <p id="no-results" hidden role="status">{t['no_match']}</p><ul id="gathering-list">{rows}</ul>
 <script src="{BASE}worldwide/filter.js" defer></script>''' if rows else f'<p>{t["empty"]}</p>'
-    host_url = BASE + 'host-a-gathering/' + ('?lang=' + code if code != 'en' else '')
     return f'''<h1>{t['title']}</h1>
 <p class="lead">{t['intro']}</p>
 <div class="panels">
@@ -158,7 +157,7 @@ def directory(code, records):
 <a class="action" href="{REGISTRATION}" hreflang="en">{t['register']}</a>
 <p><a href="{BASE}worldwide/washington.ics" download>{t['wash_calendar']}</a></p></section>
 <section aria-labelledby="local"><h2 id="local">{t['local']}</h2>{search}
-<a class="action" href="{host_url}" hreflang="{code}">{t['host']}</a>
+<a class="action" href="{BASE}host-a-gathering/" hreflang="en">{t['host']}</a>
 <p><a href="{BASE}worldwide/events.ics">{t['calendar']}</a></p></section>
 </div>'''
 
