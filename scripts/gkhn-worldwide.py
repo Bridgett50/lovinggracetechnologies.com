@@ -6,6 +6,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+from gkhn_language_availability import add_language_dropdown
+
 ROOT = Path(__file__).resolve().parent.parent / 'god-knew-her-name-march-on-washington'
 WORLD = ROOT / 'worldwide'
 BASE = 'https://lovinggracetechnologies.com/god-knew-her-name-march-on-washington/'
@@ -108,7 +110,7 @@ def page(code, title, summary, url, content, *, locale_links=False, schema=None)
     switch = ' '.join(f'<a lang="{lang}" hreflang="{lang}" href="{locale_url(lang)}"'
                       + (' aria-current="page"' if locale_links and code == lang else '')
                       + f'>{text["name"]}</a>' for lang, text in LOCALES.items())
-    return f'''<!doctype html>
+    return add_language_dropdown(f'''<!doctype html>
 <html lang="{code}">
 <head>
 <meta charset="utf-8">
@@ -129,7 +131,7 @@ def page(code, title, summary, url, content, *, locale_links=False, schema=None)
 <footer class="wrap"><a href="{BASE}privacy/">{copy['privacy']}</a></footer>
 </body>
 </html>
-'''
+''')
 
 
 def event_url(event):

@@ -27,6 +27,8 @@
 <link rel="stylesheet" href="../styles/brand-tokens.css">
 <link rel="stylesheet" href="../styles/march.css?v=59">
 
+<link rel="stylesheet" href="/god-knew-her-name-march-on-washington/assets/world-languages/availability.css">
+<script src="/god-knew-her-name-march-on-washington/assets/world-languages/availability.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
@@ -146,6 +148,23 @@
 })();
 </script>
 
+
+<details class="gkhn-languages" lang="en">
+  <summary>Language</summary>
+  <div class="gkhn-languages-panel">
+    <button class="gkhn-language-close" type="button" hidden>Close</button>
+    <p>English is available across the March website and Washington registration. The gatherings directory is also available in Spanish, French, and Portuguese.</p>
+    <div class="gkhn-language-search" hidden>
+      <label for="gkhn-language-filter">Search languages</label>
+      <input id="gkhn-language-filter" type="search" autocomplete="off">
+      <label for="gkhn-language-choice">Language availability</label>
+      <select id="gkhn-language-choice"></select>
+      <p role="status"></p>
+      <p><a class="gkhn-language-open" hidden>Open the gatherings directory</a></p>
+    </div>
+    <noscript><a href="/god-knew-her-name-march-on-washington/worldwide/">Open the worldwide gatherings directory</a></noscript>
+  </div>
+</details>
 </header>
 <main id="content"><div class="page-head"><div class="wrap reading"><h1>My Journey</h1></div></div><div class="wrap reading visitor-layout"><p>Track your preparations on this device. This is a planning tool, not a signed-in attendee account, a ticket lookup, or a reservation system. Do not enter personal or payment information.</p><p id="journey-status" role="status"></p><fieldset id="journey-list"><legend>Your planning checklist</legend><div class="journey-item"><label><input type="checkbox" data-step="0"> Register</label><a href="../attend/">Open Register</a></div><div class="journey-item"><label><input type="checkbox" data-step="1"> Four-day schedule</label><a href="../schedule/">Open Four-day schedule</a></div><div class="journey-item"><label><input type="checkbox" data-step="2"> Travel and bus planning</label><a href="../transportation/">Open Travel and bus planning</a></div><div class="journey-item"><label><input type="checkbox" data-step="3"> Hotels and lodging</label><a href="../hotels/">Open Hotels and lodging</a></div><div class="journey-item"><label><input type="checkbox" data-step="4"> Accessibility</label><a href="../accessibility/">Open Accessibility</a></div><div class="journey-item"><label><input type="checkbox" data-step="5"> International visitors</label><a href="../transportation/#international">Open International visitors</a></div><div class="journey-item"><label><input type="checkbox" data-step="6"> Official updates</label><a href="../updates/#event-updates">Open Official updates</a></div></fieldset><button class="btn primary" id="journey-reset" type="button">Reset checklist</button><p>Checklist data stays in this browser, if local storage is available. Clearing browser data removes it. It is not sent to the organizing team.</p><script>(function(){var k="gkhn-journey-v1",a=Array.from(document.querySelectorAll("[data-step]")),s=document.getElementById("journey-status"),persist=true;try{var saved=JSON.parse(localStorage.getItem(k)||"[]");a.forEach(function(x,i){x.checked=saved[i]===true;});}catch(e){persist=false;}function update(){var vals=a.map(function(x){return x.checked;});try{localStorage.setItem(k,JSON.stringify(vals));}catch(e){persist=false;}s.textContent=vals.filter(Boolean).length+" of "+a.length+" preparations marked complete."+(persist?"":" Changes will not be saved after leaving this page.");}a.forEach(function(x){x.addEventListener("change",update);});document.getElementById("journey-reset").addEventListener("click",function(){a.forEach(function(x){x.checked=false;});update();});update();})();</script></div></main>
 <footer class="site-footer">

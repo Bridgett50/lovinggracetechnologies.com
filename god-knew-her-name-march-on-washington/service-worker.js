@@ -80,7 +80,8 @@
 /* v59: attendee resource center and printable planning tools. */
 /* v60: Phase 1 public event-policy consistency. */
 /* v63: flyer downloads moved to the Media page only. */
-var CACHE = "gkn-march-v69";
+/* v70: worldwide language availability dropdown. */
+var CACHE = "gkn-march-v70";
 var CORE = [
   "./",
   "./index.html",
@@ -89,6 +90,8 @@ var CORE = [
   "./styles/brand-tokens.css",
   "./styles/march.css",
   "./styles/march.css?v=60",
+  "./assets/world-languages/availability.css",
+  "./assets/world-languages/availability.js",
   "./assets/fonts/cormorant-garamond-latin.woff2",
   "./assets/fonts/cormorant-garamond-italic-latin.woff2",
   "./assets/fonts/dm-sans-latin.woff2",
