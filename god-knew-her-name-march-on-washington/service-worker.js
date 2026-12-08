@@ -81,7 +81,8 @@
 /* v60: Phase 1 public event-policy consistency. */
 /* v63: flyer downloads moved to the Media page only. */
 /* v70: worldwide language availability dropdown. */
-var CACHE = "gkn-march-v70";
+/* v71: account for wrapped headers at intermediate viewport heights. */
+var CACHE = "gkn-march-v71";
 var CORE = [
   "./",
   "./index.html",

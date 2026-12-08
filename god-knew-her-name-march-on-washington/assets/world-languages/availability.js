@@ -110,8 +110,9 @@
   onOpen();
 
   function updateScrollPadding() {
-    const offset = Math.ceil(header.getBoundingClientRect().height) + 12;
-    document.documentElement.style.scrollPaddingTop = offset + 'px';
+    const height = Math.ceil(header.getBoundingClientRect().height);
+    document.documentElement.style.setProperty('--gkhn-header-height', height + 'px');
+    document.documentElement.style.scrollPaddingTop = (height + 12) + 'px';
   }
 
   updateScrollPadding();

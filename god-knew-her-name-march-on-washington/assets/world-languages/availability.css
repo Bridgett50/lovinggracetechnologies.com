@@ -24,7 +24,7 @@
   inset-inline-start: 1rem;
   width: min(32rem, calc(100% - 2rem));
   max-height: 55vh;
-  max-height: 55dvh;
+  max-height: min(55dvh, calc(100dvh - var(--gkhn-header-height, 0px) - .75rem));
   overflow: auto;
   overscroll-behavior: contain;
   box-sizing: border-box;
@@ -64,7 +64,7 @@
   cursor: pointer;
 }
 
-@media (max-height: 450px) {
+@media (max-height: 640px) {
   .gkhn-languages-enhanced .gkhn-languages-panel {
     position: fixed;
     inset-block-start: .5rem;
