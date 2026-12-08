@@ -68,10 +68,15 @@
     let task = 0;
     let originals;
     let catalog;
-    const url = new URL(window.location.href);
     const originalLinks = new WeakMap();
-    try { requested = canonical(url.searchParams.get('lang') || localStorage.getItem(storedLanguage)); }
-    catch { requested = canonical(url.searchParams.get('lang')); }
+    const urlLanguage = new URL(location.href).searchParams.get('lang');
+    try { requested = canonical(urlLanguage || localStorage.getItem(storedLanguage)); }
+    catch { requested = canonical(urlLanguage); }
+
+    function showActiveLanguage() {
+      const language = languages.find((item) => item.code === active);
+      summary.textContent = labels[0] + ' · ' + (language?.name || active);
+    }
 
     function persist(code) {
       try { localStorage.setItem(storedLanguage, code); } catch { /* URL links still preserve language. */ }
@@ -157,7 +162,7 @@
       if (!location.pathname.startsWith(marchRoot + 'worldwide/') || !directory.has(code)) return false;
       if (!/^worldwide\/(?:(?:es|fr|pt)\/)?(?:index\.html)?$/.test(location.pathname.slice(marchRoot.length))) return false;
       const path = marchRoot + 'worldwide/' + directory.get(code);
-      if (url.pathname === path) return false;
+      if (location.pathname === path) return false;
       persist(code);
       window.location.assign(path);
       return true;
@@ -169,6 +174,7 @@
       if (originalDirection) document.documentElement.dir = originalDirection;
       else document.documentElement.removeAttribute('dir');
       active = originalLanguage;
+      showActiveLanguage();
     }
 
     function withTimeout(operation, limit) {
@@ -183,6 +189,7 @@
       if (!code) return;
       requested = code;
       if (explicit) {
+        const url = new URL(location.href);
         url.searchParams.set('lang', code);
         history.replaceState(history.state, '', url);
         persist(code);
@@ -190,7 +197,6 @@
       setLanguageLinks(code);
       const job = ++task;
       const native = languages.find((item) => item.code === code);
-      summary.textContent = labels[0] + ' · ' + (native?.name || code);
       if (explicit && directoryRoute(code)) return;
       if (code === originalLanguage || code === active) {
         if (code === originalLanguage) restoreOriginal();
@@ -245,6 +251,7 @@
         document.documentElement.lang = code;
         document.documentElement.dir = native?.rtl ? 'rtl' : 'ltr';
         active = code;
+        showActiveLanguage();
         persist(code);
         status.textContent = 'Machine translation shown. Select the original language to verify official information.';
         if (explicit) details.open = false;
@@ -276,6 +283,7 @@
       requested = originalLanguage;
       persist(originalLanguage);
       showOptions();
+      showActiveLanguage();
     }
     setLanguageLinks(requested);
   }
