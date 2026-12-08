@@ -380,6 +380,7 @@ function gkhnV5DoPost_(e, observe) {
 
 function doGet(e) {
   var p = (e && e.parameter) || {};
+  if (p.captain === "1") return gkhnBusCaptainPage_();
   // The claim page (v3.8, gate 2): ?t=<ticket number>&k=<claim
   // key> opens that ticket's registration record. Every failure —
   // unknown number, empty stored key, mismatch, or more than one

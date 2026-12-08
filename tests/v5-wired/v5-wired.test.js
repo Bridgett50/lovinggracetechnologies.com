@@ -82,6 +82,7 @@ test('wired copy: only p3.gs and the opt-in ticket presentation differ from V5',
   const code = added.filter((l) => l.trim() && !l.trim().startsWith('//'));
   assert.deepEqual(code.map((l) => l.trim()).sort(), [
     'function gkhnV5DoPost_(e, observe) {',
+    'if (p.captain === "1") return gkhnBusCaptainPage_();',
     'if (ticket && (alertedF || ticketDownloadPilotEnabled_())) return ticketPage(form.next, ticketsArr, alertedF ? "queued" : "none");',
     'if (observe) observe.mails.push({ to: String(visitorEmail), ok: false, error: String(err) });',
     'if (observe) observe.mails.push({ to: String(visitorEmail), ok: true, attachments: !!(mailOptions && mailOptions.attachments) });',

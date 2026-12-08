@@ -1,0 +1,16 @@
+:root { color-scheme: light; font: 100% system-ui, sans-serif; background: #fbf7ef; color: #2b241e; }
+body { margin: 0; }
+main { max-width: 34rem; margin: 0 auto; padding: 1.4rem 1rem 3rem; }
+.brand { display: flex; gap: .65rem; align-items: center; color: #701d32; font-weight: 650; }
+.brand img { border-radius: 50%; }
+h1, h2 { font-family: Georgia, serif; color: #701d32; }
+h1 { font-size: clamp(2.6rem, 10vw, 4.1rem); margin: .8em 0 .28em; }
+h2 { margin: 0 0 .4rem; }
+p { line-height: 1.55; }
+button { background: #701d32; color: #fff; border: 0; border-radius: .45rem; cursor: pointer; padding: .6rem .9rem; min-height: 44px; font: inherit; }
+summary { cursor: pointer; font-weight: 650; padding: .7rem 0; color: #224e41; }
+:focus-visible { outline: 3px solid #224e41; outline-offset: 4px; }
+article, #incoming { background: #fff; border: 1px solid #c4ae86; border-radius: .7rem; padding: 1.1rem; margin: 1rem 0; }
+article svg { display: block; width: min(100%, 17rem); height: auto; margin: 1.1rem auto; }
+.ticket-number { font-weight: 700; }
+.privacy { font-size: .9rem; }

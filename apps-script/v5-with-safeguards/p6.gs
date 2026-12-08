@@ -104,9 +104,37 @@ function ticketDownloadPilotEnabled_() {
   return PropertiesService.getScriptProperties().getProperty("GKHN_TICKET_DOWNLOAD_PILOT") === "true";
 }
 
-function ticketPilotHeading_() {
+// Pass only the ticket number, event and QR bitmap to the app. The URL
+// fragment is consumed by the browser and never sent to the web server.
+function ticketAppHref_(tickets) {
+  try {
+    var cards = tickets.map(function (ticket) {
+      if (!ticket.key || !/^GKHN-\d+$/.test(ticket.number)) throw new Error("Ticket credential is unavailable");
+      var qr = qrcode(0, "M");
+      qr.addData(claimUrlFor(ticket));
+      qr.make();
+      var size = qr.getModuleCount(), bytes = [], value = 0, bit = 0;
+      for (var y = 0; y < size; y++) {
+        for (var x = 0; x < size; x++) {
+          value = (value << 1) | (qr.isDark(y, x) ? 1 : 0);
+          if (++bit === 8) { bytes.push(value > 127 ? value - 256 : value); value = 0; bit = 0; }
+        }
+      }
+      if (bit) { value <<= 8 - bit; bytes.push(value > 127 ? value - 256 : value); }
+      return [ticket.number, ticket.event === EVENT_VIGIL ? "vigil" : "march", size, Utilities.base64Encode(bytes)];
+    });
+    return SITE_BASE + "my-tickets/#save=" + encodeURIComponent(JSON.stringify(cards));
+  } catch (err) {
+    logError("ticket-app-handoff", "Ticket app transfer unavailable", "attend", "");
+    return "";
+  }
+}
+
+function ticketPilotHeading_(tickets) {
+  var appHref = ticketAppHref_(tickets);
   return '<div class="printrow noprint"><h1>Your free ticket is ready</h1>' +
     '<p>Save your ticket now so you can show it without internet access. Keep your copy private.</p>' +
+    (appHref ? '<a class="printbtn" href="' + esc(appHref) + '" target="_top" rel="noreferrer">Save in My Tickets</a> ' : '') +
     '<button class="printbtn" id="save-ticket" type="button" hidden>Download offline ticket</button> ' +
     '<button class="printbtn" type="button" onclick="window.print()">Print / Save as PDF</button></div>';
 }
@@ -154,7 +182,7 @@ function ticketPage(next, tickets, noteState) {
     "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
     "<title>Your Free Ticket — God Knew Her Name March on Washington</title>" +
     "<style>" + TICKET_PAGE_CSS + "</style></head><body>" +
-    (pilot ? ticketPilotHeading_() : "<div class=\"printrow noprint\"><button class=\"printbtn\" onclick=\"window.print()\">Print / Save as PDF</button></div>") +
+    (pilot ? ticketPilotHeading_(tickets) : "<div class=\"printrow noprint\"><button class=\"printbtn\" onclick=\"window.print()\">Print / Save as PDF</button></div>") +
     blocks +
     partial +
     (pilot ? "<p class=\"note noprint\">" + (noteState === "sent"
@@ -208,7 +236,7 @@ function claimPage(row) {
     "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
     "<title>Registration Record — God Knew Her Name March on Washington</title>" +
     "<style>" + TICKET_PAGE_CSS + "</style></head><body>" +
-    (pilot ? ticketPilotHeading_() : "<div class=\"printrow noprint\"><button class=\"printbtn\" onclick=\"window.print()\">Print / Save as PDF</button></div>") +
+    (pilot ? ticketPilotHeading_([ticket]) : "<div class=\"printrow noprint\"><button class=\"printbtn\" onclick=\"window.print()\">Print / Save as PDF</button></div>") +
     ticketBlockHtml(ticket) +
     "<div class=\"record noprint\">" +
     "<h2>Registration record</h2>" +
