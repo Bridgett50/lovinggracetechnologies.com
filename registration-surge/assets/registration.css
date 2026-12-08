@@ -1,0 +1,15 @@
+:root { color-scheme: light; font: 100% system-ui, sans-serif; background: #fbf7ef; color: #282019; }
+body { margin: 0; }
+main { max-width: 43rem; margin: 0 auto; padding: 1rem 1rem 3rem; }
+h1, h2, .brand { color: #701d32; font-family: Georgia, serif; }
+h1 { font-size: clamp(2rem, 9vw, 3.5rem); }
+fieldset, article { background: white; border: 1px solid #b59b72; border-radius: .5rem; margin: 1rem 0; padding: 1rem; }
+legend, label { font-weight: 650; }
+label { display: block; margin: .5rem 0; }
+input, select { display: block; font: inherit; padding: .5rem; width: min(100%, 23rem); box-sizing: border-box; }
+button, .action { display: inline-block; color: white; background: #701d32; font: inherit; padding: .7rem 1rem; border-radius: .4rem; border: 0; margin: .4rem .2rem; }
+button:disabled { opacity: .65; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid #224e41; outline-offset: 4px; }
+.ticket-qr { width: min(100%, 15rem); margin: 1rem 0; background: white; }
+@media print { #status, #app-link, #print, #new { display: none !important; } article { break-inside: avoid; } }

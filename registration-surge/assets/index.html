@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Free registration | God Knew Her Name March on Washington</title>
+<link rel="stylesheet" href="./registration.css">
+<script src="./qrcode.js" defer></script>
+<script src="./registration.js" defer></script>
+</head>
+<body>
+<main>
+<p class="brand">God Knew Her Name March on Washington</p>
+<h1>Free registration</h1>
+<p id="status" role="status">Checking registration availability.</p>
+<form id="form" hidden>
+  <fieldset id="fields">
+    <legend>Registrant</legend>
+    <label>Full name <input name="name" required maxlength="100" autocomplete="name"></label>
+    <label>Email <input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+    <label>City <input name="city" required maxlength="100" autocomplete="address-level2"></label>
+    <label>State or region <input name="state" required maxlength="100" autocomplete="address-level1"></label>
+    <label>Bus captain or group name (optional) <input name="bus" maxlength="120"></label>
+  </fieldset>
+  <fieldset id="quantities">
+    <legend>Number of free tickets</legend>
+    <label>Prayer Vigil <select name="vigil"></select></label>
+    <label>March and Rally <select name="march"></select></label>
+  </fieldset>
+  <div id="challenge"></div>
+  <button id="register" disabled>Register</button>
+</form>
+<section id="ready" hidden aria-labelledby="ready-heading">
+  <h2 id="ready-heading" tabindex="-1">Your tickets are ready</h2>
+  <p>Your tickets are available here. Save them now for use offline.</p>
+  <a id="app-link" class="action" hidden>Save in My Tickets</a>
+  <button id="print" type="button">Print / Save as PDF</button>
+  <div id="tickets"></div>
+  <button id="new" type="button">Start a new registration</button>
+</section>
+</main>
+</body>
+</html>
