@@ -35,7 +35,7 @@ async function server() {
       return;
     }
     const name = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname;
-    if (!/^\/(my-tickets\/[a-z.-]+|assets\/icons\/icon-(192|512|maskable-512)\.png)$/.test(name)) {
+    if (!/^\/(my-tickets\/[a-z.-]+|assets\/icons\/icon-192\.png|assets\/phoenix-tree\.png)$/.test(name)) {
       res.writeHead(404).end();
       return;
     }
@@ -47,7 +47,7 @@ async function server() {
   return { base: 'http://127.0.0.1:' + instance.address().port, close: () => instance.close() };
 }
 
-test('registration without email delivery moves all 12 tickets to the app and opens again offline', async () => {
+test('registration saves all 12 original-design website tickets offline without email or an app install', async () => {
   const rt = pilot();
   rt.state.mailMode = 'fail';
   const browser = await launch();
@@ -65,13 +65,8 @@ test('registration without email delivery moves all 12 tickets to the app and op
     const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await context.newPage();
     await page.goto(target);
-    const manifest = await (await context.request.get(site.base + '/my-tickets/manifest.webmanifest')).json();
-    assert.equal(manifest.display, 'standalone');
-    assert.equal(manifest.start_url, './');
-    assert.equal(manifest.scope, './');
-    for (const icon of manifest.icons) {
-      assert.equal((await context.request.get(new URL(icon.src, site.base + '/my-tickets/').href)).ok(), true);
-    }
+    assert.equal(await page.locator('link[rel="manifest"]').count(), 0);
+    assert.equal(await page.getByText('Add to your home screen').count(), 0);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.equal(new URL(page.url()).hash, '');
     await page.getByRole('button', { name: 'Save on this phone' }).click();
@@ -92,8 +87,15 @@ test('registration without email delivery moves all 12 tickets to the app and op
     assert.equal(await reopened.locator('article svg').count(), 12);
     assert.equal(await reopened.getByRole('heading', { name: 'Prayer Vigil' }).count(), 6);
     assert.equal(await reopened.getByRole('heading', { name: 'March and Rally' }).count(), 6);
+    assert.equal(await reopened.locator('.ticket-ribbon').first().textContent(), 'Free Ticket');
+    assert.equal(await reopened.locator('.ticket-art img').first().evaluate((image) => image.decode().then(() => image.naturalWidth > 0)), true);
+    assert.equal(await reopened.getByText('10:00 AM to 3:00 PM ET', { exact: true }).count(), 6);
+    await reopened.emulateMedia({ media: 'print' });
+    assert.equal(await reopened.getByRole('button', { name: 'Print / Save as PDF' }).isVisible(), false);
+    assert.equal(await reopened.locator('article svg').first().isVisible(), true);
+    await reopened.emulateMedia({ media: 'screen' });
     assert.equal(await reopened.evaluate(async () => {
-      const cache = await caches.open('gkhn-ticket-app-v1');
+      const cache = await caches.open('gkhn-ticket-app-v2');
       return (await cache.keys()).some((request) => request.url.includes('#save=') || request.url.includes('confirmation'));
     }), false);
     const firstCode = await reopened.locator('article svg').first().getAttribute('aria-label');

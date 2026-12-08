@@ -1,12 +1,11 @@
 'use strict';
 const storageKey = 'gkhn-my-tickets-v1';
 const labels = {
-  vigil: ['Prayer Vigil', 'Friday, October 22, 2027'],
-  march: ['March and Rally', 'Saturday, October 23, 2027']
+  vigil: ['Prayer Vigil', 'Friday, October 22, 2027', '5:00 PM to 9:00 PM ET'],
+  march: ['March and Rally', 'Saturday, October 23, 2027', '10:00 AM to 3:00 PM ET']
 };
 const el = (id) => document.getElementById(id);
 const status = (message) => { el('status').textContent = message; };
-const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 
 function validCard(card) {
   if (!Array.isArray(card) || card.length !== 4) return false;
@@ -33,7 +32,6 @@ function qr(card) {
   svg.setAttribute('role', 'img');
   svg.setAttribute('aria-label', 'Ticket QR code for ' + card[0]);
   svg.setAttribute('shape-rendering', 'crispEdges');
-  svg.style.backgroundColor = 'white';
   const path = document.createElementNS(svg.namespaceURI, 'path');
   const runs = [];
   for (let row = 0; row < size; row++) {
@@ -47,21 +45,46 @@ function qr(card) {
   return svg;
 }
 
+function ticketText(tag, className, value) {
+  const item = document.createElement(tag);
+  item.className = className;
+  item.textContent = value;
+  return item;
+}
+
 function render(cards) {
   el('empty').hidden = cards.length > 0;
+  el('ticket-actions').hidden = cards.length === 0;
   el('export').disabled = cards.length === 0;
   el('passes').replaceChildren();
   for (const card of cards) {
     const [number, event] = card;
+    const [eventName, date, time] = labels[event];
     const item = document.createElement('article');
-    const heading = document.createElement('h2');
-    heading.textContent = labels[event][0];
-    const date = document.createElement('p');
-    date.textContent = labels[event][1];
-    const label = document.createElement('p');
-    label.className = 'ticket-number';
-    label.textContent = number;
+    item.className = 'ticket';
+    const cover = document.createElement('div');
+    cover.className = 'ticket-art';
+    const artwork = document.createElement('img');
+    artwork.src = '../assets/phoenix-tree.png';
+    artwork.alt = 'The Phoenix Tree with Toni Green’s gold signature';
+    cover.append(artwork);
+
+    const content = document.createElement('div');
+    content.className = 'ticket-body';
+    const crest = ticketText('p', 'ticket-crest', '◆ ◆ ◆');
+    crest.setAttribute('aria-hidden', 'true');
+    const details = document.createElement('div');
+    details.className = 'ticket-panel';
+    details.append(ticketText('h2', 'ticket-event', eventName),
+      ticketText('p', 'ticket-date', date), ticketText('p', 'ticket-time', time),
+      ticketText('p', 'ticket-gathering', 'October 21–24, 2027 · Washington, D.C.'));
+    const scan = document.createElement('div');
+    scan.className = 'ticket-scan';
+    scan.append(qr(card), ticketText('p', 'ticket-label', 'Ticket number'),
+      ticketText('p', 'ticket-number', number));
+
     const remove = document.createElement('button');
+    remove.className = 'ticket-remove';
     remove.textContent = 'Remove from this device';
     remove.setAttribute('aria-label', 'Remove ' + number + ' from this device');
     remove.addEventListener('click', () => {
@@ -72,10 +95,16 @@ function render(cards) {
         status(number + ' was removed from this device.');
       } catch { status('The ticket could not be removed.'); }
     });
-    item.append(heading, date, label, qr(card), remove);
+    content.append(crest, ticketText('p', 'ticket-title', 'God Knew Her Name'),
+      ticketText('p', 'ticket-subtitle', 'March on Washington'),
+      ticketText('p', 'ticket-ribbon', 'Free Ticket'), details,
+      ticketText('p', 'ticket-location', 'Proposed location: The National Mall, Washington, D.C.'), scan, remove);
+    item.append(cover, content);
     el('passes').append(item);
   }
 }
+
+el('print').addEventListener('click', () => window.print());
 
 function validateTransfer(cards) {
   if (!Array.isArray(cards) || !cards.length || cards.length > 100 || !cards.every(validCard)) {
@@ -135,16 +164,6 @@ el('export').addEventListener('click', () => {
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   } catch { status('A ticket file could not be exported.'); }
 });
-if (standalone) el('install').hidden = true;
-window.addEventListener('beforeinstallprompt', (event) => {
-  event.preventDefault();
-  const button = el('install-button');
-  button.hidden = false;
-  button.addEventListener('click', async () => {
-    await event.prompt();
-    button.hidden = true;
-  }, { once: true });
-});
 if ('serviceWorker' in navigator) {
   if (navigator.serviceWorker.controller?.scriptURL.endsWith('/my-tickets/worker.js')) {
     el('offline-state').textContent = 'This page is ready to open offline.';
@@ -157,5 +176,5 @@ if ('serviceWorker' in navigator) {
     }
     update();
     navigator.serviceWorker.addEventListener('controllerchange', update);
-  }).catch(() => { el('offline-state').textContent = 'Offline app setup could not be confirmed. Keep a downloaded or printed copy.'; });
+  }).catch(() => { el('offline-state').textContent = 'Offline access could not be confirmed. Keep a downloaded or printed copy.'; });
 }

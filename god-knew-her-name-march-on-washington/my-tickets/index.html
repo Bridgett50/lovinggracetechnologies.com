@@ -8,8 +8,6 @@
 <meta name="theme-color" content="#fbf7ef">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>My Tickets | God Knew Her Name March on Washington</title>
-<link rel="manifest" href="./manifest.webmanifest">
-<link rel="apple-touch-icon" href="../assets/icons/icon-192.png">
 <link rel="stylesheet" href="./tickets.css">
 <script src="./tickets.js" defer></script>
 </head>
@@ -24,15 +22,10 @@
   </div>
   <section id="passes" aria-label="Saved tickets"></section>
   <p id="empty">Open your free ticket confirmation and choose <strong>Save in My Tickets</strong>.</p>
-  <details id="install">
-    <summary>Add to your home screen</summary>
-    <p><strong>iPhone or iPad.</strong> In Safari, tap Share, then Add to Home Screen. Open My Tickets from the new icon while online. If your tickets are missing there, export them here in Safari and open that file using Import ticket file inside My Tickets.</p>
-    <p><strong>Android.</strong> In Chrome, open the menu and choose Add to Home screen or Install app.</p>
-    <button id="install-button" type="button" hidden>Install My Tickets</button>
-  </details>
+  <p id="ticket-actions" hidden><button id="print" type="button">Print / Save as PDF</button></p>
   <details id="transfer">
     <summary>Import or export tickets</summary>
-    <p>Use a ticket file to move saved tickets between your browser and the home-screen app. Keep the file private.</p>
+    <p>Use a ticket file to move saved tickets between browsers or devices. Keep the file private.</p>
     <label for="import">Import ticket file</label>
     <input id="import" type="file" accept=".gkhn,application/json">
     <p><button type="button" id="export" disabled>Export saved tickets</button></p>

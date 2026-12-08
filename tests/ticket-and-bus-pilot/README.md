@@ -34,17 +34,15 @@ and Android, prove the ticket recipient can save it when mail fails, and confirm
 the authorization, storage and reconciliation design for real bus manifests.
 Registration without collecting email is outside this build. The app and shared bus workflow are described below.
 
-## Phone app and shared bus roster
+## Website tickets and shared bus roster
 
-The separate `my-tickets/` scope has its own install manifest and service
-worker. The opt-in Apps Script confirmation links directly to it. The transfer
+The March website’s `my-tickets/` page displays the original ticket design with a browser-based offline cache. The Attend page and opt-in Apps Script confirmation link directly to it. The transfer
 fragment carries the original QR bitmap, event and ticket number. It carries
 no name or contact fields, and is cleared from the address before saving.
 The offline shell is cached. The ticket itself lives in device storage and its
 QR opens the existing live claim record when scanned with connectivity. Offline
 phone display alone does not verify admission. The existing download and print
-options remain available. Export and import let attendees transfer tickets if
-their browser and installed app use different storage.
+options remain available. Export and import let attendees transfer tickets between browsers or devices.
 
 For a staging Apps Script copy, add the bus server and HTML file and set
 `GKHN_BUS_CAPTAIN_ENABLED=true` plus a separate private random
@@ -73,7 +71,7 @@ before using real names.
 - **Scope.** No vendor, per-ticket charge, or new paid service was introduced.
   Existing hosting and Apps Script capacity still apply. No production
   data or deployments were used for these tests.
-- **Release verdict HOLD.** A deployed iPhone and Android installation and
+- **Release verdict HOLD.** A deployed iPhone and Android browser and
   scan rehearsal, production-size capacity evidence, and the independent
   evidence and challenge receipts required by the internal pilot remain open.
   The producer's review is unsigned and supplies no release certification.

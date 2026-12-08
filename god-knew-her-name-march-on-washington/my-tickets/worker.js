@@ -1,7 +1,6 @@
 'use strict';
-const CACHE = 'gkhn-ticket-app-v1';
-const ASSETS = ['./', './tickets.css', './tickets.js', './manifest.webmanifest',
-  '../assets/icons/icon-192.png', '../assets/icons/icon-512.png', '../assets/icons/icon-maskable-512.png'];
+const CACHE = 'gkhn-ticket-app-v2';
+const ASSETS = ['./', './tickets.css', './tickets.js', '../assets/icons/icon-192.png', '../assets/phoenix-tree.png'];
 const allowed = new Set(ASSETS.map((asset) => new URL(asset, self.registration.scope).href));
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll([...allowed])).then(() => self.skipWaiting()));
