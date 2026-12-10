@@ -82,7 +82,7 @@
 /* v63: flyer downloads moved to the Media page only. */
 /* v70: worldwide language availability dropdown. */
 /* v71: account for wrapped headers at intermediate viewport heights. */
-var CACHE = "gkn-march-v71";
+var CACHE = "gkn-march-v72";
 var CORE = [
   "./",
   "./index.html",
