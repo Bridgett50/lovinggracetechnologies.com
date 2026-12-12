@@ -1,66 +1,69 @@
 :root {
-  /* Primary */
-  --gkn-background: #FCFBF8;
-
-  /* Secondary */
-  --gkn-petal-veil: #EDEDF0;
-  --gkn-quiet-sable: #A7A7B3;
-
-  /* Metallic accents */
-  --gkn-gold: #B9B9C4;
-  --gkn-gold-light: #E3E1E8;
-  --gkn-gold-dark: #5E0D18;
-  --gkn-gold-primary: #7A1220;
-  --gkn-gold-accent: #A31631;
-  --gkn-cream-band: #FBF7EF;
-
-  /* Neutrals */
-  --gkn-white: #FFFFFF;
-  --gkn-border: #D8D8E0;
-  --gkn-muted: #5B5760;
-  --gkn-ink: #2B2729;
+  /* GovMilSpace style system tokens (redesign, Dec 12, 2026).
+     Master Brand Identity Brief v2 governs: bright, luminous grounds;
+     Heritage Burgundy confined to the two accent bands; Royal Gold
+     bounded to titles, buttons and the named small accents. */
+  --ivory: #FAF6EB;          /* Luminous Ivory */
+  --daylight: #FFFDF8;       /* Daylight White */
+  --platinum: #E6E4DF;       /* Pearl Platinum */
+  --burgundy: #6D1939;       /* Heritage Burgundy */
+  --emerald: #075B45;        /* Emerald */
+  --gold: #B58B38;           /* Royal Gold */
+  --ink: #1E1216;            /* near-black */
+  --porcelain: #FFFFFF;      /* porcelain */
 
   /* Typography */
-  --gkn-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --gkn-heading: "DM Sans", system-ui, sans-serif;
-  --gkn-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --gkn-label: "DM Sans", system-ui, sans-serif;
+  --font-display: "DM Sans", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-accent: "Cormorant Garamond", Georgia, "Times New Roman", serif;
 
-  /* Spacing */
+  /* Layout */
+  --content-width: 1200px;
+  --reading-width: 720px;
+  --radius-card: 14px;
+  --space-section: clamp(64px, 8vw, 100px);
+
+  /* Legacy aliases: earlier variable names re-pointed at the ruled
+     palette so pages not yet rebuilt keep working in the new system.
+     No brown anywhere; the former bronze/brown roles resolve to
+     Heritage Burgundy or near-black ink. */
+  --gkn-background: var(--ivory);
+  --gkn-petal-veil: var(--platinum);
+  --gkn-quiet-sable: #6E625F;
+  --gkn-gold: var(--gold);
+  --gkn-gold-light: var(--platinum);
+  --gkn-gold-dark: var(--burgundy);
+  --gkn-gold-primary: var(--burgundy);
+  --gkn-gold-accent: #57142E;
+  --gkn-cream-band: var(--daylight);
+  --gkn-white: var(--porcelain);
+  --gkn-border: #CFC9BC;
+  --gkn-muted: #5B5049;
+  --gkn-ink: var(--ink);
+  --gkn-display: var(--font-display);
+  --gkn-heading: var(--font-display);
+  --gkn-body: var(--font-body);
+  --gkn-label: var(--font-display);
   --gkn-space-xs: 4px;
   --gkn-space-sm: 8px;
   --gkn-space-md: 16px;
   --gkn-space-lg: 24px;
   --gkn-space-xl: 32px;
   --gkn-space-section: 96px;
-
-  /* Layout */
-  --gkn-content-width: 1280px;
+  --gkn-content-width: 1200px;
   --gkn-reading-width: 720px;
-  --gkn-radius-button: 4px;
-  --gkn-radius-card: 8px;
-
-  /* Decorative finish */
-  --gkn-metal-gradient: linear-gradient(
-    135deg,
-    #8E8E9C 0%,
-    #EDEDF2 30%,
-    #B9B9C4 55%,
-    #EDEDF2 75%,
-    #B9B9C4 100%
-  );
-
-  /* Phoenix Tree cinematic palette (visual elevation, Nov 27, 2026;
-     roles per the ChatGPT design specification, section 2 and 9) */
-  --gkn-cinematic-black: #1E1216;
-  --gkn-cinematic-bronze: #2A0A10;
-  --gkn-ground-amber: #4A0E18;
-  --gkn-foliage-light: #EFE9EC;
-  --gkn-illuminated-gold: #C4707E;
-  --gkn-cornerstone-gold: #9E1B30;
-  --gkn-branch-gold: #7A1220;
-  --gkn-ember-gold: #5E0D18;
-  --gkn-wing-bronze: #7A1220;
+  --gkn-radius-button: 999px;
+  --gkn-radius-card: 14px;
+  --gkn-metal-gradient: linear-gradient(135deg, #8E8E9C 0%, #EDEDF2 30%, #B9B9C4 55%, #EDEDF2 75%, #B9B9C4 100%);
+  --gkn-cinematic-black: var(--ink);
+  --gkn-cinematic-bronze: var(--burgundy);
+  --gkn-ground-amber: var(--burgundy);
+  --gkn-foliage-light: var(--ivory);
+  --gkn-illuminated-gold: var(--gold);
+  --gkn-cornerstone-gold: var(--gold);
+  --gkn-branch-gold: var(--gold);
+  --gkn-ember-gold: var(--burgundy);
+  --gkn-wing-bronze: var(--burgundy);
   --gkn-section-space: clamp(56px, 8vw, 112px);
-  --gkn-hero-ground: radial-gradient(ellipse at 50% 35%, #FFFFFF 0%, #FAFAF8 48%, #EDEDF0 100%);
+  --gkn-hero-ground: var(--ivory);
 }
