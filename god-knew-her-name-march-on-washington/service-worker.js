@@ -82,7 +82,7 @@
 /* v63: flyer downloads moved to the Media page only. */
 /* v70: worldwide language availability dropdown. */
 /* v71: account for wrapped headers at intermediate viewport heights. */
-var CACHE = "gkn-march-v73";
+var CACHE = "gkn-march-v74";
 var CORE = [
   "./",
   "./index.html",
@@ -90,7 +90,7 @@ var CORE = [
   "./manifest.webmanifest",
   "./styles/brand-tokens.css",
   "./styles/march.css",
-  "./styles/march.css?v=61",
+  "./styles/march.css?v=62",
   "./assets/world-languages/availability.css",
   "./assets/world-languages/availability.js",
   "./assets/fonts/cormorant-garamond-latin.woff2",

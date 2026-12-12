@@ -773,8 +773,17 @@ main .page > .wrap > :is(p, li) { overflow-wrap: anywhere; }
   }
   .site-nav .nav-menu a { min-height: 44px; padding: 10px 6px; }
   .hero { padding: 36px 0 48px; }
-  .hero h1 { font-size: 40px; }
-  h2 { font-size: 32px; }
+  /* Mobile type scale (Gate 1 audit + Gate 2 review, Dec 12, 2026):
+     sizes assigned by component function, not heading level alone.
+     Desktop clamp() values above are untouched; the protected
+     .page-head h1.script-name rule outranks the h1 line below and
+     keeps its 46px floor. */
+  .hero h1 { font-size: 30px; }
+  h1 { font-size: 28px; }
+  h2 { font-size: 24px; }
+  .story-chapter > h2 { font-size: 24px; }
+  .form-heading { font-size: 24px; }
+  .event-card h2 { font-size: 21px; }
   section.page { padding: 40px 0 48px; }
   section.block { padding: 48px 0; }
   .band { padding: 56px 0; }
@@ -786,6 +795,27 @@ main .page > .wrap > :is(p, li) { overflow-wrap: anywhere; }
   .stat-grid { grid-template-columns: repeat(2, 1fr); gap: 24px 16px; }
   .weekend-at-a-glance { grid-template-columns: minmax(0, 1fr); }
   .guide-layout button, .registration-panel button { width: 100%; }
+}
+/* Header fit band: the desktop header row (brand + CTA) needs ~680px.
+   Between the 641px desktop debut and 679px the CTA overflows the right
+   edge by up to ~35px (measured Dec 12, 2026). Extend the phone treatment
+   for the CTA across that band only; the hero BTN 1 and Register links
+   carry the same action there. */
+@media (min-width: 641px) and (max-width: 679px) {
+  .header-cta { display: none; }
+}
+/* Enlarged-text wordmark fit (Gate 2 Finding 23, Dec 12, 2026): the
+   wordmark lines are nowrap by design, and at 200% text enlargement the
+   first line's "Her Name" span ran to 516px in a 390px viewport — past
+   the screen edge and across the Menu button. In the 375-640px band the
+   lines measure zero protrusion at standard sizes, so allowing wrap
+   there is inert until a visitor's enlarged text makes a line not fit,
+   when it wraps inside the brand instead of running off screen. Below
+   375px the standard lines already protrude a few px inside the
+   viewport (16px at 320px, measured) and wrapping there would change
+   the standard rendering, so that band is left exactly as designed. */
+@media (min-width: 375px) and (max-width: 640px) {
+  .wm-1, .wm-2, .wm-3 { white-space: normal; }
 }
 @media print {
   .site-header, .site-footer, .print-control, .skip, .visitor-jumps { display: none !important; }
