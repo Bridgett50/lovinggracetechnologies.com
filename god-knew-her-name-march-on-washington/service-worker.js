@@ -82,7 +82,13 @@
 /* v63: flyer downloads moved to the Media page only. */
 /* v70: worldwide language availability dropdown. */
 /* v71: account for wrapped headers at intermediate viewport heights. */
-var CACHE = "gkn-march-v74";
+/* v75 (Dec 12, 2026): corrective package from the full-site Gate 1 +
+   quantum review (founder Go Dec 12, 2026): master message verbatim on
+   Resources, Guide and the kit PDFs; permit wording out of the homepage
+   structured data; ruled leadership footer completed on all pages;
+   em dashes removed from copy; Get Involved, Guide and the worldwide
+   pages added to the sitemap and to this CORE precache list. */
+var CACHE = "gkn-march-v75";
 var CORE = [
   "./",
   "./index.html",
@@ -133,7 +139,13 @@ var CORE = [
   "./attendee-handbook/",
   "./travel-checklist/",
   "./my-journey/",
-  "./event-information/"
+  "./event-information/",
+  "./get-involved/",
+  "./guide/",
+  "./worldwide/",
+  "./worldwide/es/",
+  "./worldwide/fr/",
+  "./worldwide/pt/"
 ];
 
 self.addEventListener("install", function (event) {
