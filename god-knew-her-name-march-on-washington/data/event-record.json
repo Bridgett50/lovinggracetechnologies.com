@@ -76,13 +76,6 @@
       "venue": null,
       "status": "details_to_be_announced",
       "source": "organizer_directed"
-    },
-    {
-      "id": "attendees-travel-home",
-      "name": "Attendees Travel Home",
-      "date": "2027-10-24",
-      "status": "scheduled",
-      "source": "organizer_directed"
     }
   ],
   "donations": {
