@@ -78,10 +78,6 @@
       "source": "organizer_directed"
     }
   ],
-  "donations": {
-    "provider": "Square",
-    "payment_url": "https://square.link/u/TxBquuwm"
-  },
   "confirmed_sponsors": [],
   "approved_site_plan_url": null,
   "approved_meeting_points": [],
