@@ -842,3 +842,16 @@ main .page > .wrap > :is(p, li) { overflow-wrap: anywhere; }
 .band-burgundy a.btn3 { color: var(--porcelain); }
 .site-footer a.btn3 { color: var(--burgundy); }
 .site-footer a.btn3:hover { color: var(--porcelain); }
+
+/* Dignity map build (Dec 28, 2026) */
+.scroll-divider{height:8px;background:linear-gradient(90deg,#6D1939,#B58B38 30%,#075B45 55%,#B58B38 80%,#6D1939);}
+.header-song{margin-left:.5rem;}
+.site-footer .footer-cols{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;text-align:left;margin:1.25rem auto;max-width:920px;}
+.site-footer .footer-cols h3{font-size:.95rem;margin:.2rem 0 .5rem;}
+.site-footer .footer-cols ul{list-style:none;margin:0;padding:0;}
+.site-footer .footer-cols li{margin:.3rem 0;}
+@media (max-width:640px){.site-footer .footer-cols{grid-template-columns:repeat(2,1fr);}}
+.card-grid.single{grid-template-columns:minmax(0,560px);justify-content:center;}
+.path-step{margin:0 auto 2.2rem;max-width:820px;text-align:left;}
+.scope-note{max-width:820px;margin:1rem auto;text-align:center;}
+.flyer-line{margin:.45rem 0;}

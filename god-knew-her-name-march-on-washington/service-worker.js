@@ -88,7 +88,9 @@
    structured data; ruled leadership footer completed on all pages;
    em dashes removed from copy; Get Involved, Guide and the worldwide
    pages added to the sitemap and to this CORE precache list. */
-var CACHE = "gkn-march-v76";
+/* v77 (Dec 28, 2026): dignity map build — 7-door navigation, Donate retired,
+   gathering and Plan Your Visit pages merged, permit-status lines removed. */
+var CACHE = "gkn-march-v77";
 var CORE = [
   "./",
   "./index.html",
@@ -96,7 +98,7 @@ var CORE = [
   "./manifest.webmanifest",
   "./styles/brand-tokens.css",
   "./styles/march.css",
-  "./styles/march.css?v=62",
+  "./styles/march.css?v=63",
   "./assets/world-languages/availability.css",
   "./assets/world-languages/availability.js",
   "./assets/fonts/cormorant-garamond-latin.woff2",
@@ -112,8 +114,6 @@ var CORE = [
   "./special-events/",
   "./attend/",
   "./one-human-family/",
-  "./host-a-gathering/",
-  "./find-a-gathering/",
   "./churches/",
   "./organizations/",
   "./states/",
@@ -121,7 +121,6 @@ var CORE = [
   "./hotels/",
   "./volunteer/",
   "./marshals/",
-  "./donate/",
   "./sponsors/",
   "./media/",
   "./media-kit/",
@@ -133,15 +132,9 @@ var CORE = [
   "./merchandise/",
   "./stories/",
   "./resources/",
-  "./watch/",
-  "./prepare/",
   "./attendee-center/",
-  "./attendee-handbook/",
-  "./travel-checklist/",
-  "./my-journey/",
   "./event-information/",
   "./get-involved/",
-  "./guide/",
   "./worldwide/",
   "./worldwide/es/",
   "./worldwide/fr/",
