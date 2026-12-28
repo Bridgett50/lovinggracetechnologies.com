@@ -88,6 +88,8 @@
    structured data; ruled leadership footer completed on all pages;
    em dashes removed from copy; Get Involved, Guide and the worldwide
    pages added to the sitemap and to this CORE precache list. */
+/* v76 (Dec 25, 2026): Sunday, October 24, 2027 is the Prayer Brunch,
+   not Attendees Travel Home (founder ruling; Gate 2 PASS; PR #20). */
 /* v77 (Dec 28, 2026): dignity map build — 7-door navigation, Donate retired,
    gathering and Plan Your Visit pages merged, permit-status lines removed. */
 var CACHE = "gkn-march-v77";
