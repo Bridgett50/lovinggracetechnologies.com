@@ -1,0 +1,6 @@
+Washington image: Carol M. Highsmith, Reflecting Pool on the National Mall, October 15, 2006. Library of Congress, Carol M. Highsmith Archive. No known copyright restrictions; photographer stipulated public-domain use.
+https://www.loc.gov/pictures/collection/highsm/item/2010630248/
+https://commons.wikimedia.org/wiki/File:Reflecting_Pool_on_the_National_Mall_with_the_Washington_Monument_reflected,_Washington,_D.C.,_by_Carol_M._Highsmith.jpg
+This location image does not depict the March or its participants; it is not evidence of venue confirmation or endorsement.
+Fonts: Quicksand, Manrope and Montserrat from https://github.com/google/fonts (OFL license files in assets/fonts). Quicksand is the original variable TTF; Manrope and Montserrat are Latin and Latin-extended subsets converted to WOFF. Inter uses the existing March self-hosted font. Brand palette and type family choices match the parent site's assets/style.css.
+Original supplied Phoenix Tree artwork and original icon derivatives restored unchanged on December 29, 2026, per founder direction. No newly generated emblem included.

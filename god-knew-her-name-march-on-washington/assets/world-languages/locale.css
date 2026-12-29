@@ -1,0 +1,56 @@
+@import url("locale-fonts.css");
+/* Localization only: retain the accepted palette, original art and typography. */
+.gkhn-languages-panel{min-width:min(19rem,calc(100vw - 2rem));max-width:calc(100vw - 2rem)}
+.gkhn-language-apply{display:block;min-height:44px;border:1px solid #B99973;background:#FFF8E8;border-radius:999px;padding:.55rem 1rem;color:#493F3D;font:inherit;font-weight:600;cursor:pointer;max-width:100%;white-space:normal}
+.gkhn-translation-notice{font-size:.86rem;line-height:1.5;color:#5c5250}
+html[dir=rtl] .site-header .brand,html[dir=rtl] .wordmark{direction:ltr;text-align:left}
+html[dir=rtl] .nav-menu{left:auto;right:0}
+html[dir=rtl] input[type=email],html[dir=rtl] input[type=tel],html[dir=rtl] input[type=url],html[dir=rtl] input[type=number]{direction:ltr;text-align:left}
+html:not([lang=en]) .nav-trigger,html:not([lang=en]) .nav-item>a,html:not([lang=en]) .header-cta,html:not([lang=en]) .header-song{white-space:normal;overflow-wrap:anywhere}
+html:not([lang=en]) h1,html:not([lang=en]) h2,html:not([lang=en]) h3,html:not([lang=en]) .btn1,html:not([lang=en]) .btn3{overflow-wrap:anywhere}
+html[dir=rtl] .gkhn-languages-panel{inset-inline-start:auto;inset-inline-end:0}
+html[lang=ar],html[lang=fa],html[lang=ur],html[lang=he]{font-family:"Noto Sans Arabic","Arial",system-ui,sans-serif}
+@media(max-width:640px){.gkhn-languages-panel,html[dir=rtl] .gkhn-languages-panel{position:fixed;inset-inline-start:.65rem;inset-inline-end:.65rem;top:var(--gkhn-header-height,4.5rem);width:auto;max-height:calc(100dvh - var(--gkhn-header-height,4.5rem) - 1rem);min-width:0}html:not([lang=en]) .site-header .header-in{min-width:0}html:not([lang=en]) .header-cta,html:not([lang=en]) .header-song{font-size:.81rem;max-width:8rem}}
+/* Offscreen left-positioned skip links create a 10,000px scroll canvas in RTL. */
+html[dir=rtl] .skip{left:auto;right:.5rem;top:.5rem;transform:translateY(-150%)}
+html[dir=rtl] .skip:focus{left:auto;right:.5rem;transform:translateY(0)}
+
+
+
+/* Localized text length varies; permit wrapping without hiding content. */
+html:not([lang=en]) body{overflow-wrap:anywhere;word-break:normal}
+html:not([lang=en]) :is(main,section,article,header,footer,nav,div,form,fieldset,li){min-inline-size:0}
+html:not([lang=en]) :is(button,.btn,.btn1,.btn3,.header-cta,.header-song){max-inline-size:100%;white-space:normal;overflow-wrap:anywhere;min-inline-size:0}
+
+
+
+/* V7 licensed glyph fallback */
+html:not([lang=en]){--gkhn-script-fallback:"GKHN Locale Common","GKHN Locale CJK SC",system-ui,sans-serif;--font-display:"Quicksand",var(--gkhn-script-fallback);--font-sub:"Manrope",var(--gkhn-script-fallback);--font-label:"Montserrat",var(--gkhn-script-fallback);--font-body:"Inter",var(--gkhn-script-fallback);--font-accent:"Cormorant Garamond",var(--gkhn-script-fallback)}
+html[data-locale-code=ja]{--gkhn-script-fallback:"GKHN Locale Common","GKHN Locale CJK JP",system-ui,sans-serif}
+html[data-locale-code=ko]{--gkhn-script-fallback:"GKHN Locale Common","GKHN Locale CJK KR",system-ui,sans-serif}
+.gkhn-languages select,.gkhn-languages option{font-family:"Inter","GKHN Locale Common","GKHN Locale CJK SC",system-ui,sans-serif}
+
+/* Browser-based translation assistance. No custom machine-translation runtime. */
+.gkhn-languages-panel{inset-inline-start:auto;inset-inline-end:0;width:min(23rem,calc(100vw - 2rem));padding:1rem;line-height:1.45}
+.gkhn-language-heading{font-size:1.04rem;color:#493F3D}
+.gkhn-browser-steps{margin:.35rem 0 .8rem;padding-inline-start:1.3rem;font-size:.92rem}
+.gkhn-browser-steps li{margin:0 0 .45rem}
+.gkhn-languages-panel .gkhn-translation-notice{font-size:.84rem}
+.gkhn-app-note{border-top:1px solid #D9CCBD;padding-top:.65rem}
+html.translated-ltr body,html.translated-rtl body{overflow-wrap:anywhere}
+html.translated-ltr :is(button,.btn,.btn1,.btn3,.nav-trigger),html.translated-rtl :is(button,.btn,.btn1,.btn3,.nav-trigger){white-space:normal;min-inline-size:0;overflow-wrap:anywhere}
+@media(max-width:640px){.gkhn-languages-panel{inset:var(--gkhn-header-height,116px) .65rem auto;width:auto;max-height:calc(100dvh - var(--gkhn-header-height,116px) - 1rem);padding:.85rem}}
+
+.gkhn-languages:not(.gkhn-languages-enhanced) .gkhn-language-close{display:none}
+
+/* Footer language help: understated utility, not a primary navigation call to action. */
+footer .footer-language-utility{margin-block-start:4px;max-width:720px}
+footer details.gkhn-languages{position:static;width:auto;max-width:none;margin:0;padding:0;color:#493F3D}
+footer details.gkhn-languages summary{display:inline-flex;align-items:center;min-height:44px;padding:6px 0;background:transparent;box-shadow:none;border:0;border-radius:0;font:600 13px/1.4 var(--font-body);color:#614B3B;text-decoration:underline;text-underline-offset:4px;gap:4px}
+footer details.gkhn-languages summary::after{content:"+";font-size:15px;margin-inline-start:3px;text-decoration:none}
+footer details.gkhn-languages[open] summary::after{content:"−"}
+footer .gkhn-languages-panel,footer .gkhn-languages-enhanced .gkhn-languages-panel{position:static!important;inset:auto!important;width:100%;max-width:680px;max-height:none!important;overflow:visible;margin:2px 0 12px;padding:18px 20px;border:1px solid #DEC9B4;border-radius:8px;background:#FFFDF9;box-shadow:none}
+footer .gkhn-language-close{float:none;display:block;color:#493F3D;min-height:44px;margin:0 0 12px auto;padding:7px 15px;border:1px solid #C9AE93;border-radius:6px;background:#FFFDF9}
+footer .gkhn-languages-panel p,footer .gkhn-languages-panel li{color:#493F3D}
+footer .gkhn-language-close:focus-visible,footer .gkhn-languages summary:focus-visible{outline:3px solid #8B6555;outline-offset:3px}
+footer .gkhn-languages:not(.gkhn-languages-enhanced) .gkhn-language-close{display:none}

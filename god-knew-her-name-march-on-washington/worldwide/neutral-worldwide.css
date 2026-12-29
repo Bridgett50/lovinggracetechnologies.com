@@ -1,0 +1,52 @@
+:root{--wine:#2F3746;--green:#76594B;--ink:#2F3746;--line:#D8D9DE;--cream:#FBFBF8;background:#FBFBF8;color:#2F3746;font:16px/1.65 Inter,system-ui,sans-serif}
+header{background:#FBFBF8;border-bottom:1px solid #CEB184}
+header .brand,h1,h2{color:#2F3746}
+header .brand{font-weight:650}
+nav a{color:#485163;text-transform:none;font:650 14px/1.3 var(--font-sub);padding:8px 12px;min-height:44px}
+nav a[aria-current]{color:#2F3746;background:#ECE9E1}
+.world-intro{background:linear-gradient(120deg,#FBFBF8,#F0EFED,#D8D9DE);color:#2F3746;border:1px solid #D8D9DE;border-bottom:2px solid #CEB184;border-radius:10px;padding:clamp(30px,6vw,65px)}
+.world-intro h1{color:#2F3746;font-weight:650;max-width:21ch}
+.world-eyebrow{color:#485163;font-weight:650}
+.world-cause{color:#485163;font-weight:650}
+.world-intro .lead{color:#485163}
+.panels section{background:white;border:1px solid #D8D9DE;border-top:2px solid #CEB184;border-radius:9px;box-shadow:0 12px 32px #2F374612}
+.panels .action{background:#76594B;color:#FBFBF8;border:1px solid #76594B;font:650 14px/1.4 var(--font-sub);text-transform:none;min-height:46px;border-radius:7px;letter-spacing:0}
+.panels .action:hover{background:#493F3D}
+a{color:#485163}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #76594B;outline-offset:4px}
+footer{border-top:2px solid #CEB184;color:#485163}
+@media(max-width:640px){header .wrap{padding-block:12px}.brand{font-size:18px}.world-intro{padding:26px 18px}.world-intro h1{font-size:35px}.world-intro .lead{font-size:16px}.panels section{padding:20px 17px}}
+@media(display-mode:standalone){header{padding-top:env(safe-area-inset-top)}footer{padding-bottom:calc(16px + env(safe-area-inset-bottom))}}
+
+/* Luminous edition */
+@font-face{font-family:"Cormorant Garamond";src:url(../assets/fonts/cormorant-garamond-latin.woff2) format("woff2");font-style:normal;font-weight:300 700;font-display:swap}
+:root{--wine:#76594B;--green:#76594B;--ink:#342C29;--cream:#FFFDF9;--line:#E5D9CD;background:#FFFDF9;color:#342C29}
+body,header{background:#FFFDF9;color:#342C29}
+header .brand,h1,h2{color:#342C29}
+.world-intro{background:linear-gradient(130deg,#FFFDF9,#F7EDE1 65%,#F0E3D5);color:#342C29;border-color:#E2CEB9}
+.world-intro h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;letter-spacing:-.02em;color:#342C29}
+.world-intro .lead,.world-eyebrow,.world-cause,nav a,a,footer{color:#61544D}
+nav a[aria-current]{background:#F5EBDD;color:#342C29}
+.panels section{background:#FFFDFC;border-color:#E4D9CC;border-top:2px solid #D0AC88}
+.panels .action{background:linear-gradient(135deg,#FDF5E6,#E8C79F);color:#342C29;border:1px solid #B99973}
+.panels .action:hover{background:#F8DEBD;color:#342C29}
+a:focus-visible,button:focus-visible,input:focus-visible{outline-color:#8B6555}
+
+/* Luminous Luxe: international pages share the same light metallic styling. */
+header{background:linear-gradient(108deg,#FFFFFE,#FCF8F3);border-bottom:2px solid #D8B995}
+header .brand{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(26px,3vw,36px);font-weight:650;color:#49372D}
+.world-intro{background:radial-gradient(ellipse at 85% 20%,#FFFDF9,transparent 58%),linear-gradient(120deg,#FFFEFC,#F7E9DA);border:1px solid #D8B995;box-shadow:0 14px 42px rgba(133,94,54,.075);border-radius:15px}
+.world-intro h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:650;color:#49372D}
+.world-intro h1{font-size:clamp(45px,5vw,70px);letter-spacing:-.028em}
+.world-intro .lead,.world-eyebrow,.world-cause{color:#5B4D42}
+.panels section{background:linear-gradient(155deg,#FFFFFF,#FFFDF9 64%,#FCF7F0);border:1px solid #E3CEB6;border-top:2px solid #CBAD8A;border-radius:15px;box-shadow:0 14px 42px rgba(133,94,54,.075)}
+.panels .action{background:linear-gradient(118deg,#FEF8EB,#F1DCC2 40%,#E6C29C 80%,#F5E2C9);border:1px solid #B68B62;color:#49372D;border-radius:8px}
+footer{background:linear-gradient(110deg,#FFFCF7,#F6E9DA);border-color:#CBA37B;color:#5B4D42}
+@media(max-width:640px){.world-intro h1{font-size:clamp(40px,10.5vw,50px)}header .brand{font-size:24px}}
+
+/* Warm editorial consistency with the March's shared website. */
+header{background:#FFFDF9;border-bottom:1px solid #D8B999}
+header .brand{color:#49372D}
+.world-intro{background:radial-gradient(ellipse at 85% 11%,#FFFDF9,transparent 55%),linear-gradient(125deg,#FFFDF9,#F7ECE1 72%,#F5E5D7);border-color:#E4D3C2;box-shadow:none;border-radius:10px}
+.panels section{border:1px solid #E2D2C2;border-radius:10px;box-shadow:0 9px 26px rgba(111,80,48,.055)}
+.panels .action{background:linear-gradient(118deg,#FEF8EB,#F1DCC2 36%,#E6C29C 74%,#F5E2C9);color:#49372D;border-color:#B68B62}
+footer{border-top:1px solid #D8B999;color:#5B493E}

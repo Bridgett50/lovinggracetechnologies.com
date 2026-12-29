@@ -1,0 +1,216 @@
+/* Private visual direction: based on the actual Loving Grace approved palette and font stack.
+   Only homepage styling; original assets and copy stay intact. */
+@font-face{font-family:Quicksand;src:url('../assets/fonts/quicksand.ttf') format('truetype');font-weight:300 700;font-display:swap}
+@font-face{font-family:Manrope;src:url('../assets/fonts/manrope-latin.woff') format('woff');font-weight:200 800;font-display:swap}
+@font-face{font-family:Montserrat;src:url('../assets/fonts/montserrat-latin.woff') format('woff');font-weight:100 900;font-display:swap}
+:root{
+ --lgt-pearl:#FBFBF8;--lgt-silver1:#E4E3E7;--lgt-silver2:#D8D9DE;--lgt-silver3:#BABDC7;
+ --lgt-platinum:#CDCED6;--lgt-slate:#485163;--lgt-ink:#2F3746;--lgt-bronze:#977956;
+ --lgt-gold1:#F2E1BA;--lgt-gold2:#E1C99D;--lgt-gold3:#CEB184;--lgt-gold4:#B6986F;
+ --lgt-gold-gradient:linear-gradient(135deg,#F2E1BA 0%,#E1C99D 42%,#CEB184 100%);
+ --lgt-head:'Quicksand',system-ui,sans-serif;--lgt-sub:'Manrope',system-ui,sans-serif;--lgt-label:'Montserrat',system-ui,sans-serif;
+}
+body{background:var(--lgt-pearl);color:var(--lgt-ink)}
+.site-header,.site-header .header-in{background:linear-gradient(180deg,#FBFBF8,#E4E3E7);color:var(--lgt-ink)}
+.site-header .wm-1,.site-header .wm-em{color:var(--lgt-ink);font-family:var(--lgt-head);font-weight:650}
+.site-header .wm-2{color:var(--lgt-slate);font-family:var(--lgt-label)}
+.site-nav{background:#F5F4F5;border-color:#D8D9DE}
+.site-nav a,.site-nav .nav-trigger{color:var(--lgt-ink);font-family:var(--lgt-label);font-weight:500;letter-spacing:.045em}
+.site-nav a:hover,.site-nav .nav-trigger:hover{background:#E1C99D70;color:var(--lgt-ink)}
+.scroll-divider{height:2px;background:linear-gradient(90deg,#E4E3E7,#CEB184 22%,#F2E1BA 50%,#CEB184 78%,#E4E3E7)}
+.site-header .header-cta,.btn1,.btn2,.btn.gold,.btn.primary,.band-burgundy a.btn1,.band-burgundy a.btn2,.site-footer a.btn1,.site-footer a.btn2{
+ background:var(--lgt-gold-gradient);color:var(--lgt-ink);border:1px solid #B6986F;
+ border-radius:999px;box-shadow:0 6px 18px rgba(151,121,86,.22),inset 0 1px #FBFBF8;
+ font-family:var(--lgt-label);font-weight:600;letter-spacing:.035em
+}
+.site-header .header-cta:hover,.btn1:hover,.btn2:hover{background:#F2E1BA;color:var(--lgt-ink)}
+.btn3,.site-header .header-song,.march-hero .btn3{background:#FBFBF8A0;border:1px solid #9298A7;color:var(--lgt-ink);border-radius:999px;font-family:var(--lgt-label);font-weight:600;letter-spacing:.02em}
+.btn3:hover,.march-hero .btn3:hover{background:#FBFBF8;color:var(--lgt-ink)}
+.march-hero.warm-editorial-hero{
+ background:#E4E3E7;isolation:isolate;position:relative;overflow:hidden;border-bottom:1px solid #CEB184
+}
+.march-hero.warm-editorial-hero::before{
+ inset:0;width:auto;height:auto;transform:none;border:0;border-radius:0;box-shadow:none;
+ background:linear-gradient(90deg,#FBFBF8 0%,#FBFBF8FA 24%,#F0EFF2ED 42%,#E4E3E7B5 62%,#CDCED65C 100%),url('../assets/lgt-pattern-tile.jpg') right center/cover no-repeat;
+}
+.march-hero.warm-editorial-hero::after{
+ inset:18px;width:auto;height:auto;border:1px solid #CEB184A6;border-radius:0;transform:none;box-shadow:inset 0 0 0 3px #FBFBF84A
+}
+.march-hero.warm-editorial-hero .hero-layout{position:relative;min-height:650px;max-width:1260px;justify-content:flex-start;align-items:center;padding:64px 56px}
+.march-hero.warm-editorial-hero .hero-copy{max-width:650px;text-align:left;margin:0;position:relative}
+.march-hero.warm-editorial-hero .hero-copy::before{content:"";position:absolute;left:-20px;top:4px;bottom:10px;background:linear-gradient(180deg,transparent,#CEB184 14%,#E1C99D 80%,transparent);width:2px}
+.march-hero.warm-editorial-hero .hero-copy .eyebrow{font-family:var(--lgt-label);font-size:11px;letter-spacing:.13em;color:var(--lgt-slate);margin-bottom:20px}
+.march-hero.warm-editorial-hero h1,.march-hero.warm-editorial-hero h1 span{font-family:var(--lgt-head);font-weight:650;font-size:clamp(56px,6.25vw,92px);color:var(--lgt-ink);line-height:.98;letter-spacing:-.045em;margin-bottom:0;text-wrap:initial}
+.march-hero.warm-editorial-hero h1{margin-bottom:24px}
+.march-hero.warm-editorial-hero h1 span br{display:block}
+.march-hero.warm-editorial-hero h1 small{font-family:var(--lgt-sub);font-size:.35em;color:var(--lgt-slate);letter-spacing:-.025em;margin-top:13px;font-weight:600;line-height:1.2}
+.march-hero.warm-editorial-hero .hero-rule{width:110px;height:2px;background:linear-gradient(90deg,#B6986F,#E1C99D,transparent);margin:0 0 20px}
+.march-hero.warm-editorial-hero .cause-statement{font-family:var(--lgt-sub);font-weight:650;color:var(--lgt-slate);font-size:clamp(26px,2.7vw,38px);line-height:1.12;margin:0 0 22px}
+.march-hero.warm-editorial-hero .hero-meta{font-size:16px;color:var(--lgt-ink);font-weight:650;margin:0 0 8px}
+.march-hero.warm-editorial-hero .hero-description{font-size:15px;color:var(--lgt-ink);max-width:430px;margin:0;line-height:1.55}
+.march-hero.warm-editorial-hero .btn-row{justify-content:flex-start;margin-top:22px}
+.march-hero.warm-editorial-hero .hero-detail{justify-content:flex-start;color:var(--lgt-slate);font-size:12px;margin-top:15px}
+.home-section h2,.human-first-band .why-intro h2,.home-action strong,.program-event h3,.human-first-band .human-example h3,.program-number{font-family:var(--lgt-sub);color:var(--lgt-ink);font-weight:650;letter-spacing:-.025em}
+.home-section p,.home-action span{color:var(--lgt-ink)}
+.home-section .eyebrow,.why-intro .eyebrow,.program-date{font-family:var(--lgt-label);color:var(--lgt-slate)}
+.human-first-band{background:var(--lgt-pearl)}
+.human-first-band .dignity-list{background:linear-gradient(145deg,#FBFBF8,#E4E3E7);border:1px solid white;border-top:2px solid #CEB184;box-shadow:0 10px 30px #2F374619;border-radius:16px}
+.human-first-band .dignity-list li{border-bottom-color:#D8D9DE}
+.human-first-band .dignity-list li strong{color:var(--lgt-ink);font-family:var(--lgt-sub)}
+.human-first-band .dignity-list li span{color:var(--lgt-slate)}
+.human-first-band .human-example{border-color:#D8D9DE}
+.human-first-band .human-examples{border-color:#D8D9DE}
+.home-section.band-platinum,.home-section.band-burgundy,.home-cta,.site-footer{
+ background:linear-gradient(130deg,#FBFBF8E8,#E4E3E7D9 65%,#D8D9DEC9),url('../assets/lgt-pattern-tile.jpg') center/700px repeat;
+ color:var(--lgt-ink)
+}
+.program-day,.home-action,.home-resources article{background:#FBFBF8;border:1px solid #FFF;border-top:2px solid #CEB184;border-radius:15px;box-shadow:0 10px 30px #2F374617}
+.home-action .action-link,.site-footer .footer-name a,.site-footer .footer-cols h3,.site-footer a{color:var(--lgt-slate)}
+@media(max-width:640px){
+ .site-header .header-in{background:linear-gradient(180deg,#FBFBF8,#E4E3E7)}
+ .site-nav.js ul.nav-list{background:#FBFBF8}
+ .site-header .wm-1,.site-header .wm-em{font-size:clamp(15px,4.6vw,20px)}
+ .site-header .header-cta{font-size:11px;padding-inline:11px}
+ .march-hero.warm-editorial-hero::before{background:linear-gradient(180deg,#FBFBF8 0%,#FBFBF8 34%,#F0EFF2F5 67%,#E4E3E7B9 87%,#CDCED675 100%),url('../assets/lgt-pattern-tile.jpg') bottom center/cover no-repeat}
+ .march-hero.warm-editorial-hero::after{inset:8px;box-shadow:none}
+ .march-hero.warm-editorial-hero .hero-layout{min-height:0;padding:35px 29px 72px}
+ .march-hero.warm-editorial-hero .hero-copy::before{left:-10px;top:1px}
+ .march-hero.warm-editorial-hero .hero-copy .eyebrow{font-size:10px;letter-spacing:.07em;margin-bottom:22px}
+ .march-hero.warm-editorial-hero h1,.march-hero.warm-editorial-hero h1 span{font-size:clamp(47px,13.35vw,67px);line-height:.99;letter-spacing:-.035em}
+ .march-hero.warm-editorial-hero h1 small{font-size:.43em;margin-top:12px}
+ .march-hero.warm-editorial-hero h1{margin-bottom:20px}
+ .march-hero.warm-editorial-hero .hero-rule{margin-bottom:18px}
+ .march-hero.warm-editorial-hero .cause-statement{font-size:26px;line-height:1.13;margin-bottom:19px}
+ .march-hero.warm-editorial-hero .hero-meta{font-size:14px}
+ .march-hero.warm-editorial-hero .hero-description{font-size:13px}
+ .march-hero.warm-editorial-hero .btn-row a{min-height:46px;flex:1 1 100%;font-size:12px}
+ .march-hero.warm-editorial-hero .hero-detail{font-size:11px}
+ .human-first-band .why-intro h2{font-size:36px}
+}
+
+/* Site-wide continuation of the approved homepage direction. Preserve content and all
+   component layouts, including the browser-translation utility and forms. */
+:root{
+ --pearl:#FBFBF8;--platinum:#D8D9DE;--ivory:#FBFBF8;--daylight:#FBFBF8;--porcelain:#FBFBF8;
+ --text:#2F3746;--ink:#2F3746;--text-2:#485163;--gkn-muted:#485163;--gkn-ink:#2F3746;
+ --brand-green:#485163;--brand-forest:#2F3746;--brand-jewel:#B6986F;--brand-mist:#E4E3E7;
+ --burgundy:#485163;--emerald:#485163;--gold:#CEB184;--card-line:#D8D9DE;--silver-3:#BABDC7;
+ --grad-gold:var(--lgt-gold-gradient);--shadow:0 10px 30px rgba(47,55,70,.08);
+ --font-display:var(--lgt-head);--font-sub:var(--lgt-sub);--font-label:var(--lgt-label);
+}
+html,body{background:#FBFBF8;color:#2F3746}
+a{color:#485163;text-decoration-color:#B6986F}
+a:hover{color:#2F3746}
+:focus-visible,.site-footer :focus-visible,.band-burgundy :focus-visible{outline:3px solid #485163;outline-offset:3px}
+.site-header{border-color:#D8D9DE}
+.site-header .brand .brand-tree{background:#FBFBF8;border-color:#CEB184;box-shadow:0 2px 8px #97795630}
+.site-nav.js .nav-menu{background:#FBFBF8;border-color:#D8D9DE;box-shadow:0 10px 30px #2F374619}
+.site-nav .nav-menu a:hover{color:#2F3746;background:#F2E1BA65}
+.site-nav a[aria-current=page]{color:#2F3746;background:#F2E1BA}
+.site-header .nav-menu-button{color:#2F3746}
+.editorial-head,.page-head{
+ isolation:isolate;position:relative;overflow:hidden;
+ background:linear-gradient(90deg,#FBFBF8 0%,#FBFBF8FA 20%,#F0EFF2ED 40%,#E4E3E7B5 70%,#CDCED680 100%),url('../assets/lgt-pattern-tile.jpg') right center/cover no-repeat;
+ border-bottom:1px solid #CEB184;color:#2F3746;
+ padding-block:clamp(42px,5.5vw,78px)
+}
+.editorial-head:after,.page-head:after{content:"";position:absolute;inset:13px;border:1px solid #CEB1848A;background:none;opacity:1;filter:none;mask-image:none;z-index:-1;pointer-events:none}
+.editorial-head-inner,.page-head .wrap{position:relative;z-index:1}
+.editorial-head h1,.page-head h1,.page-head h2{
+ font:650 clamp(40px,5vw,68px)/1.02 var(--lgt-head);letter-spacing:-.04em;
+ color:#2F3746;max-width:920px;text-wrap:balance
+}
+.editorial-head .eyebrow,.editorial-heading .eyebrow,.page-head .eyebrow,.section-heading .eyebrow{color:#485163;font-family:var(--lgt-label);font-weight:600}
+.editorial-lead,.page-head p,.page-head a{color:#485163}
+.editorial-band h2,.editorial-heading h2,.ed-policy h2,.editorial-band .path-step h3,.ed-panel h2,.ed-form-card .form-heading,.ed-card h3{
+ font-family:var(--lgt-sub);font-weight:650;color:#2F3746;letter-spacing:-.025em
+}
+.editorial-band h2,.editorial-heading h2,.ed-policy h2{font-size:clamp(29px,3.55vw,44px);line-height:1.15}
+.ed-panel h2,.ed-form-card .form-heading{font-size:clamp(23px,2.3vw,32px);line-height:1.21}
+.ed-card h3{font-size:clamp(20px,2vw,25px)}
+.editorial-heading:not(:has(+.accent-rule)) h2:after{background:linear-gradient(90deg,#B6986F,#E1C99D,transparent)}
+.accent-rule{background:linear-gradient(90deg,#B6986F,#E1C99D,transparent)}
+.editorial-band p,.ed-card p,.ed-panel p,.ed-policy p,.page p,.program-note,.event-admission{color:#2F3746}
+.band-ivory,.band-daylight,.band-porcelain,.band-green-light,.ed-pearl,.ed-policy,.page{background:#FBFBF8}
+.band-platinum,.ed-platinum,.ed-green,.home-section.band-platinum,.home-section.band-burgundy,.home-cta,.site-footer{
+ background:linear-gradient(125deg,#FBFBF8E8,#E4E3E7DE 65%,#D8D9DEDA),url('../assets/lgt-pattern-tile.jpg') center/700px repeat;
+ color:#2F3746
+}
+.ed-green h2,.ed-green h3,.ed-green p,.ed-green a,.ed-green .eyebrow,.ed-green .ed-card p,.ed-green .ed-panel p,.ed-green .ed-note,.ed-principles .ed-card h3,
+.band-burgundy h1,.band-burgundy h2,.band-burgundy h3,.band-emerald h2,.band-burgundy p,.band-emerald p,.home-cta .dates-line{color:#2F3746}
+.ed-card,.ed-panel,.ed-form-card,.card-1,.card,.event-card,.schedule-block,.download-card,.flyer-card,.registration-panel,.faq-disclosure,.weekend-at-a-glance>div,.participation-link,.participation-bar,.program-day,.home-action,.home-resources article,.ed-green .ed-card,.ed-green .ed-panel{
+ background:linear-gradient(145deg,#FFFFFF,#FBFBF8);border:1px solid #D8D9DE;
+ border-radius:15px;box-shadow:0 10px 30px #2F374613;color:#2F3746
+}
+.ed-card,.ed-panel,.ed-form-card,.card-1,.card,.program-day,.home-action,.home-resources article,.ed-green .ed-card,.ed-green .ed-panel{border-top:2px solid #CEB184}
+.home-action .action-link,.ed-card h3,.program-event h3,.program-number,.ed-panel h2,.ed-form-card .form-heading,.editorial-band .faq-disclosure summary,.dignity-list li strong,.ed-facts dt,.ed-price{color:#2F3746}
+.home-action:hover,.ed-card:hover{border-top-color:#B6986F}
+.ed-note,.ed-green .ed-note,.ed-tag,.ed-jump,.ed-jump:hover,.program-event .event-admission,.event-admission{
+ background:#F1F0F2;color:#2F3746;border-color:#CEB184
+}
+.ed-download,.ed-facts dt,.ed-facts dd,.journey-item{border-color:#D8D9DE}
+.ed-form-card .march-form{color:#2F3746;background:transparent;box-shadow:none}
+.ed-form-card label,.ed-form-card legend,.march-form label,.march-form legend,.ed-form-card .optional{color:#2F3746}
+.ed-form-card input:not([type=checkbox]):not([type=radio]),.ed-form-card select,.ed-form-card textarea,.march-form input[type=text],.march-form input[type=email],.march-form input[type=tel],.march-form input[type=number],.march-form select,.march-form textarea{
+ background:#FFFFFF;color:#2F3746;border:1px solid #7D8394;border-radius:8px;min-height:46px
+}
+.ed-form-card :focus-visible,.march-form :focus-visible{outline:3px solid #485163;outline-offset:2px}
+.ed-form-card input[type=checkbox],.ed-form-card input[type=radio],.journey-item input{accent-color:#485163}
+.ed-form-card fieldset,.march-form fieldset{border-color:#BABDC7}
+.ed-art,.home-story-grid .story-art,.washington-planning{background:#FBFBF8;border:1px solid #CEB184;border-radius:15px;box-shadow:0 10px 30px #2F374616}
+.ed-art figcaption,.travel-welcome .travel-photo .photo-credit,.washington-visual .photo-credit{color:#485163;background:#F0EFF2}
+.travel-welcome .travel-photo .photo-credit a,.washington-visual .photo-credit a{color:#485163}
+.ed-video,.media-embed{background:#E4E3E7;border-color:#D8D9DE}
+.editorial-head .btn3,.ed-green .btn3,.site-footer .btn3,.band-burgundy .btn3,.band-emerald .btn3,.btn:not(.gold):not(.primary){
+ background:#FBFBF8;color:#2F3746;border:1px solid #9298A7;border-radius:999px;font-family:var(--lgt-label);font-weight:600;letter-spacing:.02em
+}
+.editorial-head .btn3:hover,.ed-green .btn3:hover,.site-footer .btn3:hover,.band-burgundy .btn3:hover,.band-emerald .btn3:hover,.btn:not(.gold):not(.primary):hover{
+ background:#F0EFF2;color:#2F3746;border-color:#687082
+}
+.site-footer{border-top:2px solid #CEB184}
+.site-footer .footer-name a{font:650 27px/1.15 var(--lgt-head);color:#2F3746}
+.site-footer .footer-cols h3{color:#2F3746;font-family:var(--lgt-sub)}
+.site-footer .footer-cols a,.site-footer a,.site-footer p,.site-footer .footer-disclosure,.site-footer .footer-name{color:#485163}
+footer details.gkhn-languages,footer details.gkhn-languages summary,footer .gkhn-language-heading,footer .gkhn-languages-panel p,footer .gkhn-languages-panel li{color:#2F3746}
+footer .gkhn-languages-panel,footer .gkhn-languages-enhanced .gkhn-languages-panel{background:#FBFBF8;border-color:#BABDC7;border-radius:12px}
+footer .gkhn-language-close{color:#2F3746;background:#FBFBF8;border-color:#9298A7;border-radius:999px}
+footer .gkhn-app-note{border-color:#D8D9DE}
+footer .gkhn-language-close:focus-visible,footer .gkhn-languages summary:focus-visible{outline-color:#485163}
+/* Worldwide now uses the same shared header, hero, cards and footer as the other pages. */
+.worldwide-content .world-cause{font:650 clamp(18px,2.2vw,27px)/1.35 var(--lgt-sub);color:#485163;margin:18px 0 0}
+.worldwide-content .ed-card .btn1{margin-top:12px}
+.worldwide-content .ed-card .date{font-weight:650;color:#485163}
+@media(max-width:640px){
+ .editorial-head,.page-head{padding-block:34px 38px;background-image:linear-gradient(135deg,#FBFBF8 4%,#FBFBF8E8 49%,#E4E3E7B5 100%),url('../assets/lgt-pattern-tile.jpg')}
+ .editorial-head:after,.page-head:after{inset:8px}
+ .editorial-head h1,.page-head h1,.page-head h2{font-size:clamp(34px,9.2vw,46px);line-height:1.07;text-wrap:initial;overflow-wrap:break-word}
+ .editorial-band h2,.editorial-heading h2,.ed-policy h2{font-size:clamp(28px,7.5vw,36px)}
+ .ed-panel h2,.ed-form-card .form-heading{font-size:clamp(23px,6.7vw,29px)}
+ .ed-card h3{font-size:21px}
+ .ed-card,.ed-panel,.ed-form-card{padding:18px}
+ .editorial-head .btn-row a{min-height:46px}
+ .site-footer .footer-name a{font-size:23px}
+}
+/* Maintain script-capable font fallback when the visitor's browser changes locale. */
+html:not([lang=en]){--lgt-head:"Quicksand","GKHN Locale Common","GKHN Locale CJK SC",system-ui,sans-serif;--lgt-sub:"Manrope","GKHN Locale Common","GKHN Locale CJK SC",system-ui,sans-serif;--lgt-label:"Montserrat","GKHN Locale Common","GKHN Locale CJK SC",system-ui,sans-serif}
+html[lang=ja]{--lgt-head:"Quicksand","GKHN Locale Common","GKHN Locale CJK JP",system-ui,sans-serif;--lgt-sub:"Manrope","GKHN Locale Common","GKHN Locale CJK JP",system-ui,sans-serif;--lgt-label:"Montserrat","GKHN Locale Common","GKHN Locale CJK JP",system-ui,sans-serif}
+html[lang=ko]{--lgt-head:"Quicksand","GKHN Locale Common","GKHN Locale CJK KR",system-ui,sans-serif;--lgt-sub:"Manrope","GKHN Locale Common","GKHN Locale CJK KR",system-ui,sans-serif;--lgt-label:"Montserrat","GKHN Locale Common","GKHN Locale CJK KR",system-ui,sans-serif}
+@media(display-mode:standalone){
+ .site-header{padding-top:env(safe-area-inset-top)}
+ .site-footer{padding-bottom:calc(35px + env(safe-area-inset-bottom))}
+}
+
+/* Final cascade correction: replace the previous warm/peach band selectors at
+   equal specificity so every route actually inherits the approved platinum palette. */
+.editorial-band.ed-platinum,.editorial-band.ed-green,.home-section.band-emerald,.home-section.band-burgundy,.home-section.band-platinum{
+ background:linear-gradient(125deg,#FBFBF8 0%,#E4E3E7 64%,#D8D9DE 100%);
+ color:#2F3746
+}
+.home-section .section-heading .eyebrow,.home-section .section-heading .eyebrow,.editorial-band .editorial-heading .eyebrow{color:#485163}
+.travel-welcome .travel-photo{background:#E4E3E7}
+.site-header .header-song:hover,.site-header .header-cta:hover{border-color:#9298A7;color:#2F3746}
+
+/* Targeted Home-only contrast correction. The inherited dark-band selector
+   used pearl text; on the now-light CTA band that link must be slate. */
+.home-cta a.btn3,.home-cta a.btn3:visited{color:#2F3746;background:#FBFBF8;border:1px solid #9298A7}
+.home-cta a.btn3:hover,.home-cta a.btn3:focus-visible{color:#2F3746;background:#E4E3E7;border-color:#687082}
