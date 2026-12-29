@@ -1,6 +1,6 @@
 .gkhn-languages {
   position: relative;
-  color: #411b25;
+  color: #2F3746;
   max-width: 70rem;
   margin: 0 auto;
   padding: .3rem 1rem;
@@ -9,15 +9,15 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  border: 1px solid #b59a73;
+  border: 1px solid #BABDC7;
   border-radius: .25rem;
   padding: 0 .75rem;
-  background: #fffdf7;
+  background: #FBFBF8;
   font-weight: 700;
   cursor: pointer;
 }
 .gkhn-languages summary::after { content: "▾"; margin-inline-start: .55rem; }
-.gkhn-languages :focus-visible { outline: 3px solid #741c37; outline-offset: 2px; }
+.gkhn-languages :focus-visible { outline: 3px solid #485163; outline-offset: 2px; }
 .gkhn-languages-panel {
   position: absolute;
   z-index: 41;
@@ -30,10 +30,10 @@
   box-sizing: border-box;
   margin-top: .25rem;
   padding: .8rem;
-  border: 1px solid #b59a73;
+  border: 1px solid #BABDC7;
   border-radius: .3rem;
-  background: #fffdf7;
-  box-shadow: 0 4px 12px #411b2525;
+  background: #FBFBF8;
+  box-shadow: 0 4px 12px #2F374625;
 }
 .gkhn-languages-panel p { margin: 0 0 .65rem; }
 .gkhn-languages-panel label { display: block; font-weight: 700; }
@@ -43,23 +43,23 @@
   font: inherit;
   color: inherit;
   background: #fff;
-  border: 1px solid #8d6f77;
+  border: 1px solid #9298A7;
   border-radius: .2rem;
   min-height: 44px;
   margin: .2rem 0 .65rem;
   padding: .3rem .45rem;
 }
-.gkhn-languages-panel a { color: #721733; text-decoration: underline; }
+.gkhn-languages-panel a { color: #394B62; text-decoration: underline; }
 .gkhn-languages-panel [hidden] { display: none !important; }
 .gkhn-language-close {
   display: block;
   margin: 0 0 .5rem auto;
   min-height: 44px;
-  border: 1px solid #b59a73;
+  border: 1px solid #BABDC7;
   border-radius: .25rem;
   padding: 0 .6rem;
   color: inherit;
-  background: #fffdf7;
+  background: #FBFBF8;
   font: inherit;
   cursor: pointer;
 }
@@ -73,3 +73,5 @@
     max-height: calc(100dvh - 1rem);
   }
 }
+
+.gkhn-languages summary,.gkhn-language-close{border-radius:999px;font-weight:500}.gkhn-languages-panel{border-radius:14px}
