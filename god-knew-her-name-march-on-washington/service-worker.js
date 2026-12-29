@@ -92,7 +92,7 @@
    not Attendees Travel Home (founder ruling; Gate 2 PASS; PR #20). */
 /* v77 (Dec 28, 2026): dignity map build — 7-door navigation, Donate retired,
    gathering and Plan Your Visit pages merged, permit-status lines removed. */
-var CACHE = "gkn-march-v79";
+var CACHE = "gkn-march-v80";
 var CORE = [
   "./",
   "./index.html",
