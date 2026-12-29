@@ -11,9 +11,10 @@
   --text:#2F3746;--text-2:#687082;
   --grad-bg:linear-gradient(180deg,#E2E1E4 0%,#CDCED6 45%,#A7ACB8 100%);
   --grad-gold:linear-gradient(135deg,#F2E1BA 0%,#E1C99D 42%,#CEB184 100%);
+  --forest:#103F35;--green-deep:#0B322C;--green-jewel:#075B45;--green-light:#E8F2ED;--green-gradient:linear-gradient(125deg,#0B322C 0%,#154B3D 60%,#326B57 100%);
   --card:rgba(255,255,255,.57);--card-line:rgba(255,255,255,.82);
   --shadow:0 10px 30px rgba(47,55,70,.085);
-  --ivory:#E2E1E4;--daylight:#FBFBF8;--platinum:#D8D9DE;--burgundy:#394254;--emerald:#3F5363;--gold:#CEB184;--ink:#2F3746;--porcelain:#FBFBF8;
+  --ivory:#E2E1E4;--daylight:#FBFBF8;--platinum:#D8D9DE;--burgundy:#394254;--emerald:#075B45;--gold:#CEB184;--ink:#2F3746;--porcelain:#FBFBF8;
   --font-display:"Quicksand",system-ui,sans-serif;--font-sub:"Manrope",system-ui,sans-serif;--font-label:"Montserrat",system-ui,sans-serif;
   --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-accent:"Cormorant Garamond",Georgia,serif;

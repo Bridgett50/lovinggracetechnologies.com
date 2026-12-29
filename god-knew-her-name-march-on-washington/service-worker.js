@@ -92,19 +92,19 @@
    not Attendees Travel Home (founder ruling; Gate 2 PASS; PR #20). */
 /* v77 (Dec 28, 2026): dignity map build — 7-door navigation, Donate retired,
    gathering and Plan Your Visit pages merged, permit-status lines removed. */
-var CACHE = "gkn-march-v78";
+var CACHE = "gkn-march-v79";
 var CORE = [
   "./",
   "./index.html",
   "./offline.html",
   "./manifest.webmanifest",
   "./styles/brand-tokens.css",
-  "./styles/brand-tokens.css?v=64",
+  "./styles/brand-tokens.css?v=65",
   "./styles/march.css",
-  "./styles/march.css?v=64",
+  "./styles/march.css?v=65",
   "./assets/world-languages/availability.css",
-  "./assets/world-languages/availability.css?v=64",
-  "./worldwide/worldwide.css?v=64",
+  "./assets/world-languages/availability.css?v=65",
+  "./worldwide/worldwide.css?v=65",
   "./assets/world-languages/availability.js",
   "./assets/fonts/cormorant-garamond-latin.woff2",
   "./assets/fonts/cormorant-garamond-italic-latin.woff2",
@@ -112,6 +112,8 @@ var CORE = [
   "./assets/fonts/manrope-latin.woff",
   "./assets/fonts/montserrat-latin.woff",
   "./assets/washington-highsmith.jpg",
+  "./downloads/attendee-handbook.pdf",
+  "./downloads/attendee-travel-checklist.pdf",
   "./assets/fonts/inter-latin.woff2",
   "./assets/phoenix-tree.png",
   "./about/",
