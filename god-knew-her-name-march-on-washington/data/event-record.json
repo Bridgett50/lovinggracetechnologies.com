@@ -6,7 +6,6 @@
   "organizing_entity": "Loving Grace Technologies, LLC",
   "organizer": "Green Bridge",
   "event_coordinator": "Toni Green and Bridget Sander",
-  "permit_status": "under_review",
   "location_status": "proposed",
   "proposed_location": {
     "name": "National Mall",
@@ -47,7 +46,7 @@
       "start": "2027-10-22T17:00:00-04:00",
       "end": "2027-10-22T21:00:00-04:00",
       "status": "proposed",
-      "source": "permit_application"
+      "source": "organizer_record"
     },
     {
       "id": "march-and-rally",
@@ -55,7 +54,7 @@
       "start": "2027-10-23T10:00:00-04:00",
       "end": "2027-10-23T15:00:00-04:00",
       "status": "proposed",
-      "source": "permit_application"
+      "source": "organizer_record"
     },
     {
       "id": "the-ball",
@@ -81,7 +80,6 @@
   "confirmed_sponsors": [],
   "approved_site_plan_url": null,
   "approved_meeting_points": [],
-  "permit_calendar_status": "reserved_per_organizer_record",
   "registration": {
     "free_public_event_ids": [
       "prayer-vigil",
