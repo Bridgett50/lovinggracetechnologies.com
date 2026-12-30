@@ -214,3 +214,25 @@ html[lang=ko]{--lgt-head:"Quicksand","GKHN Locale Common","GKHN Locale CJK KR",s
    used pearl text; on the now-light CTA band that link must be slate. */
 .home-cta a.btn3,.home-cta a.btn3:visited{color:#2F3746;background:#FBFBF8;border:1px solid #9298A7}
 .home-cta a.btn3:hover,.home-cta a.btn3:focus-visible{color:#2F3746;background:#E4E3E7;border-color:#687082}
+
+
+/* Phoenix Tree watermark: approved design direction, March branding only. */
+.site-header .brand .brand-tree{display:none}
+.site-header .brand::before{
+ content:"";display:block;flex:none;width:76px;height:51px;
+ background:url('../assets/phoenix-tree-emblem.webp') center/contain no-repeat;
+ opacity:.58;pointer-events:none;
+}
+.march-hero.warm-editorial-hero .hero-layout::before{
+ content:"";position:absolute;z-index:0;pointer-events:none;
+ width:clamp(320px,51vw,680px);aspect-ratio:3/2;right:1.5%;top:50%;
+ transform:translateY(-50%);background:url('../assets/phoenix-tree-emblem.webp') center/contain no-repeat;
+ opacity:.26;
+}
+.march-hero.warm-editorial-hero .hero-copy{z-index:1}
+@media(max-width:640px){
+ .site-header .brand::before{width:48px;height:32px}
+ .march-hero.warm-editorial-hero .hero-layout::before{width:min(95%,440px);top:56%;right:2%;opacity:.10}
+}
+@media(max-width:350px){.site-header .brand::before{width:40px;height:28px}}
+@media print{.march-hero.warm-editorial-hero .hero-layout::before{display:none}}
