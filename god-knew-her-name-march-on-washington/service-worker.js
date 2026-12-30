@@ -54,7 +54,8 @@ const PUBLIC_ASSETS = [
   "assets/phoenix-tree.png",
   "assets/washington-highsmith.jpg",
   "assets/lgt-pattern-tile.jpg",
-  "styles/lgt-luxury-concept.css?v=89",
+  "assets/phoenix-tree-emblem.webp",
+  "styles/lgt-luxury-concept.css?v=90",
   "assets/world-languages/availability.css",
   "assets/world-languages/availability.css?v=87",
   "assets/world-languages/browser-help.js",
@@ -95,7 +96,8 @@ const PUBLIC_ASSETS = [
 ];
 const SEED_ASSETS = [
   "assets/lgt-pattern-tile.jpg",
-  "styles/lgt-luxury-concept.css?v=89",
+  "assets/phoenix-tree-emblem.webp",
+  "styles/lgt-luxury-concept.css?v=90",
   "assets/fonts/montserrat-latin.woff",
   "assets/app-icons/brand-144.png",
   "assets/app-icons/icon-192.png",
@@ -117,7 +119,7 @@ const SEED_ASSETS = [
    registration confirmations, personal information, payments or query-bearing
    documents cached. Fresh public pages come from the network first.
    Deployment and installed-device migration must be independently approved. */
-const CACHE = "gkn-march-v89-lgt-luxury-20261229";
+const CACHE = "gkn-march-v90-phoenix-watermark-20261230";
 const SCOPE = self.registration.scope;
 const DOCS = new Set(PUBLIC_DOCS.map(p=>new URL(p,SCOPE).href));
 const ASSETS = new Set(PUBLIC_ASSETS.map(p=>new URL(p,SCOPE).href));
